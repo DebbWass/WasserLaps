@@ -91,7 +91,15 @@ def read_sum(path):
     return [parse_summary(unscramble(b[i:i + 140])) for i in range(HEADER, len(b), 140)]
 
 
-def read_wrk(path):
+TRUNCATED_SUMMARY = 36  # seen once (watch 05d8..., workout 9): a summary cut off after 36 bytes
+
+
+def _next_ok(b, j):
+    """True if offset j is the end of the file or starts a chunk of a known type."""
+    return j == len(b) or (j < len(b) and b[j] in CHUNK_SIZES)
+
+
+def read_wrk(path, warnings=None):
     b = open(path, "rb").read()
     read_header(b, b"swim-wrk")
     i, summary, events = HEADER, None, []
@@ -99,8 +107,16 @@ def read_wrk(path):
         t = b[i]
         if t not in CHUNK_SIZES:
             raise ValueError(f"{path}: unknown chunk type {t:#x} at byte {i}")
-        p = unscramble(b[i + 1:i + 1 + CHUNK_SIZES[t]])
-        i += 1 + CHUNK_SIZES[t]
+        size = CHUNK_SIZES[t]
+        if t == 0x01 and not _next_ok(b, i + 1 + size) and _next_ok(b, i + 1 + TRUNCATED_SUMMARY):
+            # The watch sometimes writes a summary that stops after 36 bytes; the stream
+            # goes on normally after it. A later summary carries the totals, so skip it.
+            if warnings is not None:
+                warnings.append(f"{os.path.basename(path)}: truncated summary chunk at byte {i} skipped")
+            i += 1 + TRUNCATED_SUMMARY
+            continue
+        p = unscramble(b[i + 1:i + 1 + size])
+        i += 1 + size
         if t == 0x01:
             summary = parse_summary(p)  # the last one is the final total
         else:
@@ -108,13 +124,13 @@ def read_wrk(path):
     return summary, events
 
 
-def load(watch_dir):
+def load(watch_dir, warnings=None):
     wdir = os.path.join(watch_dir, "WORKOUTS")
     sums = {s["workout"]: s for s in read_sum(os.path.join(wdir, "WORKOUTS.SUM"))}
     workouts = []
     for name in sorted(os.listdir(wdir)):
         if name.upper().endswith(".WRK"):
-            summary, events = read_wrk(os.path.join(wdir, name))
+            summary, events = read_wrk(os.path.join(wdir, name), warnings)
             workouts.append({"id": name[:8], "summary": sums.get(name[:8], summary), "events": events})
     return workouts
 
@@ -218,7 +234,10 @@ def main(argv):
     if len(argv) != 3:
         print(__doc__)
         return 2
-    workouts = load(argv[1])
+    warnings = []
+    workouts = load(argv[1], warnings)
+    for w in warnings:
+        print("warning:", w)
     if argv[2] == "--check":
         return 1 if check(argv[1], workouts) else 0
     export(workouts, argv[2])

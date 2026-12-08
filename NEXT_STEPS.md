@@ -1,0 +1,113 @@
+# Next steps
+
+Backlog by stage. State: **done**, **in progress**, **waiting** (on a decision or approval), **todo**.
+
+## Stage 1: discovery and requirements
+
+| ID | Task | Depends on | Evidence | State |
+| --- | --- | --- | --- | --- |
+| TASK-001 | Decode the watch files and verify | - | `python tools/swimwatch.py watchFiles/watch2 --check` (6 OK) and `watchFiles/watch1` (8 OK, 1 known glitch) | done |
+| TASK-002 | Document the file format | TASK-001 | `docs/FORMAT.md` | done |
+| TASK-003 | Map the old app's screens from the walk-through video | - | `docs/research/old-app-video.md` | done |
+| TASK-004 | Record decisions ADR-001..007 | - | `docs/DECISIONS.md` | done |
+| TASK-005 | Local Git repository, personal data ignored | - | commit `a4259b4` on `main` | done |
+| TASK-006 | Write the specification | TASK-003, TASK-004 | `PROJECT_SPEC.md` | done |
+| TASK-007 | Owner approves the specification and answers Q1 to Q5 | TASK-006 | ADR-008 | done |
+
+## Stage 2: product and technical design (approved, ADR-013)
+
+| ID | Task | Depends on | State |
+| --- | --- | --- | --- |
+| TASK-010 | Choose hosting and cloud database provider (options, costs, free-tier limits) | TASK-007 | done (ADR-009: Firebase) |
+| TASK-011 | Choose the front-end stack and charting library | TASK-007 | done, approved (ADR-010, `docs/DESIGN.md` §2) |
+| TASK-012 | Data model and access rules (one user sees only her rows) | TASK-010 | done, approved (`docs/DESIGN.md` §3, §4) |
+| TASK-013 | Plan the in-browser decoder, tested against `tools/swimwatch.py` on the six workouts | TASK-011 | done, approved (`docs/DESIGN.md` §1, §5, §10) |
+| TASK-014 | Screen flows and states (empty, loading, error) for import, list, detail, settings, sign-in; Hebrew RTL | TASK-007 | done, approved (`docs/DESIGN.md` §6, §7) |
+| TASK-015 | App name, colours, icon (Q1) | TASK-007 | name approved: WasserLaps (ADR-011); owner's logo received; palette (dark and light) and icon derived from it, approved (`docs/brand/`, 35/35 contrast pairs pass); dark theme by default with a switch (ADR-012) |
+| TASK-016 | Test strategy and test plan outline | TASK-012..014 | done, approved (`docs/DESIGN.md` §10) |
+| TASK-017 | Owner approves the design (stage 2 gate): `docs/DESIGN.md`, ADR-010, CR-001, palette and icon | TASK-011..016 | done (ADR-013) |
+
+## Stage 3: implementation plan and foundation (plan approved, ADR-014)
+
+Goal: a working, tested, empty app skeleton, locally and on the owner's Firebase project,
+so that stage 4 only adds features.
+
+### Layout
+
+```
+SwimWatch/
+  app/            web app (Vite + React + TypeScript), its tests and Playwright specs
+  firebase.json   hosting, emulators;  firestore.rules, storage.rules, firestore.indexes.json
+  tools/          Python reference decoder (unchanged role, NFR-008)
+  docs/           spec, design, decisions, format, brand, qa/, setup/
+```
+
+### Tasks
+
+| ID | Task | Depends on | Evidence when done | State |
+| --- | --- | --- | --- | --- |
+| TASK-020 | Commit the stage 1 and 2 documents on `docs/stage1-spec` and merge into `main` | TASK-017 | `git log` on `main` | done |
+| TASK-021 | `tools/swimwatch.py --json`: full decoded output (summaries, sets, lengths, warnings) as the golden reference | - | `--check` still passes on both watches; JSON written to `output/` (ignored) | todo |
+| TASK-022 | Scaffold `app/`: Vite + React + TypeScript (strict), React Router, ESLint; npm scripts `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:rules` | TASK-020 | `npm run build`, `lint`, `typecheck` pass | todo |
+| TASK-023 | Firebase local setup without a cloud account: `firebase.json` with Auth, Firestore, Storage and Hosting emulators; rules that deny everything except `users/{uid}` for that uid; rules tests | TASK-022 | `npm run test:rules` passes (owner allowed, other user and signed-out denied) | todo |
+| TASK-024 | App shell: theme variables from `palette.json` (dark default), i18next with Hebrew RTL and English, empty routes for SC-01..SC-07, PWA manifest and icons from `icon.svg` | TASK-022 | Vitest unit test and one Playwright smoke test (opens, switches language and theme) pass against the emulators | todo |
+| TASK-025 | Firebase setup guide for the owner, `docs/setup/firebase.md`: create the project, enable email sign-in, close sign-up, create her user, get the web config into `app/.env.local`. Re-check free-tier and Cloud Storage plan terms first | - | guide written; terms checked with date | todo |
+| TASK-026 | **Owner** follows the guide and opens the Firebase project (Claude never enters passwords or card details). Decision D-1 below | TASK-025 | project id recorded; owner can sign in | waiting (owner) |
+| TASK-027 | Connect the skeleton to the real project: deploy rules only (not the app); sign-in smoke test from `npm run dev` | TASK-023, TASK-026 | owner signs in locally; rules deployed; second account denied | todo |
+| TASK-028 | QA documents: test plan and environment table in `docs/qa/` (manual cases per AC) | TASK-024 | `docs/qa/` | todo |
+| TASK-029 | Stage 3 gate: report baseline evidence to the owner | TASK-020..028 | approval recorded in `docs/DECISIONS.md` | todo |
+
+**Decision D-1 (at TASK-026, owner):** Cloud Storage for new Firebase projects may require
+the Blaze plan (a card on file, still $0 at our size, with a budget alert). Options:
+(a) Blaze with a $1 budget alert, raw-file backup in the cloud as approved (Q3);
+(b) stay on the free Spark plan and keep the raw-file backup on the PC only (ADR-009 fallback).
+The guide will show the current terms so the owner can choose.
+
+## Stage 4: delivery in increments (scope as approved in the spec and design)
+
+Each increment is one branch (`feat/inc-N-...`), merged into `main` when its Definition of
+Done is met. Screens are shown to the owner as wireframes before they are built
+(`docs/DESIGN.md` §6); building waits for her approval of the wireframes.
+
+| Increment | Content | Requirements | Acceptance |
+| --- | --- | --- | --- |
+| INC-1 | Decoder in TypeScript and shared metrics module; golden test against TASK-021 output for all 15 workouts; synthetic broken-file tests | NFR-008, CR-001 | AC-002, AC-003 values; AC-009 decoder part |
+| INC-2 | Sign in, forgot password, sign out; settings for language, units and theme saved per user | REQ-011, 012, 017 | AC-006, AC-007, AC-010 |
+| INC-3 | Import from the watch folder: decode, check, upload, duplicates, report; two watches; rebuilt sets with warning | REQ-001..003, 013 | AC-001, AC-009 |
+| INC-4 | Workout list and workout detail: stats and stroke tabs | REQ-004..007 | AC-002, AC-003 |
+| INC-5 | Chart per set with metric and axis pickers; set list and set detail | REQ-008, 009 | AC-004 |
+| INC-6 | Yards, CSV export, delete workout, install to the home screen, offline viewing | REQ-010, 014..016 | AC-005, AC-008 |
+
+Then stage 5 (QA on the owner's PC and phone, `docs/qa/`) and stage 6 (deploy to Firebase
+Hosting: needs the owner's separate go-ahead).
+
+## Definition of Done (every task and increment)
+
+- The behaviour works through the app's normal screens and meets its acceptance criteria.
+- `npm run lint`, `typecheck`, `test`, `test:rules` and `test:e2e` pass; the golden test
+  passes where `watchFiles/` exists. Each check is reported as passed, failed, blocked or
+  not run, and whether it ran on the emulators, the real project or a real phone.
+- Both languages and both themes checked on every new screen.
+- No secrets or personal watch data in Git; diff reviewed.
+- `NEXT_STEPS.md`, `PROJECT_STATUS.md` and affected docs updated; work committed.
+
+## Test environments
+
+| Environment | Used for | Data |
+| --- | --- | --- |
+| Local, Firebase emulators (Windows, Chrome and Edge) | unit, rules and end-to-end tests; daily work | synthetic files; owner's files only for the golden test |
+| Owner's Firebase project | sign-in, rules, import of the real folders | owner's real data |
+| Owner's Android phone (Chrome) | viewing, install to home screen, offline | owner's real data |
+
+## Git
+
+Work goes on a branch per task group or increment and is committed at each checkpoint;
+`main` receives merges at gates. No remote until the owner creates the GitHub repository
+(ADR-006); nothing is pushed or published without her go-ahead.
+
+## Deferred
+
+- Bluetooth import from the phone (ADR-005), version 2.
+- Progress over time across workouts.
+- `.RAW` motion-sensor decoding; confirming event field 28 (stroke rate).
+- GitHub remote repository (owner will create it; ADR-006).
