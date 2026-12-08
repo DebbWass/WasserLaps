@@ -137,3 +137,27 @@ It is not SWOLF (that would be around 30).
 - Summary offset 56; event offset 24 (a small integer that differs by stroke:
   backstroke about 4, freestyle 5, breaststroke 6, butterfly 7).
 - `.RAW` sensor records and `WCONFIG.BIN`.
+
+## Second watch and irregularities (2026-12-08)
+
+Data from a second watch (device id `05d8ff393733534b51185514`, firmware v1.0.2.1, nine
+workouts, August 2019 to June 2020) now sits in `watchFiles/watch1/`; the first watch's
+data moved to `watchFiles/watch2/`. Eight of the nine new workouts pass every cross-check
+unchanged, which confirms the format on a second device.
+
+Workout 9 of the second watch (2020-06-02) has two irregularities:
+
+1. **Truncated summary chunk.** At byte 4163 a type `0x01` chunk holds only 36 bytes
+   instead of 140; the next chunk starts right after it and the stream continues normally
+   to the end. Its 36 bytes look like the start of a summary (workout id, start time,
+   `sets = 1`, total 641.9 s), as if the watch began writing a summary and was interrupted.
+   The decoder skips it with a warning: a later summary carries the totals.
+2. **Inconsistent set records.** Distance, lengths, per-stroke totals and length times are
+   all correct, but the set events do not match: one set claims 1 length and covers 2, and
+   the last set claims 16 lengths with none before it. Summary says 30 sets; there are 29
+   set events.
+
+**Rebuilding sets from lengths:** grouping consecutive lengths whenever the gap between
+the end of one and the start of the next is more than 1 s reproduces the watch's own sets
+exactly in 13 of the 14 regular workouts (results identical for thresholds 0.5 to 3 s).
+Workout 9 rebuilt this way has 29 sets.

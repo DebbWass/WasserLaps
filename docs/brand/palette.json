@@ -1,0 +1,20 @@
+{
+  "name": "WasserLaps",
+  "source": "colours sampled from logo-source.jpg (owner's logo, 2026-12-08)",
+  "brand": { "navy": "#04182A", "cyan": "#12E6F0", "white": "#FFFFFF", "water": "#0A6C87" },
+  "themes": {
+    "dark": {
+      "bg": "#04182A", "surface": "#0B2A40", "text": "#FFFFFF", "textMuted": "#A9C1CF",
+      "primary": "#12E6F0", "onPrimary": "#04182A", "border": "#1E4560",
+      "danger": "#FF8A80", "warning": "#FFC857",
+      "stroke": { "free": "#5AB8FF", "back": "#3DD6A3", "breast": "#FFA24C", "fly": "#E08BE8" }
+    },
+    "light": {
+      "bg": "#F2F8FB", "surface": "#FFFFFF", "text": "#04182A", "textMuted": "#4A6272",
+      "primary": "#0A6C87", "onPrimary": "#FFFFFF", "border": "#C9DCE6",
+      "button": "#12E6F0", "onButton": "#04182A",
+      "danger": "#B42318", "warning": "#8A5A00",
+      "stroke": { "free": "#1F6FB5", "back": "#0E8A6A", "breast": "#C25A00", "fly": "#9B4A9B" }
+    }
+  }
+}

@@ -1,0 +1,155 @@
+# Decisions
+
+Each entry: context, options, decision, consequences, approval. Newest last.
+Status values: **approved** (by the product owner), **proposed**, **superseded**.
+
+---
+
+## ADR-001: Read the watch's own files; do not decompile the old app
+
+- **Date:** 2026-12-08 · **Status:** approved (product owner asked to decode the files; approach accepted)
+- **Context:** The company's servers are gone and the old app no longer works. The watch
+  files are scrambled. The old app's installer (APK) is available.
+- **Options:** (a) work out the format from the files alone; (b) decompile the app.
+- **Decision:** (a). The scrambling turned out to be a fixed 18-byte XOR key, found from
+  the files. The APK was not opened.
+- **Consequences:** Clean interoperability work on the owner's own data. Some fields stay
+  unnamed until confirmed (see `docs/FORMAT.md`). The APK and the owner's data files are
+  kept out of the repository.
+
+## ADR-002: Web app with a managed cloud backend
+
+- **Date:** 2026-12-08 · **Status:** approved
+- **Context:** The owner wants to see her data at any time from any device (Windows PC and
+  Android phone). Data leaves the watch over USB to the PC.
+- **Options:** (a) web app + managed cloud database with login; (b) web app storing a file
+  in the owner's Google Drive / OneDrive; (c) own self-hosted server.
+- **Decision:** (a). Lowest maintenance, free tier, login protects the data, works on
+  every device; installable on the phone as a web app.
+- **Consequences:** Needs two free accounts the owner opens herself (hosting and cloud
+  database). Import and sync need an internet connection. The provider choice is made at
+  the design gate (stage 2).
+
+## ADR-003: Hebrew and English, following the device language
+
+- **Date:** 2026-12-08 · **Status:** approved
+- **Decision:** UI in Hebrew and English. Default = device/browser language (Hebrew if it
+  is Hebrew, otherwise English); the user can switch. Hebrew is right-to-left.
+
+## ADR-004: Metres by default
+
+- **Date:** 2026-12-08 · **Status:** approved
+- **Decision:** Metres are the default unit; yards available as a setting.
+
+## ADR-005: Bluetooth import deferred to the next version
+
+- **Date:** 2026-12-08 · **Status:** approved
+- **Context:** The old Android app synced over Bluetooth. Nothing is known about the
+  watch's Bluetooth protocol; working it out is a separate, large piece of work.
+- **Decision:** Version 1 imports over USB on the PC only; the phone is for viewing.
+  Bluetooth import is planned for the next version.
+
+## ADR-006: Local Git now, GitHub later
+
+- **Date:** 2026-12-08 · **Status:** approved
+- **Decision:** Local repository on branch `main`. The owner will create a GitHub
+  repository later. Personal data (`watchFiles/`, `output/`) and the APK are ignored.
+
+## ADR-007: English for code and technical documents
+
+- **Date:** 2026-12-08 · **Status:** approved (recommended; not objected to)
+- **Decision:** Code, identifiers and technical Markdown in English. Conversation with the
+  product owner in Hebrew. Product UI in Hebrew and English (ADR-003).
+
+## ADR-008: Stage 1 approved; answers to Q1 to Q5
+
+- **Date:** 2026-12-08 · **Status:** approved (owner: "מאשרת", approving the specification
+  and the recommended answers)
+- **Scope approved:** `PROJECT_SPEC.md` (REQ-001..016, NFR-001..008, AC-001..009).
+- **Decisions:**
+  - Q1: the app name is chosen at stage 2 with the design; a working name until then.
+  - Q2: version 1 has one user, the owner. Sign-up is closed.
+  - Q3: a private copy of the raw watch files is kept in the cloud (about 17 MB today).
+  - Q4: workouts can be deleted, with confirmation (REQ-016).
+  - Q5: the watch's stroke rate (event field 28) is stored but not shown until confirmed.
+- **Consequences:** stage 2 (design) may start. NFR-001 now reads: decoded data and a
+  private copy of the raw files leave the PC; nothing else.
+
+## ADR-009: Hosting and cloud database provider
+
+- **Date:** 2026-12-08 · **Status:** approved (owner: "כן" to option B)
+- **Context:** ADR-002 picked a web app with a managed backend. Needs: email + password
+  sign-in with reset and closed sign-up (REQ-012, Q2); per-user access enforced by the
+  backend (NFR-002, AC-007); a small database; private file storage for the raw watch files
+  (about 17 MB, Q3); static hosting; $0 per month (NFR-003). Free-tier terms checked on
+  2026-12-08 and must be re-checked at setup.
+- **Options:**
+
+  | | A. Supabase + static host | B. Firebase (one Google account) | C. Cloudflare (Pages, Workers, D1, R2, Access) |
+  | --- | --- | --- | --- |
+  | Sign-in | email + password, reset, sign-up can be closed | email + password, reset, sign-up can be closed | Cloudflare Access: one-time code by email, no password |
+  | Per-user access | row-level security in Postgres | security rules | our own code in a Worker |
+  | Database | Postgres, 500 MB | Firestore, 1 GiB, 50k reads / 20k writes per day | D1 (SQLite), 500 MB |
+  | Raw file storage | 1 GB | Cloud Storage; may need the Blaze plan (card on file, still $0 at this size): verify at setup | R2 |
+  | Hosting | separate account (Cloudflare Pages / Netlify) | included | included |
+  | Free-tier catch | project **paused after a week of low activity**; restore by hand or a scheduled keep-alive | Storage plan requirement above | more code to write and maintain; no password sign-in |
+  | Accounts to open | 2 | 1 | 1 |
+
+- **Recommendation:** B. No pausing, one account, sign-in and access rules built in, free
+  quotas far above one swimmer's needs. Fallback if Cloud Storage needs a card and the owner
+  does not want one: keep the raw-file backup (Q3) on the PC for now.
+- **Decision:** B, Firebase: Authentication, Cloud Firestore, Cloud Storage, Hosting, in one Google account opened by the owner.
+
+## ADR-010: Front-end stack
+
+- **Date:** 2026-12-08 · **Status:** approved at the stage 2 gate (ADR-013)
+- **Decision:** TypeScript, React + Vite, installable web app (PWA), Chart.js,
+  i18next, plain CSS with logical properties; Vitest, Playwright and the Firebase Local
+  Emulator Suite for tests. Details and alternatives: `docs/DESIGN.md` section 2.
+
+## CR-001: Two watches; tolerant import
+
+- **Date:** 2026-12-08 · **Status:** approved at the stage 2 gate (ADR-013)
+- **Request:** the owner added a second watch's data (9 workouts) to `watchFiles/`.
+- **Findings:** format confirmed on the second watch; one workout has a truncated summary
+  and inconsistent set records (`docs/FORMAT.md`, last section).
+- **Change:** (1) one list for workouts of several watches, kept apart by device id;
+  (2) import splits checks into critical (reject the workout) and set checks (import with
+  a warning, rebuild sets from lengths).
+- **Affected:** REQ-001..003, REQ-009, AC-001, AC-009, NFR-008 (reference values),
+  `docs/DESIGN.md` §5, decoder tests (golden test now covers both watches).
+
+## ADR-011: App name and chart direction
+
+- **Date:** 2026-12-08 · **Status:** approved (owner: "WasserLaps זה השם", "כיוון גרפים משמאל לימין")
+- **Decision:** the app is called **WasserLaps** (Q1). Charts run left to right in both
+  languages (`docs/DESIGN.md` §7).
+- **Consequences:** palette and icon are designed for the name (TASK-015). The name is for
+  personal use; if the app is ever published, run a trademark and store-name check first.
+
+## ADR-012: Dark theme by default, with a switch (Q6)
+
+- **Date:** 2026-12-08 · **Status:** approved (owner: "כהה עם מתג")
+- **Decision:** the app opens in the dark theme (navy, like the logo). Settings has a
+  switch to the light theme; the choice is saved per user.
+- **Consequences:** new requirement REQ-017 and acceptance criterion AC-010 in
+  `PROJECT_SPEC.md`; both palettes in `docs/brand/palette.json` are used; every screen is
+  checked in both themes during QA.
+
+## ADR-013: Stage 2 approved
+
+- **Date:** 2026-12-08 · **Status:** approved (owner: "מאשרת שלב 2")
+- **Scope approved:** `docs/DESIGN.md` (architecture, data model, security, import flow,
+  screens, language and direction, accessibility, look, test strategy); ADR-010 (front-end
+  stack); CR-001 (two watches, tolerant import); palette and icon derived from the owner's
+  logo (`docs/brand/palette.json`, `docs/brand/icon.svg`).
+- **Consequences:** stage 3 may start: implementation plan and foundation
+  (`NEXT_STEPS.md`). The plan itself needs the owner's approval before scaffolding.
+
+## ADR-014: Stage 3 plan approved
+
+- **Date:** 2026-12-08 · **Status:** approved (owner: "מאשרת")
+- **Scope approved:** the stage 3 plan and stage 4 increments in `NEXT_STEPS.md`
+  (TASK-020..029, INC-1..6, Definition of Done, test environments), including local Git
+  commits and merges at checkpoints. Nothing is pushed or published without a separate
+  go-ahead; screens are built only after the owner approves their wireframes.
