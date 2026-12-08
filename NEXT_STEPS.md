@@ -47,7 +47,7 @@ SwimWatch/
 | ID | Task | Depends on | Evidence when done | State |
 | --- | --- | --- | --- | --- |
 | TASK-020 | Commit the stage 1 and 2 documents on `docs/stage1-spec` and merge into `main` | TASK-017 | `git log` on `main` | done |
-| TASK-021 | `tools/swimwatch.py --json`: full decoded output (summaries, sets, lengths, warnings) as the golden reference | - | `--check` still passes on both watches; JSON written to `output/` (ignored) | todo |
+| TASK-021 | `tools/swimwatch.py --json`: full decoded output (summaries, sets, lengths, warnings) as the golden reference | - | `--check` still passes on both watches; JSON written to `output/` (ignored) | done |
 | TASK-022 | Scaffold `app/`: Vite + React + TypeScript (strict), React Router, ESLint; npm scripts `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:rules` | TASK-020 | `npm run build`, `lint`, `typecheck` pass | todo |
 | TASK-023 | Firebase local setup without a cloud account: `firebase.json` with Auth, Firestore, Storage and Hosting emulators; rules that deny everything except `users/{uid}` for that uid; rules tests | TASK-022 | `npm run test:rules` passes (owner allowed, other user and signed-out denied) | todo |
 | TASK-024 | App shell: theme variables from `palette.json` (dark default), i18next with Hebrew RTL and English, empty routes for SC-01..SC-07, PWA manifest and icons from `icon.svg` | TASK-022 | Vitest unit test and one Playwright smoke test (opens, switches language and theme) pass against the emulators | todo |

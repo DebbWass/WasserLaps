@@ -78,7 +78,7 @@ Stroke block: `f32` distance m, `f32` average strokes per length, `f32` swim tim
 | 20 | f32 | distance, m |
 | 24 | u8 | unknown |
 | 26 | u8 | 0 for a length, 3 for a set |
-| 27 | u8 | stroke code: 3 freestyle, 4 breaststroke, 5 backstroke, 6 butterfly |
+| 27 | u8 | stroke code: 3 freestyle, 4 breaststroke, 5 backstroke, 6 butterfly; 0 on a set that mixes strokes |
 | 28 | f32 | a per-length metric, 2.4 to 3.9; meaning unknown (see below) |
 
 ## Cross-checks that hold on all six workouts
@@ -161,3 +161,12 @@ Workout 9 of the second watch (2020-06-02) has two irregularities:
 the end of one and the start of the next is more than 1 s reproduces the watch's own sets
 exactly in 13 of the 14 regular workouts (results identical for thresholds 0.5 to 3 s).
 Workout 9 rebuilt this way has 29 sets.
+
+A rebuilt set takes its lengths' count, distance, start and mean strokes, and stroke code 0
+when its lengths mix strokes (as the watch does). Its duration is the sum of its lengths'
+times. The watch's own set duration differs from that sum by a few seconds in five of the
+regular sets (the same effect as workout 3's 6.6 s above), so rebuilt durations can be a
+little shorter than the watch would have written.
+
+`python tools/swimwatch.py WATCH_DIR --json FILE` writes all of this (summaries, events,
+critical and set checks, rebuilt sets, warnings) as the reference for the web app's decoder.

@@ -3,11 +3,14 @@
 Usage:
     python swimwatch.py WATCH_DIR OUT_DIR      export workouts.csv, sets.csv, lengths.csv
     python swimwatch.py WATCH_DIR --check      decode and cross-check, export nothing
+    python swimwatch.py WATCH_DIR --json FILE  everything decoded, checks and rebuilt sets as JSON
+                                               (the reference the web app's decoder is tested against)
 
 WATCH_DIR is the folder copied from the watch (it holds WORKOUTS/).
 The file format is described in docs/FORMAT.md. Standard library only.
 """
 import csv
+import json
 import datetime as dt
 import os
 import struct
@@ -17,7 +20,8 @@ KEY = b"34thxnilsdfjoe5fzc"
 HEADER = 32
 CHUNK_SIZES = {0x01: 140, 0x00: 36}  # chunk type -> payload size
 # From six 4x20 m medley sets in workout 4, all in the order 6,5,4,3 = fly, back, breast, free.
-STROKES = {3: "freestyle", 4: "breaststroke", 5: "backstroke", 6: "butterfly"}
+STROKES = {3: "freestyle", 4: "breaststroke", 5: "backstroke", 6: "butterfly"}  # 0 on a set = mixed strokes
+SET_GAP_S = 1.0  # rebuilding sets: a pause longer than this between two lengths starts a new set
 STROKE_BLOCKS = (3, 5, 6, 4)  # stroke code held by summary blocks 0..3
 
 
@@ -40,7 +44,8 @@ def u32(b, o):
 def read_header(b, magic):
     if not b.startswith(magic):
         raise ValueError(f"not a {magic.decode()} file")
-    return {"device_id": b[20:32].hex()}
+    # Three little-endian u32, written as in the first line of WORKOUTS.REG.
+    return {"device_id": "".join(f"{u32(b, o):08x}" for o in (20, 24, 28))}
 
 
 def parse_summary(p):
@@ -48,6 +53,7 @@ def parse_summary(p):
     ts = u32(p, 12)
     s = {
         "workout": p[0:8].decode("ascii"),
+        "start_epoch": ts,
         # The watch stores local wall-clock time as if it were UTC.
         "start": dt.datetime(1970, 1, 1) + dt.timedelta(seconds=ts),
         "sets": u16(p, 18),
@@ -130,13 +136,79 @@ def load(watch_dir, warnings=None):
     workouts = []
     for name in sorted(os.listdir(wdir)):
         if name.upper().endswith(".WRK"):
-            summary, events = read_wrk(os.path.join(wdir, name), warnings)
-            workouts.append({"id": name[:8], "summary": sums.get(name[:8], summary), "events": events})
+            path = os.path.join(wdir, name)
+            own = []
+            summary, events = read_wrk(path, own)
+            if warnings is not None:
+                warnings.extend(own)
+            device_id = read_header(open(path, "rb").read(HEADER), b"swim-wrk")["device_id"]
+            workouts.append({"id": name[:8], "device_id": device_id, "summary": sums.get(name[:8], summary),
+                             "events": events, "warnings": own})
     return workouts
 
 
-def check(watch_dir, workouts):
-    problems = 0
+def rebuild_sets(lengths, gap=SET_GAP_S):
+    """Group consecutive lengths into sets: a pause longer than `gap` seconds starts a new set.
+    Reproduces the watch's own sets in 13 of 14 regular workouts (docs/FORMAT.md); used when
+    the watch's set records are inconsistent (CR-001)."""
+    groups = []
+    for e in lengths:
+        if groups:
+            prev = groups[-1][-1]
+            if e["start_s"] - (prev["start_s"] + prev["duration_s"]) <= gap:
+                groups[-1].append(e)
+                continue
+        groups.append([e])
+    sets = []
+    for g in groups:
+        codes = {e["stroke_code"] for e in g}
+        sets.append({
+            "kind": "set",
+            "lengths": len(g),
+            "duration_s": sum(e["duration_s"] for e in g),
+            "start_s": g[0]["start_s"],
+            "strokes": sum(e["strokes"] for e in g) / len(g),
+            "distance_m": sum(e["distance_m"] for e in g),
+            "stroke_code": codes.pop() if len(codes) == 1 else 0,
+        })
+    return sets
+
+
+def checks_for(w, reg=None):
+    """Cross-checks of one workout. Critical checks reject the workout; set checks only mean
+    the watch's set records cannot be trusted and sets are rebuilt from lengths (CR-001)."""
+    s, ev = w["summary"], w["events"]
+    lengths = [e for e in ev if e["kind"] == "length"]
+    sets = [e for e in ev if e["kind"] == "set"]
+    n = len(lengths)
+    critical = {
+        "distance = sum of lengths": abs(sum(e["distance_m"] for e in lengths) - s["distance_m"]) < 0.5,
+        "lengths = distance / pool": s["pool_m"] > 0 and n == round(s["distance_m"] / s["pool_m"]),
+        # Length times add up to the per-stroke swim times. Set times (below) add up to
+        # total - rest; the two can differ by a few seconds (workout 3: 6.6 s) in the watch's own data.
+        "length time = per-stroke swim time": abs(sum(e["duration_s"] for e in lengths)
+                                                  - sum(v["swim_s"] for v in s["by_stroke"].values())) < 1,
+        "avg strokes/length = mean of lengths":
+            n > 0 and abs(sum(e["strokes"] for e in lengths) / n - s["avg_strokes_per_length"]) < 0.01,
+        "avg stroke rate = mean of lengths":
+            n > 0 and abs(sum(e["watch_stroke_rate"] for e in lengths) / n - s["watch_stroke_rate_avg"]) < 0.01,
+        "per-stroke distance matches": all(
+            abs(sum(e["distance_m"] for e in lengths if e["stroke_code"] == c) - v["distance_m"]) < 0.5
+            for c, v in s["by_stroke"].items()),
+    }
+    set_checks = {
+        "set count matches": len(sets) == s["sets"],
+        "lengths in sets add up": sum(e["lengths"] for e in sets) == n,
+        "set time = total - rest": abs(sum(e["duration_s"] for e in sets) - (s["total_s"] - s["rest_s"])) < 1,
+    }
+    if reg and w["id"] in reg:
+        when, dist = reg[w["id"]]
+        critical["matches WORKOUTS.REG"] = (s["start"].strftime("%Y-%m-%d %H:%M:%S") == when
+                                            and f"{s['distance_m']:.0f}m" == dist)
+    return critical, set_checks
+
+
+def read_reg(watch_dir):
     reg = {}
     reg_path = os.path.join(watch_dir, "WORKOUTS", "WORKOUTS.REG")
     if os.path.exists(reg_path):
@@ -144,38 +216,41 @@ def check(watch_dir, workouts):
             parts = [x.strip() for x in line.split(",")]
             if len(parts) == 4:
                 reg[parts[2]] = (parts[1], parts[3])
+    return reg
+
+
+def check(watch_dir, workouts):
+    problems = 0
+    reg = read_reg(watch_dir)
     for w in workouts:
-        s, ev = w["summary"], w["events"]
-        lengths = [e for e in ev if e["kind"] == "length"]
-        sets = [e for e in ev if e["kind"] == "set"]
-        checks = {
-            "distance = sum of lengths": abs(sum(e["distance_m"] for e in lengths) - s["distance_m"]) < 0.5,
-            "lengths = distance / pool": len(lengths) == round(s["distance_m"] / s["pool_m"]),
-            "set count matches": len(sets) == s["sets"],
-            "lengths in sets add up": sum(e["lengths"] for e in sets) == len(lengths),
-            # Set times add up to total - rest; length times add up to the per-stroke swim
-            # times. The two can differ by a few seconds (workout 3: 6.6 s) in the watch's own data.
-            "set time = total - rest": abs(sum(e["duration_s"] for e in sets) - (s["total_s"] - s["rest_s"])) < 1,
-            "length time = per-stroke swim time": abs(sum(e["duration_s"] for e in lengths)
-                                                      - sum(v["swim_s"] for v in s["by_stroke"].values())) < 1,
-            "avg strokes/length = mean of lengths":
-                abs(sum(e["strokes"] for e in lengths) / len(lengths) - s["avg_strokes_per_length"]) < 0.01,
-            "avg stroke rate = mean of lengths":
-                abs(sum(e["watch_stroke_rate"] for e in lengths) / len(lengths) - s["watch_stroke_rate_avg"]) < 0.01,
-            "per-stroke distance matches": all(
-                abs(sum(e["distance_m"] for e in lengths if e["stroke_code"] == c) - v["distance_m"]) < 0.5
-                for c, v in s["by_stroke"].items()),
-        }
-        if w["id"] in reg:
-            when, dist = reg[w["id"]]
-            checks["matches WORKOUTS.REG"] = (s["start"].strftime("%Y-%m-%d %H:%M:%S") == when
-                                              and f"{s['distance_m']:.0f}m" == dist)
-        bad = [k for k, ok in checks.items() if not ok]
+        critical, set_checks = checks_for(w, reg)
+        bad = [k for k, ok in {**critical, **set_checks}.items() if not ok]
         problems += len(bad)
+        s = w["summary"]
+        n_len = sum(e["kind"] == "length" for e in w["events"])
+        n_set = sum(e["kind"] == "set" for e in w["events"])
         print(f"{w['id']}  {s['start']:%Y-%m-%d %H:%M}  {s['distance_m']:6.0f} m  "
-              f"{len(lengths):3} lengths  {len(sets):2} sets  "
+              f"{n_len:3} lengths  {n_set:2} sets  "
               + ("all checks OK" if not bad else "FAILED: " + ", ".join(bad)))
     return problems
+
+
+def to_json(watch_dir, workouts):
+    """Everything decoded, as plain JSON. Floats are the watch's float32 values, exactly."""
+    reg = read_reg(watch_dir)
+    out = []
+    for w in workouts:
+        s = dict(w["summary"])
+        s["start"] = f"{s['start']:%Y-%m-%dT%H:%M:%S}"
+        s["by_stroke"] = {STROKES[c]: v for c, v in s["by_stroke"].items()}
+        critical, set_checks = checks_for(w, reg)
+        lengths = [e for e in w["events"] if e["kind"] == "length"]
+        out.append({
+            "id": w["id"], "device_id": w["device_id"], "summary": s, "events": w["events"],
+            "warnings": w["warnings"], "critical_checks": critical, "set_checks": set_checks,
+            "rebuilt_sets": rebuild_sets(lengths),
+        })
+    return {"decoder": "tools/swimwatch.py", "set_gap_s": SET_GAP_S, "workouts": out}
 
 
 def export(workouts, out_dir):
@@ -231,6 +306,13 @@ def fmt(v, digits=2):
 
 
 def main(argv):
+    if len(argv) == 4 and argv[2] == "--json":
+        workouts = load(argv[1])
+        os.makedirs(os.path.dirname(os.path.abspath(argv[3])), exist_ok=True)
+        with open(argv[3], "w", encoding="utf-8") as f:
+            json.dump(to_json(argv[1], workouts), f, indent=1)
+        print(f"wrote {len(workouts)} workouts to {argv[3]}")
+        return 0
     if len(argv) != 3:
         print(__doc__)
         return 2
@@ -240,6 +322,9 @@ def main(argv):
         print("warning:", w)
     if argv[2] == "--check":
         return 1 if check(argv[1], workouts) else 0
+    if argv[2] == "--json":
+        print(__doc__)
+        return 2
     export(workouts, argv[2])
     print(f"exported {len(workouts)} workouts to {argv[2]}")
     return 0
