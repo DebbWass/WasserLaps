@@ -1,0 +1,139 @@
+# Swim watch file format
+
+Worked out from the watch's own files only (no app code was read). Verified on six
+workouts: every total below cross-checks against the others and against `WORKOUTS.REG`
+(`python tools/swimwatch.py watchFiles --check`).
+
+All numbers are little-endian. `f32` = IEEE float, `u16`/`u32` = unsigned integers.
+
+## Files on the watch
+
+| file | what it is |
+| --- | --- |
+| `LOG.TXT` | plain-text event log (startup, swim start/stop, battery) |
+| `WCONFIG.BIN` | watch settings, 88 bytes, not decoded |
+| `WORKOUTS/WORKOUTS.REG` | plain text: device id, firmware `v1.0.2.1`, one line per workout: `swim, <start>, <id>, <distance>m` |
+| `WORKOUTS/WORKOUTS.SUM` | one 140-byte summary per workout |
+| `WORKOUTS/<id>.WRK` | one workout: sets and pool lengths |
+| `WORKOUTS/<id>.RAW` | raw sensor samples, 29-byte records, not decoded (not needed for an app) |
+
+## Scrambling
+
+Every file starts with a 32-byte header in clear:
+
+| bytes | content |
+| --- | --- |
+| 0-8 | magic: `swim-sum\0`, `swim-wrk\0` or `swim-raw\0` |
+| 9-11 | `ff ff ff` |
+| 12-19 | `05 00 00 00 15 00 0a 00` (format version?) |
+| 20-31 | device id: the `.REG` first line, as three little-endian u32 |
+
+Each record after the header is XOR-ed with the 18-byte key `34thxnilsdfjoe5fzc`,
+**restarting at key byte 0 at the start of every record**:
+`plain[i] = data[i] ^ KEY[i % 18]`.
+
+## WORKOUTS.SUM
+
+Header, then 140-byte summary records back to back (no type byte).
+
+## .WRK
+
+Header, then a stream of chunks: **1 type byte in clear**, then the scrambled payload.
+
+| type | payload | meaning |
+| --- | --- | --- |
+| `0x01` | 140 bytes | summary (running totals; the last one is the final total) |
+| `0x00` | 36 bytes | event: a pool length or a set |
+
+The stream is summary, event, summary, event... and ends exactly at the end of the file.
+
+## Summary record (140 bytes)
+
+| offset | type | field |
+| --- | --- | --- |
+| 0 | 8 ASCII | workout id, e.g. `00000001` |
+| 12 | u32 | start time, seconds since 1970. Local wall-clock time stored as if UTC |
+| 18 | u16 | number of sets |
+| 20 | f32 | total time, s |
+| 28 | f32 | rest time, s |
+| 32 | f32 | average strokes per length |
+| 36 | f32 | total distance, m |
+| 40 | u32 | calories (= sum of the four stroke blocks) |
+| 44 | f32 | average of event field 28 over all lengths (meaning unknown, see below) |
+| 52 | f32 | pool length, m |
+| 56 | 4 bytes | unknown flags |
+| 60, 76, 92, 108 | 16 bytes each | stroke blocks: freestyle (3), backstroke (5), butterfly (6), breaststroke (4) |
+
+Stroke block: `f32` distance m, `f32` average strokes per length, `f32` swim time s, `u32` calories.
+
+## Event record (36 bytes)
+
+| offset | type | field |
+| --- | --- | --- |
+| 0 | u16 | kind: 2 = one pool length, 1 = a set (group of lengths) |
+| 2 | u16 | set only: number of lengths in the set |
+| 4 | f32 | duration, s |
+| 8 | f32 | start, seconds from workout start |
+| 16 | f32 | strokes (set: average per length) |
+| 20 | f32 | distance, m |
+| 24 | u8 | unknown |
+| 26 | u8 | 0 for a length, 3 for a set |
+| 27 | u8 | stroke code: 3 freestyle, 4 breaststroke, 5 backstroke, 6 butterfly |
+| 28 | f32 | a per-length metric, 2.4 to 3.9; meaning unknown (see below) |
+
+## Cross-checks that hold on all six workouts
+
+- distance = sum of length distances; lengths = distance / pool length
+- set count = summary field; lengths per set add up to the length count
+- per-stroke distance in the summary = sum of lengths with that stroke code
+- set durations add up to total - rest; length durations add up to the per-stroke swim times
+  (these two can differ by a few seconds: 6.6 s in workout 3, in the watch's own data)
+
+## Stroke codes
+
+Workout 4 has six 4 x 20 m sets with four different strokes, all in the order 6, 5, 4, 3.
+Medley order is butterfly, backstroke, breaststroke, freestyle, so 6 = butterfly,
+5 = backstroke, 4 = breaststroke, 3 = freestyle. Code 3 is also the bulk of every workout.
+
+## Swim metrics
+
+Stored by the watch:
+- **strokes per length**: event offset 16. Workout average at summary offset 32 and per
+  stroke in each stroke block; both are exactly the mean of the lengths. Values of 6 to 10
+  per 20 m suggest the watch counts arm cycles on one wrist, not single strokes.
+
+Not stored, computed by `swimwatch.py` from stored fields:
+- **SWOLF** = seconds for one length + strokes for that length
+- **metres per stroke** = length distance / strokes
+- **strokes per minute** = 60 x strokes / seconds for the length
+
+### Event field 28: stroke rate in seconds per stroke cycle (probable)
+
+Summary offset 44 is exactly the mean of this field over the workout's lengths.
+Exported as `watch_stroke_rate_s` / `watch_avg_stroke_rate_s`.
+
+The old app's workout screen (see `docs/research/old-app-video.md`) shows four metrics:
+avg stroke cycle, avg distance per stroke (yards), avg stroke rate **(s)** and pace.
+In that screen distance per stroke is exactly pool length / stroke cycle (25 / 9 = 2.78),
+so the app computed it and did not need a stored field. Stroke rate in seconds is the
+metric the watch would have to measure.
+
+The data agrees: per length, the field correlates with seconds per stroke (r = 0.44
+overall, 0.63 for freestyle and butterfly) and much less with distance per stroke
+(r = 0.15 overall, negative for breaststroke and backstroke). Its mean is a little below
+duration / strokes (2.84 vs 2.97 s), which fits a sensor that times only the stroking,
+without push-off and turn.
+
+Caution: in a 20 m pool, seconds per length (about 22) is close to the pool length in
+yards (21.9), so averages alone cannot tell the two apart. Only the per-length
+correlation does. An earlier version of this document guessed stroke length in yards.
+
+It is not SWOLF (that would be around 30).
+
+## Still open
+
+- Confirm event field 28 as stroke rate, e.g. against a workout with a known screen
+  from the old app.
+- Summary offset 56; event offset 24 (a small integer that differs by stroke:
+  backstroke about 4, freestyle 5, breaststroke 6, butterfly 7).
+- `.RAW` sensor records and `WCONFIG.BIN`.

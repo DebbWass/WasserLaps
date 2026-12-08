@@ -1,0 +1,19 @@
+# Personal swim data copied from the watch: never in the repository
+watchFiles/
+output/
+
+# Third-party installer of the old app: reference only, not ours to distribute
+*.apk
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Python and editor clutter
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
