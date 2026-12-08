@@ -26,7 +26,7 @@ export function firebase(): Services {
     apiKey: env.VITE_FIREBASE_API_KEY || 'demo-key',
     authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || `${projectId}.firebaseapp.com`,
     projectId,
-    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || `${projectId}.appspot.com`,
+    storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || `${projectId}.firebasestorage.app`,
     appId: env.VITE_FIREBASE_APP_ID || undefined,
   })
   const auth = getAuth(app)

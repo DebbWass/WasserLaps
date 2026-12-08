@@ -5,10 +5,13 @@ Last update: 2026-12-08
 ## Where we are
 
 - **Stage:** 3, implementation plan and foundation. Stage 2 approved on 2026-12-08 (ADR-013).
-- **Last completed:** stage 2 gate: design, front-end stack (ADR-010), two watches and
-  tolerant import (CR-001), palette and icon approved.
-- **In progress:** stage 3 foundation, plan approved (ADR-014).
-- **Next approved action:** TASK-021 onwards (`NEXT_STEPS.md`).
+- **Last completed:** stage 3 foundation tasks TASK-020..025 and TASK-028: documents
+  merged into `main`; decoder `--json` reference; app skeleton in `app/` (shell, Hebrew
+  RTL and English, dark theme with a switch, PWA icons); Firebase emulators and owner-only
+  security rules with tests; Firebase setup guide; test plan.
+- **In progress:** waiting for the owner to open the Firebase project (TASK-026) and decide D-1.
+- **Next approved action:** after TASK-026: TASK-027 (connect to the real project, deploy
+  rules only), then the stage 3 gate (TASK-029).
 
 ## Stages and gates
 
@@ -24,8 +27,10 @@ Last update: 2026-12-08
 
 ## Workspace
 
-- Folder: `D:\AI_Agents\SwimWatch`. Stage 1 and 2 documents committed and merged into
-  `main`; stage 3 work on branch `chore/stage3-foundation`.
+- Folder: `D:\AI_Agents\SwimWatch`. Stage 1 and 2 documents merged into `main`; stage 3
+  work committed on branch `chore/stage3-foundation` (merged into `main` at the stage 3 gate).
+- Web app: `app/` (`npm install` once, then the commands in `docs/qa/TEST_PLAN.md` §3).
+  Firebase config goes in `app/.env.local` (ignored); `app/.env.example` lists the keys.
 - Ignored, never committed: `watchFiles/` (owner's watch data: `watch1/` second watch, `watch2/` first watch), `output/` (CSV exports),
   the old app's APK.
 
@@ -36,11 +41,21 @@ Last update: 2026-12-08
 | Decoder cross-checks, first watch (6 workouts) | `python tools/swimwatch.py watchFiles/watch2 --check` | passed | 2026-12-08 |
 | Brand contrast, WCAG 2.1 AA, dark and light themes | script over `docs/brand/palette.json` | passed (35 of 35 pairs) | 2026-12-08 |
 | Decoder cross-checks, second watch (9 workouts) | `python tools/swimwatch.py watchFiles/watch1 --check` | 8 passed; workout 9 failed set checks only (known watch glitch, CR-001) | 2026-12-08 |
+| Unit tests (palette = theme.css, translations, preferences) | `npm run test` in `app/` | passed, 9 of 9 | 2026-12-08 |
+| TypeScript strict, ESLint, production build with PWA | `npm run typecheck`, `lint`, `build` in `app/` | passed | 2026-12-08 |
+| Security rules, Firestore and Storage, emulators (AC-007 baseline) | `npm run test:rules` in `app/` | passed, 7 of 7 (three runs; the first cold run timed out in setup, timeout raised) | 2026-12-08 |
+| End-to-end smoke on Edge, PC and phone sizes, emulators | `npm run test:e2e` in `app/` | passed, 12 of 12 | 2026-12-08 |
+| Reference decoder after the `--json` change, both watches | `--check` | unchanged: first watch 6 OK; second watch 8 OK, workout 9 set checks only | 2026-12-08 |
 
 ## Blockers and pending decisions
 
-- At TASK-026: the owner opens the Firebase project and decides D-1 (Blaze plan with a
-  budget alert for the raw-file backup, or keep that backup on the PC).
+- TASK-026 (owner): open the Firebase project following `docs/setup/firebase.md` and
+  decide D-1: (a) Blaze plan with a $1 budget alert, raw-file backup in the cloud as
+  approved in Q3; or (b) stay on the free plan, raw files stay on the PC (a change request).
+- Known, accepted for now: `npm audit` reports issues in build-time packages (glob and
+  minimatch inside the PWA plugin's workbox-build) and in `@grpc/grpc-js`, which the
+  Firebase SDK uses only under Node.js, not in the browser bundle. Re-checked at each
+  increment; fixed when upstream releases allow.
 
 ## Key files
 
@@ -51,4 +66,7 @@ Last update: 2026-12-08
 - `docs/DECISIONS.md` — decisions and approvals
 - `docs/FORMAT.md` — watch file format
 - `docs/research/old-app-video.md` — the old app's screens
-- `tools/swimwatch.py` — reference decoder and CSV export
+- `tools/swimwatch.py` — reference decoder, CSV export, `--json` golden reference
+- `app/` — the web app; `firebase.json`, `firestore.rules`, `storage.rules` at the root
+- `docs/setup/firebase.md` — Firebase setup guide for the owner (Hebrew)
+- `docs/qa/TEST_PLAN.md` — test plan, environments, coverage by AC

@@ -51,14 +51,15 @@ SwimWatch/
 | TASK-022 | Scaffold `app/`: Vite + React + TypeScript (strict), React Router, ESLint; npm scripts `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`, `test:rules` | TASK-020 | `npm run build`, `lint`, `typecheck` pass | done |
 | TASK-023 | Firebase local setup without a cloud account: `firebase.json` with Auth, Firestore, Storage and Hosting emulators; rules that deny everything except `users/{uid}` for that uid; rules tests | TASK-022 | `npm run test:rules` passes (owner allowed, other user and signed-out denied) | done |
 | TASK-024 | App shell: theme variables from `palette.json` (dark default), i18next with Hebrew RTL and English, empty routes for SC-01..SC-07, PWA manifest and icons from `icon.svg` | TASK-022 | Vitest unit test and one Playwright smoke test (opens, switches language and theme) pass against the emulators | done |
-| TASK-025 | Firebase setup guide for the owner, `docs/setup/firebase.md`: create the project, enable email sign-in, close sign-up, create her user, get the web config into `app/.env.local`. Re-check free-tier and Cloud Storage plan terms first | - | guide written; terms checked with date | todo |
+| TASK-025 | Firebase setup guide for the owner, `docs/setup/firebase.md`: create the project, enable email sign-in, close sign-up, create her user, get the web config into `app/.env.local`. Re-check free-tier and Cloud Storage plan terms first | - | guide written; terms checked with date | done (`docs/setup/firebase.md`; terms checked 2026-12-08: Storage needs Blaze) |
 | TASK-026 | **Owner** follows the guide and opens the Firebase project (Claude never enters passwords or card details). Decision D-1 below | TASK-025 | project id recorded; owner can sign in | waiting (owner) |
 | TASK-027 | Connect the skeleton to the real project: deploy rules only (not the app); sign-in smoke test from `npm run dev` | TASK-023, TASK-026 | owner signs in locally; rules deployed; second account denied | todo |
-| TASK-028 | QA documents: test plan and environment table in `docs/qa/` (manual cases per AC) | TASK-024 | `docs/qa/` | todo |
+| TASK-028 | QA documents: test plan and environment table in `docs/qa/` (manual cases per AC) | TASK-024 | `docs/qa/` | done (`docs/qa/TEST_PLAN.md`) |
 | TASK-029 | Stage 3 gate: report baseline evidence to the owner | TASK-020..028 | approval recorded in `docs/DECISIONS.md` | todo |
 
-**Decision D-1 (at TASK-026, owner):** Cloud Storage for new Firebase projects may require
-the Blaze plan (a card on file, still $0 at our size, with a budget alert). Options:
+**Decision D-1 (at TASK-026, owner):** Cloud Storage for Firebase requires the Blaze plan
+(checked 2026-12-08: a card on file; no-cost usage remains, "Always Free" storage in US
+regions; a budget alert warns but does not stop charges). Options:
 (a) Blaze with a $1 budget alert, raw-file backup in the cloud as approved (Q3);
 (b) stay on the free Spark plan and keep the raw-file backup on the PC only (ADR-009 fallback).
 The guide will show the current terms so the owner can choose.
