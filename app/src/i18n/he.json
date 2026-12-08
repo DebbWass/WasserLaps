@@ -1,0 +1,30 @@
+{
+  "app": {
+    "tagline": "שוחים. מנתחים. משתפרים."
+  },
+  "nav": {
+    "workouts": "אימונים",
+    "import": "ייבוא",
+    "settings": "הגדרות",
+    "label": "ראשי"
+  },
+  "screen": {
+    "signIn": "כניסה",
+    "forgotPassword": "שכחתי סיסמה",
+    "workouts": "אימונים",
+    "import": "ייבוא מהשעון",
+    "workout": "אימון",
+    "set": "סט",
+    "settings": "הגדרות",
+    "notFound": "הדף לא נמצא"
+  },
+  "placeholder": "המסך הזה ייבנה בשלב מאוחר יותר ({{increment}}).",
+  "settings": {
+    "language": "שפה",
+    "languageAuto": "שפת המכשיר",
+    "theme": "ערכת צבעים",
+    "themeDark": "כהה",
+    "themeLight": "בהירה"
+  },
+  "backHome": "חזרה לאימונים"
+}

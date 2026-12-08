@@ -17,3 +17,17 @@ __pycache__/
 .idea/
 Thumbs.db
 desktop.ini
+
+# Web app build and test output
+node_modules/
+app/dist/
+app/dev-dist/
+app/test-results/
+app/playwright-report/
+app/.env.local
+.firebase/
+firebase-debug.log
+firestore-debug.log
+storage-debug.log
+ui-debug.log
+*-debug.log

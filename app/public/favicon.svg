@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="t">
+  <title id="t">WasserLaps</title>
+  <!-- Simplified from the owner's logo (logo-source.jpg) for small sizes:
+       a W of four slanted strokes (white V, cyan V), lane-line dashes on the rising strokes,
+       and a cyan wave. Full-bleed tile so it also works as a maskable PWA icon. -->
+  <defs>
+    <linearGradient id="deep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B2A40"/>
+      <stop offset="1" stop-color="#04182A"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7FF3F9"/>
+      <stop offset="1" stop-color="#12E6F0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#deep)"/>
+
+  <!-- white V -->
+  <polygon points="96,150 152,150 212,352 156,352" fill="#FFFFFF"/>
+  <polygon points="156,352 212,352 272,150 216,150" fill="#D9F2F7"/>
+  <!-- cyan V -->
+  <polygon points="240,150 296,150 356,352 300,352" fill="url(#cyan)"/>
+  <polygon points="300,352 356,352 416,150 360,150" fill="#12E6F0"/>
+
+  <!-- lane-line dashes along the rising strokes -->
+  <g fill="#04182A">
+    <rect x="226" y="179" width="12" height="22" transform="rotate(16.5 232 190)"/>
+    <rect x="214" y="219" width="12" height="22" transform="rotate(16.5 220 230)"/>
+    <rect x="202" y="259" width="12" height="22" transform="rotate(16.5 208 270)"/>
+    <rect x="370" y="179" width="12" height="22" transform="rotate(16.5 376 190)"/>
+    <rect x="358" y="219" width="12" height="22" transform="rotate(16.5 364 230)"/>
+    <rect x="346" y="259" width="12" height="22" transform="rotate(16.5 352 270)"/>
+  </g>
+
+  <!-- wave -->
+  <path d="M92 400 C 170 364, 250 364, 300 384 S 400 408, 424 376" fill="none"
+        stroke="url(#cyan)" stroke-width="22" stroke-linecap="round"/>
+</svg>

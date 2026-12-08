@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Each user reads and writes only her own data under users/{uid}; everything else is
+// denied (NFR-002, AC-007). Tested by app/rules-tests. Field and size validation is added
+// with the documents it validates (INC-2 settings, INC-3 workouts).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /{document=**} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+  }
+}

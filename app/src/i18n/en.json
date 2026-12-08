@@ -1,0 +1,30 @@
+{
+  "app": {
+    "tagline": "Swim. Analyze. Improve."
+  },
+  "nav": {
+    "workouts": "Workouts",
+    "import": "Import",
+    "settings": "Settings",
+    "label": "Main"
+  },
+  "screen": {
+    "signIn": "Sign in",
+    "forgotPassword": "Forgot password",
+    "workouts": "Workouts",
+    "import": "Import from the watch",
+    "workout": "Workout",
+    "set": "Set",
+    "settings": "Settings",
+    "notFound": "Page not found"
+  },
+  "placeholder": "This screen is built in a later step ({{increment}}).",
+  "settings": {
+    "language": "Language",
+    "languageAuto": "Device language",
+    "theme": "Theme",
+    "themeDark": "Dark",
+    "themeLight": "Light"
+  },
+  "backHome": "Back to workouts"
+}

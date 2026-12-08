@@ -1,0 +1,13 @@
+rules_version = '2';
+
+// Private copies of the raw watch files (Q3): only the owner, only under users/{uid}/,
+// files up to 20 MB (the largest .RAW today is about 6 MB). Tested by app/rules-tests.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/{allPaths=**} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                            && request.resource.size < 20 * 1024 * 1024;
+    }
+  }
+}
