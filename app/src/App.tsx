@@ -7,6 +7,8 @@ import { ForgotPassword } from './screens/ForgotPassword'
 import { Import } from './screens/Import'
 import { Placeholder } from './screens/Placeholder'
 import { Settings } from './screens/Settings'
+import { Workout } from './screens/Workout'
+import { Workouts } from './screens/Workouts'
 import { SignIn } from './screens/SignIn'
 
 function NotFound() {
@@ -34,9 +36,9 @@ const router = createBrowserRouter([
       {
         element: <AppShell />,
         children: [
-          { index: true, element: <Placeholder title="screen.workouts" increment="INC-4" /> },
+          { index: true, element: <Workouts /> },
           { path: 'import', element: <Import /> },
-          { path: 'workouts/:key', element: <Placeholder title="screen.workout" increment="INC-4" /> },
+          { path: 'workouts/:key', element: <Workout /> },
           { path: 'workouts/:key/sets/:n', element: <Placeholder title="screen.set" increment="INC-5" /> },
           { path: 'settings', element: <Settings /> },
           { path: '*', element: <NotFound /> },

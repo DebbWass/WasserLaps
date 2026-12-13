@@ -36,6 +36,8 @@ a {
   display: grid;
   min-height: 100%;
   grid-template-rows: auto 1fr auto;
+  /* minmax(0, …): wide content (the stroke tabs) scrolls inside, never widens the page. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-areas: 'bar' 'main' 'nav';
 }
 
@@ -109,7 +111,7 @@ main {
 /* PC: navigation becomes a side column. */
 @media (min-width: 900px) {
   .shell {
-    grid-template-columns: 220px 1fr;
+    grid-template-columns: 220px minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     grid-template-areas: 'bar bar' 'nav main';
   }
@@ -559,4 +561,267 @@ main > label.button {
   border: 1px solid var(--border);
   border-radius: 8px;
   font: inherit;
+}
+
+/* SC-03 Workout list and SC-05 Workout (ADR-019). */
+main h1 {
+  margin-block: 0 1rem;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--warning);
+  border-radius: 8px;
+  color: var(--warning);
+}
+
+.banner svg {
+  flex: none;
+}
+
+.empty .button {
+  margin-block-start: 1rem;
+  inline-size: fit-content;
+}
+
+.month {
+  margin-block-end: 1.25rem;
+}
+
+.month-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.month-head .muted {
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+
+.workout-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.workout-list li + li {
+  border-block-start: 1px solid var(--border);
+}
+
+.workout-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'when dist' 'facts facts';
+  gap: 0.15rem 1rem;
+  padding: 0.75rem 1rem;
+  min-block-size: 56px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.workout-row:hover {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.workout-row .when {
+  grid-area: when;
+}
+
+.workout-row .dist {
+  grid-area: dist;
+  text-align: end;
+}
+
+.workout-row .facts {
+  grid-area: facts;
+  font-size: 0.9rem;
+}
+
+.workout-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block-end: 0.75rem;
+}
+
+.workout-head .title {
+  text-align: center;
+}
+
+.workout-head h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.workout-head p {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+}
+
+a.icon-button {
+  color: var(--primary);
+}
+
+.warn-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.warn-line svg {
+  flex: none;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-block-end: 1rem;
+  overflow-x: auto;
+  border-block-end: 1px solid var(--border);
+}
+
+.tabs button {
+  flex: none;
+  min-block-size: 44px;
+  padding-inline: 0.9rem;
+  background: none;
+  border: none;
+  border-block-end: 3px solid transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--text);
+  border-block-end-color: var(--primary);
+}
+
+.tabs .stroke-free[aria-selected='true'] {
+  border-block-end-color: var(--stroke-free);
+}
+
+.tabs .stroke-back[aria-selected='true'] {
+  border-block-end-color: var(--stroke-back);
+}
+
+.tabs .stroke-breast[aria-selected='true'] {
+  border-block-end-color: var(--stroke-breast);
+}
+
+.tabs .stroke-fly[aria-selected='true'] {
+  border-block-end-color: var(--stroke-fly);
+}
+
+.tabs button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-block-end: 1rem;
+}
+
+@media (min-width: 600px) {
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .metrics {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.metric .label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.metric strong {
+  font-size: 1.4rem;
+}
+
+.metric .sub {
+  font-size: 0.85rem;
+}
+
+.metric .small {
+  font-size: 0.8rem;
+}
+
+button.metric {
+  cursor: pointer;
+}
+
+/* The SWOLF explanation takes the whole row instead of stretching its neighbour. */
+.metric.swolf[aria-expanded='true'] {
+  grid-column: 1 / -1;
+}
+
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.verdict.better {
+  color: var(--success);
+}
+
+.verdict.usual {
+  color: var(--text-muted);
+}
+
+.verdict.worse {
+  color: var(--warning);
+}
+
+.explain {
+  margin-block-start: 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.later {
+  border-style: dashed;
+  text-align: center;
 }

@@ -1,38 +1,14 @@
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { firebase } from '../firebase/config'
 import { runImport, WrongFolderError, type ImportReport, type PickedFile, type Progress } from '../import/importer'
 import { usePrefs } from '../prefs/PrefsContext'
+import { AlertTriangle, CheckCircle2, XCircle } from '../ui/icons'
 
 // SC-04 Import from the watch (wireframe approved 2026-12-13, ADR-018): start, in progress,
 // report, wrong folder / nothing new. Picking a folder needs a PC browser (Chrome or Edge).
-
-type IconProps = { size?: number; className?: string; 'aria-hidden'?: boolean }
-const Svg = ({ size = 20, className, children }: IconProps & { children: ReactNode }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
-    {children}
-  </svg>
-)
-const XCircle = (p: IconProps) => (
-  <Svg {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="m15 9-6 6M9 9l6 6" />
-  </Svg>
-)
-const AlertTriangle = (p: IconProps) => (
-  <Svg {...p}>
-    <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
-    <path d="M12 9v4M12 17h.01" />
-  </Svg>
-)
-const CheckCircle2 = (p: IconProps) => (
-  <Svg {...p}>
-    <circle cx="12" cy="12" r="10" />
-    <path d="m9 12 2 2 4-4" />
-  </Svg>
-)
 
 type State =
   | { kind: 'idle' }
@@ -185,7 +161,7 @@ export function Import() {
         </div>
         {r.failed.map((f) => (
           <section className="card note bad-note" key={f.file}>
-            <XCircle aria-hidden size={20} className="bad" />
+            <XCircle size={20} className="bad" />
             <div>
               <p className="bad">
                 {t('import.failedFile')} <bdi dir="ltr">{f.file}</bdi>
@@ -198,7 +174,7 @@ export function Import() {
         ))}
         {r.warnings.map((w) => (
           <section className="card note" key={w.key + w.kind}>
-            <AlertTriangle aria-hidden size={20} className="warn" />
+            <AlertTriangle size={20} className="warn" />
             <div>
               <p className="warn">{t('import.warnTitle', { date: formatDate(w.start) })}</p>
               <p className="muted">{t(`import.warn.${w.kind}`)}</p>
@@ -207,7 +183,7 @@ export function Import() {
         ))}
         {r.added.length > 0 && (
           <p className="muted import-added">
-            <CheckCircle2 aria-hidden size={18} className="ok" /> {t('import.savedToAccount')}
+            <CheckCircle2 size={18} className="ok" /> {t('import.savedToAccount')}
           </p>
         )}
         <div className="actions">

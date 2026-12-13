@@ -25,8 +25,11 @@ on Firebase (ADR-009).
   runs in the browser; Firebase security rules enforce access (NFR-002).
 - **Decoding in the browser** (NFR-001): a TypeScript port of `tools/swimwatch.py`. The
   Python tool stays the reference decoder (NFR-008).
-- **Offline viewing** comes almost free: Firestore's local cache shows already loaded
-  workouts without a connection. Import needs a connection (REQ-013).
+- **Offline viewing** comes almost free: Firestore's local cache, kept on the device
+  (IndexedDB, INC-4), shows already loaded workouts without a connection. Import needs a
+  connection (REQ-013). Settings are taken only from the server, and not while a save of
+  this device is still unconfirmed: the device copy, or a late echo of an earlier save,
+  could otherwise flip a newer choice back.
 
 ## 2. Front-end stack (ADR-010, approved)
 
