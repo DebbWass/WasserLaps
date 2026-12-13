@@ -12,10 +12,13 @@ Last update: 2026-12-13
   (`app/src/decoder/`) gives exactly the Python reference's values on all 15 workouts.
   INC-2 done 2026-12-13: sign in, forgot password, sign out, every other screen needs
   sign-in (ADR-016); settings screen with units, saved per user (ADR-017).
+  INC-3 done 2026-12-13: import from the watch folder, only new workouts, report, debug
+  copies with their 3-month cleanup, watch names in settings (ADR-018).
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** INC-3, import from the watch, starting with its wireframe.
-  Updated Firestore rules (ADR-017) deployed to `wasserlaps` on 2026-12-13.
+- **Next approved action:** deploy the INC-3 Firestore rules to `wasserlaps` (owner's
+  go-ahead); then INC-4, the workout list and workout screen, starting with their
+  wireframes. Open question before INC-4: progress over time in version 1?
 
 ## Stages and gates
 
@@ -65,6 +68,10 @@ Last update: 2026-12-13
 | INC-2 part 2: e2e incl. settings on a second device, sign-out and in, first sign-in | `npm run test:e2e` in `app/` | passed, 38 of 38, three runs in a row (fixed on the way: cached empty settings no longer overwrite saved ones; sign-out waits for pending saves) | 2026-12-13 |
 | INC-2 part 2: unit, typecheck, lint, build; settings screen by eye, Hebrew dark phone and English light PC | as above; Playwright screenshots | passed; unit 31 of 31 (50 of 50 with watch data) | 2026-12-13 |
 | Updated rules (settings validation, ADR-017) on the real project | `firebase deploy --only firestore:rules --project wasserlaps` (owner's go-ahead); signed-out REST read and write | deployed; user document, workouts path and signed-out write all 403 | 2026-12-13 |
+| INC-3: rules for workouts, details, debug copies, imports | `npm run test:rules` in `app/` | passed, 14 of 14 | 2026-12-13 |
+| INC-3: e2e import (only new, re-import, damaged file, wrong folder, phone, watch name, 3-month cleanup) | `npm run test:e2e` in `app/` | passed, 43 of 43, four runs (fixed on the way: workers 4, existing workouts read from the server) | 2026-12-13 |
+| INC-3: the owner's two real watch folders | `npm run test:e2e:real` with `SWIMWATCH_WATCH_DIR` | passed: all 15 workouts imported, then nothing new | 2026-12-13 |
+| INC-3: unit, typecheck, lint, build; import screen by eye, Hebrew and English, PC and phone | as above; Playwright screenshots | passed; unit 38 of 38 (57 of 57 with watch data) | 2026-12-13 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 
 ## Blockers and pending decisions

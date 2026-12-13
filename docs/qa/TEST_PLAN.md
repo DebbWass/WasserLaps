@@ -31,7 +31,8 @@ Run from `app/` unless noted. All must pass before a task or increment is done
 | `npm run lint` | ESLint | - |
 | `npm run test` | Vitest unit tests: palette, translations, preferences, decoder (synthetic files), metrics, golden test, sign-in messages | - |
 | `npm run test:rules` | Firestore security rules (AC-007, CR-002 debug copies) on the emulator | Java 21, Firebase CLI |
-| `npm run test:e2e` | Playwright on Edge at PC and phone sizes, against the emulators | Edge, Java 21, Firebase CLI |
+| `npm run test:e2e` | Playwright on Edge at PC and phone sizes, against the emulators, 4 browsers at a time | Edge, Java 21, Firebase CLI |
+| `npm run test:e2e:real` | import of the owner's real watch folders, alone | as above, and `SWIMWATCH_WATCH_DIR` |
 | `npm run build` | production build with PWA files | - |
 | `python tools/swimwatch.py watchFiles/watchN --check` (repo root) | reference decoder cross-checks | owner's watch files |
 | `python tools/swimwatch.py watchFiles/watchN --json output/golden/watchN.json` (repo root) | golden reference for the TypeScript decoder (INC-1) | owner's watch files |
@@ -45,7 +46,7 @@ It is skipped where they do not exist (personal data is never committed).
 
 | AC | Automated | Manual (case) | Environment |
 | --- | --- | --- | --- |
-| AC-001 import counts, no duplicates | e2e with synthetic files (INC-3) | TC-001 | ENV-1, ENV-2 |
+| AC-001 import counts, no duplicates | e2e with synthetic files and the real folders (INC-3, done) | TC-001 | ENV-1, ENV-2 |
 | AC-002 workout of 2019-09-09 values | golden test (INC-1) | TC-002 | ENV-1, ENV-2 |
 | AC-003 per-stroke stats add up | golden test + metric tests (INC-1) | TC-003 | ENV-1, ENV-2 |
 | AC-004 medley order in the chart | e2e (INC-5) | TC-004 | ENV-1, ENV-2 |
@@ -53,8 +54,9 @@ It is skipped where they do not exist (personal data is never committed).
 | AC-006 language follows the device, switch | unit + e2e smoke (stage 3, done for the shell) | TC-006 | ENV-1, ENV-3 |
 | AC-007 another user sees nothing | rules tests (stage 3, done) | TC-007 | ENV-1, ENV-2 |
 | AC-008 PC import visible on the phone | - | TC-008 | ENV-2, ENV-3 |
-| AC-009 damaged files; workout 9 rebuilt | synthetic decoder tests + golden (INC-1), e2e (INC-3) | TC-009 | ENV-1, ENV-2 |
+| AC-009 damaged files; workout 9 rebuilt | synthetic decoder tests + golden (INC-1), e2e damaged file (INC-3, done) | TC-009 | ENV-1, ENV-2 |
 | AC-010 dark by default, light switch, contrast | unit (palette) + e2e smoke (stage 3, done for the shell) | TC-010 | ENV-1, ENV-3 |
+| AC-011 debug copies deleted after 3 months | rules tests + e2e (INC-3, done) | - | ENV-1 |
 | NFR-004 import under 10 s, list under 3 s | - | TC-011 | ENV-2, ENV-3 |
 | NFR-006 keyboard, touch targets | e2e checks per screen | TC-012 | ENV-1, ENV-3 |
 

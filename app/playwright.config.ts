@@ -8,6 +8,9 @@ const PORT = 5174
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // The local Firestore emulator drops its live connections with ten browsers at once
+  // (seen 2026-12-13, INC-3); four keep the run steady and still quick.
+  workers: 4,
   // The first page of a cold dev server can take a few seconds while Vite compiles it.
   expect: { timeout: 10_000 },
   reporter: [['list'], ['html', { open: 'never' }]],

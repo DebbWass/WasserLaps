@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --project demo-wasserlaps --only firestore --config ../firebase.json \"vitest run --config vitest.rules.config.ts\"",
     "test:e2e": "firebase emulators:exec --project demo-wasserlaps --only auth,firestore --config ../firebase.json \"playwright test\"",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "test:e2e:real": "firebase emulators:exec --project demo-wasserlaps --only auth,firestore --config ../firebase.json \"playwright test e2e/import.spec.ts -g real --project pc\""
   },
   "dependencies": {
     "firebase": "^13.4.0",

@@ -118,6 +118,9 @@ users/{uid}/workouts/{workoutKey}/detail/data   ← loaded only when a workout i
    copy; once per import, the `WORKOUTS.SUM`, `.REG`, `LOG.TXT` copy (CR-002).
    Progress bar "3 of 6".
 5. Report: new / already imported / failed with reason (REQ-003).
+6. Existing workouts are read from the server, never the cache. A saved workout is never
+   overwritten (rules). Debug copies older than 3 calendar months are deleted when the app
+   opens (ADR-018). The phone shows that importing is done on the PC.
 
 Two watches: each import is one watch's folder; the device id in the key keeps their
 workouts apart, and one list shows both (CR-001). The detail screen names the watch by
