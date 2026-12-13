@@ -56,6 +56,7 @@ device, with the detail the old app had. **confirmed**
 | REQ-015 | Export all workouts, sets and lengths as CSV | should | confirmed |
 | REQ-016 | Delete a workout (with confirmation) | should | confirmed (Q4) |
 | REQ-017 | Theme: dark by default (navy, like the logo), light as a setting; saved per user | must | confirmed (ADR-012) |
+| REQ-019 | Progress over time: a "Progress" screen shows, across workouts, pace per 100 (swim time), SWOLF, distance per stroke, average strokes per length, and training volume per week or month | must | confirmed (CR-003) |
 | REQ-018 | Debug copy: at import, keep a private copy of each new workout's `.WRK` and the import's `WORKOUTS.SUM`, `.REG`, `LOG.TXT` (not `.RAW`); delete each copy 3 months after its import date. Decoded data is never deleted by this | must | confirmed (CR-002) |
 
 ### Metrics: definitions
@@ -98,6 +99,7 @@ device, with the detail the old app had. **confirmed**
 | AC-009 | A damaged or foreign file is reported by name and does not stop the other workouts from importing. Workout 9 of the second watch imports with a warning and 29 rebuilt sets (CR-001) | REQ-003 |
 | AC-010 | The app opens dark on first use; switching to light changes every screen and survives sign-out and sign-in; text and chart colours pass WCAG 2.1 AA in both themes | REQ-017, NFR-006 |
 | AC-011 | After an import, each new workout has a debug copy of its `.WRK` and the import has its `WORKOUTS.SUM`, `.REG` and `LOG.TXT`; no `.RAW` is stored. A copy whose import date is more than 3 months ago is deleted the next time the app opens, and the workout's data stays | REQ-018 |
+| AC-013 | The Progress screen shows one point per workout for pace per 100, SWOLF, distance per stroke and strokes per length, each equal to that workout's value on its own screen, and the distance and number of workouts per week or month add up to the workouts in it | REQ-019 |
 | AC-012 | From the sign-in screen, "forgot password" sends a reset email to the owner's address; following its link sets a new password, and the owner signs in with it. The app gives the same answer for an unknown address (it does not reveal which addresses exist) | REQ-012 |
 
 ## 7. Constraints
@@ -111,7 +113,7 @@ device, with the detail the old app had. **confirmed**
 
 - Bluetooth import from the phone — **deferred** to version 2 (ADR-005).
 - ~~Progress over time (trends across workouts) — deferred, candidate for version 2.~~
-  Moved into version 1 by CR-003 (2026-12-13); its scope is still to be agreed.
+  Moved into version 1 by CR-003 (2026-12-13): REQ-019.
 - Decoding the `.RAW` motion-sensor files — **deferred**.
 - Changing watch settings (`WCONFIG.BIN`), pairing, device management — **excluded**.
 - Social features, sharing, support pages — **excluded**.

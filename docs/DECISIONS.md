@@ -240,7 +240,11 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
 - **Change:** progress over time (trends across workouts), deferred in spec §8 as a
   candidate for version 2, is part of version 1. The owner wants to see how their
   performance improves.
-- **Still to agree:** what it shows (which measures, by stroke, which period), where it sits
-  in the app, and which increment builds it; then its wireframe for approval.
+- **Scope (owner's choices, 2026-12-13):** five measures over time: pace per 100 (swim
+  time, without rest), SWOLF, distance per stroke, average strokes per length, and training
+  volume (distance and workouts per week or month). Its own "Progress" item in the
+  navigation, beside Workouts, Import and Settings. Built as INC-7, right after INC-4 (the
+  workout list), before INC-5. Still to agree in its wireframe: the period and stroke
+  pickers and how pool lengths are kept apart.
 - **Impact:** no new data: the workout summaries saved by INC-3 (date, distance, swim time,
   lengths, strokes, per-stroke totals, pool length) are enough to draw trends.
