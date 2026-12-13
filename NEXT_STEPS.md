@@ -72,14 +72,14 @@ Each increment is one branch (`feat/inc-N-...`), merged into `main` when its Def
 Done is met. Screens are shown to the owner as wireframes before they are built
 (`docs/DESIGN.md` §6); building waits for her approval of the wireframes.
 
-| Increment | Content | Requirements | Acceptance |
-| --- | --- | --- | --- |
-| INC-1 | Decoder in TypeScript and shared metrics module; golden test against TASK-021 output for all 15 workouts; synthetic broken-file tests | NFR-008, CR-001 | AC-002, AC-003 values; AC-009 decoder part |
-| INC-2 | Sign in, forgot password, sign out; settings for language, units and theme saved per user | REQ-011, 012, 017 | AC-006, AC-007, AC-010, AC-012 |
-| INC-3 | Import from the watch folder: decode, check, upload, duplicates, report; two watches; rebuilt sets with warning; debug copy of the small files and its 3-month cleanup (CR-002) | REQ-001..003, 013, 018 | AC-001, AC-009, AC-011 |
-| INC-4 | Workout list and workout detail: stats and stroke tabs | REQ-004..007 | AC-002, AC-003 |
-| INC-5 | Chart per set with metric and axis pickers; set list and set detail | REQ-008, 009 | AC-004 |
-| INC-6 | Yards, CSV export, delete workout, install to the home screen, offline viewing | REQ-010, 014..016 | AC-005, AC-008 |
+| Increment | Content | Requirements | Acceptance | State |
+| --- | --- | --- | --- | --- |
+| INC-1 | Decoder in TypeScript and shared metrics module; golden test against TASK-021 output for all 15 workouts; synthetic broken-file tests | NFR-008, CR-001 | AC-002, AC-003 values; AC-009 decoder part | done 2026-12-13 (`app/src/decoder/`; golden 19/19 on 15 workouts, synthetic 17/17). Per-tab stats move to INC-4 |
+| INC-2 | Sign in, forgot password, sign out; settings for language, units and theme saved per user | REQ-011, 012, 017 | AC-006, AC-007, AC-010, AC-012 | todo |
+| INC-3 | Import from the watch folder: decode, check, upload, duplicates, report; two watches; rebuilt sets with warning; debug copy of the small files and its 3-month cleanup (CR-002) | REQ-001..003, 013, 018 | AC-001, AC-009, AC-011 | todo |
+| INC-4 | Workout list and workout detail: stats and stroke tabs | REQ-004..007 | AC-002, AC-003 | todo |
+| INC-5 | Chart per set with metric and axis pickers; set list and set detail | REQ-008, 009 | AC-004 | todo |
+| INC-6 | Yards, CSV export, delete workout, install to the home screen, offline viewing | REQ-010, 014..016 | AC-005, AC-008 | todo |
 
 Then stage 5 (QA on the owner's PC and phone, `docs/qa/`) and stage 6 (deploy to Firebase
 Hosting: needs the owner's separate go-ahead).

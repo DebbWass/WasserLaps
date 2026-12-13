@@ -29,15 +29,17 @@ Run from `app/` unless noted. All must pass before a task or increment is done
 | --- | --- | --- |
 | `npm run typecheck` | TypeScript, strict | - |
 | `npm run lint` | ESLint | - |
-| `npm run test` | Vitest unit tests: palette, translations, preferences; later decoder, metrics, golden test | - |
+| `npm run test` | Vitest unit tests: palette, translations, preferences, decoder (synthetic files), metrics, golden test | - |
 | `npm run test:rules` | Firestore security rules (AC-007, CR-002 debug copies) on the emulator | Java 21, Firebase CLI |
 | `npm run test:e2e` | Playwright on Edge at PC and phone sizes, against the emulators | Edge, Java 21, Firebase CLI |
 | `npm run build` | production build with PWA files | - |
 | `python tools/swimwatch.py watchFiles/watchN --check` (repo root) | reference decoder cross-checks | owner's watch files |
 | `python tools/swimwatch.py watchFiles/watchN --json output/golden/watchN.json` (repo root) | golden reference for the TypeScript decoder (INC-1) | owner's watch files |
 
-The golden test reads `output/golden/*.json` and is skipped, with a visible notice, where
-those files do not exist (personal data is never committed).
+The golden test (`app/src/decoder/decoder.golden.test.ts`) reads the watch folders in
+`watchFiles/` and `output/golden/*.json`, or the folders named by `SWIMWATCH_WATCH_DIR` and
+`SWIMWATCH_GOLDEN_DIR` (needed in a Git worktree, where those ignored folders are absent).
+It is skipped where they do not exist (personal data is never committed).
 
 ## 4. Coverage by acceptance criterion
 

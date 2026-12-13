@@ -8,11 +8,12 @@ Last update: 2026-12-13
 - **Last completed:** stage 3 (TASK-020..029): decoder `--json` reference; app skeleton in
   `app/`; owner-only Firestore rules, deployed to the owner's project `wasserlaps` (Spark
   plan, CR-002); owner's sign-in verified on the real project; setup guide; test plan.
-- **In progress:** stage 4, INC-1 (decoder in TypeScript and shared metrics module).
+- **In progress:** stage 4. INC-1 done 2026-12-13: decoder in TypeScript
+  (`app/src/decoder/`) gives exactly the Python reference's values on all 15 workouts.
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** INC-1 on branch `feat/inc-1-decoder`; then wireframes for
-  sign-in and forgot-password (INC-2) for the owner's approval.
+- **Next approved action:** wireframes for sign-in and forgot-password (INC-2), for the
+  owner's approval before they are built.
 
 ## Stages and gates
 
@@ -51,6 +52,9 @@ Last update: 2026-12-13
 | Security rules incl. debug-copy paths, emulator | `npm run test:rules` in `app/` | passed, 6 of 6 | 2026-12-13 |
 | End-to-end smoke, emulators | `npm run test:e2e` in `app/` | passed, 12 of 12 | 2026-12-13 |
 | Firestore rules on the real project | `firebase deploy --only firestore:rules --project wasserlaps`; signed-out REST read | deployed; signed-out read 403 | 2026-12-13 |
+| INC-1 golden test: TS decoder = Python reference, 15 workouts, both watches | `npm run test` in `app/` with `SWIMWATCH_WATCH_DIR` and `SWIMWATCH_GOLDEN_DIR` set | passed, 19 of 19 (all unit tests 45 of 45) | 2026-12-13 |
+| INC-1 without watch data, as in Git: synthetic decoder and metric tests | `npm run test` in `app/` | passed, 26 of 26; golden skipped | 2026-12-13 |
+| INC-1 regression: typecheck, lint, build, rules, e2e | `npm run typecheck`, `lint`, `build`, `test:rules`, `test:e2e` | passed; rules 6 of 6, e2e 12 of 12 | 2026-12-13 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 
 ## Blockers and pending decisions
