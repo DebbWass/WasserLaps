@@ -1,14 +1,18 @@
 # Project status
 
-Last update: 2026-12-08
+Last update: 2026-12-13
 
 ## Where we are
 
-- **Stage:** 3, implementation plan and foundation. Stage 2 approved on 2026-12-08 (ADR-013).
-- **Last completed:** stage 2 gate: design, front-end stack (ADR-010), two watches and
-  tolerant import (CR-001), palette and icon approved.
-- **In progress:** stage 3 foundation, plan approved (ADR-014).
-- **Next approved action:** TASK-021 onwards (`NEXT_STEPS.md`).
+- **Stage:** 4, delivery in increments. Stage 3 approved on 2026-12-13 (ADR-015).
+- **Last completed:** stage 3 (TASK-020..029): decoder `--json` reference; app skeleton in
+  `app/`; owner-only Firestore rules, deployed to the owner's project `wasserlaps` (Spark
+  plan, CR-002); owner's sign-in verified on the real project; setup guide; test plan.
+- **In progress:** stage 4, INC-1 (decoder in TypeScript and shared metrics module).
+  TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
+  Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
+- **Next approved action:** INC-1 on branch `feat/inc-1-decoder`; then wireframes for
+  sign-in and forgot-password (INC-2) for the owner's approval.
 
 ## Stages and gates
 
@@ -16,16 +20,18 @@ Last update: 2026-12-08
 | --- | --- |
 | 1. Discovery and requirements | approved 2026-12-08 (ADR-008) |
 | 2. Product and technical design | approved 2026-12-08 (ADR-013) |
-| 3. Implementation plan and foundation | in progress: plan approved (ADR-014) |
-| 4. Delivery in increments | not started |
+| 3. Implementation plan and foundation | approved 2026-12-13 (ADR-015) |
+| 4. Delivery in increments | in progress: INC-1 |
 | 5. Integrated QA and acceptance | not started |
 | 6. Release and handover | not started |
 | 7. Maintenance | not started |
 
 ## Workspace
 
-- Folder: `D:\AI_Agents\SwimWatch`. Stage 1 and 2 documents committed and merged into
-  `main`; stage 3 work on branch `chore/stage3-foundation`.
+- Folder: `D:\AI_Agents\SwimWatch`. Stages 1 to 3 merged into `main` (2026-12-13). Each
+  stage 4 increment gets its own branch `feat/inc-N-...`, merged into `main` when done.
+- Web app: `app/` (`npm install` once, then the commands in `docs/qa/TEST_PLAN.md` §3).
+  Firebase config goes in `app/.env.local` (ignored); `app/.env.example` lists the keys.
 - Ignored, never committed: `watchFiles/` (owner's watch data: `watch1/` second watch, `watch2/` first watch), `output/` (CSV exports),
   the old app's APK.
 
@@ -36,11 +42,26 @@ Last update: 2026-12-08
 | Decoder cross-checks, first watch (6 workouts) | `python tools/swimwatch.py watchFiles/watch2 --check` | passed | 2026-12-08 |
 | Brand contrast, WCAG 2.1 AA, dark and light themes | script over `docs/brand/palette.json` | passed (35 of 35 pairs) | 2026-12-08 |
 | Decoder cross-checks, second watch (9 workouts) | `python tools/swimwatch.py watchFiles/watch1 --check` | 8 passed; workout 9 failed set checks only (known watch glitch, CR-001) | 2026-12-08 |
+| Unit tests (palette = theme.css, translations, preferences) | `npm run test` in `app/` | passed, 9 of 9 | 2026-12-08 |
+| TypeScript strict, ESLint, production build with PWA | `npm run typecheck`, `lint`, `build` in `app/` | passed | 2026-12-08 |
+| Security rules, Firestore and Storage, emulators (AC-007 baseline) | `npm run test:rules` in `app/` | passed, 7 of 7 (three runs; the first cold run timed out in setup, timeout raised) | 2026-12-08 |
+| End-to-end smoke on Edge, PC and phone sizes, emulators | `npm run test:e2e` in `app/` | passed, 12 of 12 | 2026-12-08 |
+| Reference decoder after the `--json` change, both watches | `--check` | unchanged: first watch 6 OK; second watch 8 OK, workout 9 set checks only | 2026-12-08 |
+| After removing Storage (CR-002): typecheck, lint, unit, build | `npm run typecheck`, `lint`, `test`, `build` in `app/` | passed; unit 9 of 9 | 2026-12-13 |
+| Security rules incl. debug-copy paths, emulator | `npm run test:rules` in `app/` | passed, 6 of 6 | 2026-12-13 |
+| End-to-end smoke, emulators | `npm run test:e2e` in `app/` | passed, 12 of 12 | 2026-12-13 |
+| Firestore rules on the real project | `firebase deploy --only firestore:rules --project wasserlaps`; signed-out REST read | deployed; signed-out read 403 | 2026-12-13 |
+| Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 
 ## Blockers and pending decisions
 
-- At TASK-026: the owner opens the Firebase project and decides D-1 (Blaze plan with a
-  budget alert for the raw-file backup, or keep that backup on the PC).
+- Open question, not decided: progress over time across workouts is deferred to version 2
+  in the spec (§8); the owner said she wants to see her improvement. To settle before
+  stage 4 planning of the screens.
+- Known, accepted for now: `npm audit` reports issues in build-time packages (glob and
+  minimatch inside the PWA plugin's workbox-build) and in `@grpc/grpc-js`, which the
+  Firebase SDK uses only under Node.js, not in the browser bundle. Re-checked at each
+  increment; fixed when upstream releases allow.
 
 ## Key files
 
@@ -51,4 +72,7 @@ Last update: 2026-12-08
 - `docs/DECISIONS.md` — decisions and approvals
 - `docs/FORMAT.md` — watch file format
 - `docs/research/old-app-video.md` — the old app's screens
-- `tools/swimwatch.py` — reference decoder and CSV export
+- `tools/swimwatch.py` — reference decoder, CSV export, `--json` golden reference
+- `app/` — the web app; `firebase.json`, `firestore.rules` at the root
+- `docs/setup/firebase.md` — Firebase setup guide for the owner (Hebrew)
+- `docs/qa/TEST_PLAN.md` — test plan, environments, coverage by AC

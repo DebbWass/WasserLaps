@@ -56,6 +56,7 @@ device, with the detail the old app had. **confirmed**
 | REQ-015 | Export all workouts, sets and lengths as CSV | should | confirmed |
 | REQ-016 | Delete a workout (with confirmation) | should | confirmed (Q4) |
 | REQ-017 | Theme: dark by default (navy, like the logo), light as a setting; saved per user | must | confirmed (ADR-012) |
+| REQ-018 | Debug copy: at import, keep a private copy of each new workout's `.WRK` and the import's `WORKOUTS.SUM`, `.REG`, `LOG.TXT` (not `.RAW`); delete each copy 3 months after its import date. Decoded data is never deleted by this | must | confirmed (CR-002) |
 
 ### Metrics: definitions
 
@@ -73,7 +74,7 @@ device, with the detail the old app had. **confirmed**
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| NFR-001 | **Privacy:** decoded workout data and a private copy of the raw watch files (Q3) leave the PC, nothing else; the decoding runs in the browser | confirmed |
+| NFR-001 | **Privacy:** decoded workout data and, for 3 months, a private debug copy of the small watch files (CR-002) leave the PC, nothing else; the decoding runs in the browser | confirmed |
 | NFR-002 | **Security:** HTTPS only; each user can read only her own rows (enforced in the database, not only in the app); no secrets in the repository | confirmed |
 | NFR-003 | **Cost:** $0 per month on free tiers for one user | confirmed |
 | NFR-004 | **Performance:** importing the six existing workouts takes under 10 s on the owner's PC; the workout list opens in under 3 s on the phone on mobile data | confirmed |
@@ -96,6 +97,8 @@ device, with the detail the old app had. **confirmed**
 | AC-008 | A workout imported on the PC appears on the phone | REQ-013, REQ-014 |
 | AC-009 | A damaged or foreign file is reported by name and does not stop the other workouts from importing. Workout 9 of the second watch imports with a warning and 29 rebuilt sets (CR-001) | REQ-003 |
 | AC-010 | The app opens dark on first use; switching to light changes every screen and survives sign-out and sign-in; text and chart colours pass WCAG 2.1 AA in both themes | REQ-017, NFR-006 |
+| AC-011 | After an import, each new workout has a debug copy of its `.WRK` and the import has its `WORKOUTS.SUM`, `.REG` and `LOG.TXT`; no `.RAW` is stored. A copy whose import date is more than 3 months ago is deleted the next time the app opens, and the workout's data stays | REQ-018 |
+| AC-012 | From the sign-in screen, "forgot password" sends a reset email to the owner's address; following its link sets a new password, and the owner signs in with it. The app gives the same answer for an unknown address (it does not reveal which addresses exist) | REQ-012 |
 
 ## 7. Constraints
 
@@ -118,6 +121,6 @@ device, with the detail the old app had. **confirmed**
 | --- | --- | --- |
 | Q1 | App name | Decide at stage 2 with the design; a working name until then |
 | Q2 | Only the owner, or can others (family, friends) sign up? | Only the owner in version 1: sign-up closed, accounts created by the owner. Simpler and safer |
-| Q3 | Keep a copy of the raw watch files in the cloud too? | Yes, private: allows re-decoding later (stroke rate, RAW sensor data) without the watch. About 17 MB for the current six workouts, mostly `.RAW` |
+| Q3 | Keep a copy of the raw watch files in the cloud too? | Yes, private: allows re-decoding later (stroke rate, RAW sensor data) without the watch. About 17 MB for the current six workouts, mostly `.RAW`. **Superseded by CR-002 (2026-12-13):** only a 3-month debug copy of the small files, in Firestore |
 | Q4 | Delete a workout from the app (REQ-016)? | Yes, with confirmation |
 | Q5 | Show the watch's "stroke rate (s)" in version 1 while its meaning is only probable? | Not shown until confirmed; it stays in the data |

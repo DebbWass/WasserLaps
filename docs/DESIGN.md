@@ -12,8 +12,8 @@ on Firebase (ADR-009).
  │  ├ import: pick watch    │─────────────▶│                               │
  │  │  folder, decode in    │  write own   │ Cloud Firestore               │
  │  │  the browser          │─────────────▶│   users/{uid}/...             │
- │  └ list, detail, settings│  data only   │ Cloud Storage (raw files, Q3) │
- └──────────────────────────┘              │   users/{uid}/raw/...         │
+ │  └ list, detail, settings│  data only   │   + debug copies (CR-002)     │
+ └──────────────────────────┘              │   (no Cloud Storage: Spark)   │
  Phone (Chrome, Android)                   │ Hosting (the web app itself)  │
  ┌──────────────────────────┐  read own    │ Security rules: uid == owner  │
  │ Same web app, installed  │◀─────────────│                               │
@@ -59,7 +59,7 @@ users/{uid}/workouts/{workoutKey}            ← one per workout, small: used by
   deviceId, watchWorkoutId ("00000001"), start (local wall-clock, ISO string, no zone)
   distanceM, poolM, lengths, sets, totalS, restS, swimS, calories,
   avgStrokesPerLength, byStroke: { free|back|breast|fly: {distanceM, swimS, avgStrokesPerLength, calories} },
-  watchStrokeRateAvgS (stored, not shown: Q5), decoderVersion, importedAt, rawFilesStored
+  watchStrokeRateAvgS (stored, not shown: Q5), decoderVersion, importedAt, debugCopy (bool)
 
 users/{uid}/workouts/{workoutKey}/detail/data   ← loaded only when a workout is opened
   sets:    [{n, startS, durationS, distanceM, lengths, strokesPerLength, stroke}]
@@ -73,14 +73,18 @@ users/{uid}/workouts/{workoutKey}/detail/data   ← loaded only when a workout i
 - **Stored in metres** as the watch does; yards are computed on display (REQ-010).
 - **Computed on display, never stored:** pace, distance per stroke, SWOLF (definitions in
   the spec). One shared module computes them for the screens and the CSV export.
-- **Raw files (Q3):** Cloud Storage `users/{uid}/raw/{deviceId}/{startEpoch}/{name}` for
-  that workout's `.WRK` and `.RAW`; `WORKOUTS.SUM`, `.REG`, `LOG.TXT` per import under
-  `users/{uid}/raw/{deviceId}/imports/{importTime}/`. About 17 MB today.
-- **Delete (REQ-016):** removes the workout, its detail document and its raw files.
+- **Debug copies (CR-002, REQ-018):** no Cloud Storage (the project stays on Spark).
+  `users/{uid}/workouts/{workoutKey}/debug/wrk` = `{name, bytes, importedAt}` with the
+  workout's `.WRK` (largest so far 36 KB); `users/{uid}/imports/{importId}` =
+  `{deviceId, importedAt, files: {WORKOUTS.SUM, .REG, LOG.TXT as bytes}}` per import.
+  `.RAW` is not kept. Cleanup: when the app opens or imports, it deletes debug documents
+  whose `importedAt` is more than 3 months ago (query on `importedAt`), and clears the
+  workout's `debugCopy` flag. Workout data is never touched by the cleanup.
+- **Delete (REQ-016):** removes the workout, its detail document and its debug copy.
 
 ## 4. Security
 
-- **Rules (Firestore and Storage):** read and write only where `request.auth.uid == uid`.
+- **Rules (Firestore):** read and write only where `request.auth.uid == uid`.
   Everything else is denied. Tested with the emulator (AC-007).
 - **Closed sign-up (Q2):** turn off "Enable create (sign-up)" in Authentication settings;
   the owner's account is created once in the Firebase console.
@@ -107,7 +111,8 @@ users/{uid}/workouts/{workoutKey}/detail/data   ← loaded only when a workout i
      1 s between lengths starts a new set, see `docs/FORMAT.md`), and the detail screen
      notes that sets were rebuilt.
    - A truncated summary chunk is skipped with a warning.
-4. For each workout not yet in Firestore: write summary + detail, upload raw files.
+4. For each workout not yet in Firestore: write summary + detail and the `.WRK` debug
+   copy; once per import, the `WORKOUTS.SUM`, `.REG`, `LOG.TXT` copy (CR-002).
    Progress bar "3 of 6".
 5. Report: new / already imported / failed with reason (REQ-003).
 

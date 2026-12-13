@@ -1,0 +1,27 @@
+import { defineConfig, devices } from '@playwright/test'
+
+// End-to-end tests in a real browser against the local Firebase emulators.
+// Run through `npm run test:e2e`, which starts the emulators first. Uses the Edge already
+// installed on Windows (NFR-005); PW_CHANNEL=chrome switches to Chrome.
+const PORT = 5174
+
+export default defineConfig({
+  testDir: 'e2e',
+  fullyParallel: true,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL: `http://127.0.0.1:${PORT}`,
+    channel: process.env.PW_CHANNEL || 'msedge',
+    trace: 'retain-on-failure',
+  },
+  projects: [
+    { name: 'pc', use: { ...devices['Desktop Edge'], channel: process.env.PW_CHANNEL || 'msedge' } },
+    { name: 'phone', use: { ...devices['Pixel 7'], channel: process.env.PW_CHANNEL || 'msedge' } },
+  ],
+  webServer: {
+    command: `npx vite --port ${PORT} --strictPort --host 127.0.0.1`,
+    url: `http://127.0.0.1:${PORT}`,
+    reuseExistingServer: false,
+    env: { VITE_USE_EMULATORS: 'true', VITE_FIREBASE_PROJECT_ID: 'demo-wasserlaps' },
+  },
+})

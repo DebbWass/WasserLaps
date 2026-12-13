@@ -1,0 +1,46 @@
+/* Colours from docs/brand/palette.json (approved, ADR-013). src/theme/theme.test.ts checks
+   that every value here matches that file, so change the palette there first.
+   Dark is the default (ADR-012). */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #04182a;
+  --surface: #0b2a40;
+  --text: #ffffff;
+  --text-muted: #a9c1cf;
+  --primary: #12e6f0;
+  --on-primary: #04182a;
+  --border: #1e4560;
+  --button: #12e6f0;
+  --on-button: #04182a;
+  --danger: #ff8a80;
+  --warning: #ffc857;
+  --stroke-free: #5ab8ff;
+  --stroke-back: #3dd6a3;
+  --stroke-breast: #ffa24c;
+  --stroke-fly: #e08be8;
+  --wordmark-a: #ffffff;
+  --wordmark-b: #12e6f0;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f8fb;
+  --surface: #ffffff;
+  --text: #04182a;
+  --text-muted: #4a6272;
+  --primary: #0a6c87;
+  --on-primary: #ffffff;
+  --border: #c9dce6;
+  --button: #12e6f0;
+  --on-button: #04182a;
+  --danger: #b42318;
+  --warning: #8a5a00;
+  --stroke-free: #1f6fb5;
+  --stroke-back: #0e8a6a;
+  --stroke-breast: #c25a00;
+  --stroke-fly: #9b4a9b;
+  --wordmark-a: #04182a;
+  --wordmark-b: #0a6c87;
+}
