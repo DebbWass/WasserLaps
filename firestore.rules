@@ -1,18 +1,36 @@
 rules_version = '2';
 
 // Each user reads and writes only her own data under users/{uid}; everything else is
-// denied (NFR-002, AC-007). Tested by app/rules-tests. Field and size validation is added
-// with the documents it validates (INC-2 settings, INC-3 workouts).
+// denied (NFR-002, AC-007). Tested by app/rules-tests. The user document's settings are
+// validated (INC-2); workout documents get theirs with INC-3.
 service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner(uid) {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    match /users/{uid} {
-      allow read, write: if isOwner(uid);
+    // users/{uid}.settings (docs/DESIGN.md §3): only known keys and values, so a broken
+    // write cannot leave the app unable to open (INC-2).
+    function validSettings(s) {
+      return s is map
+        && s.keys().hasOnly(['language', 'theme', 'units', 'watchNames'])
+        && (!('language' in s) || s.language in ['auto', 'he', 'en'])
+        && (!('theme' in s) || s.theme in ['dark', 'light'])
+        && (!('units' in s) || s.units in ['m', 'yd'])
+        && (!('watchNames' in s) || s.watchNames is map);
+    }
 
-      match /{document=**} {
+    function validUser(d) {
+      return d.keys().hasOnly(['settings']) && (!('settings' in d) || validSettings(d.settings));
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validUser(request.resource.data);
+
+      // Everything below the user document (workouts, imports). {document=**} alone would
+      // also match users/{uid} itself and skip the settings check above.
+      match /{collection}/{document=**} {
         allow read, write: if isOwner(uid);
       }
     }

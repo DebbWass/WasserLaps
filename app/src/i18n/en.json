@@ -26,7 +26,12 @@
     "themeDark": "Dark",
     "themeLight": "Light",
     "account": "Account",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "units": "Units",
+    "metres": "Metres",
+    "yards": "Yards",
+    "unitsHint": "Distances and pace per 100 use the chosen unit.",
+    "signingOut": "Signing out…"
   },
   "backHome": "Back to workouts",
   "auth": {

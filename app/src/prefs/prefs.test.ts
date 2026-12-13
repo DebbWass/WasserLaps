@@ -8,21 +8,21 @@ function memory() {
 
 describe('preferences', () => {
   it('defaults to the device language and the dark theme', () => {
-    expect(loadPrefs(memory())).toEqual({ language: 'auto', theme: 'dark' })
+    expect(loadPrefs(memory())).toEqual({ language: 'auto', theme: 'dark', units: 'm' })
   })
 
   it('survives a reload', () => {
     const s = memory()
-    savePrefs({ language: 'en', theme: 'light' }, s)
-    expect(loadPrefs(s)).toEqual({ language: 'en', theme: 'light' })
+    savePrefs({ language: 'en', theme: 'light', units: 'yd' }, s)
+    expect(loadPrefs(s)).toEqual({ language: 'en', theme: 'light', units: 'yd' })
   })
 
   it('ignores damaged stored values', () => {
     const s = memory()
     s.setItem('wasserlaps.prefs', '{not json')
     expect(loadPrefs(s).theme).toBe('dark')
-    s.setItem('wasserlaps.prefs', '{"language":"fr","theme":"pink"}')
-    expect(loadPrefs(s)).toEqual({ language: 'auto', theme: 'dark' })
+    s.setItem('wasserlaps.prefs', '{"language":"fr","theme":"pink","units":"km"}')
+    expect(loadPrefs(s)).toEqual({ language: 'auto', theme: 'dark', units: 'm' })
   })
 
   it('picks Hebrew only for a Hebrew device', () => {

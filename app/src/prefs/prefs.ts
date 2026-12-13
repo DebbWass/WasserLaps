@@ -1,27 +1,35 @@
-// Display preferences: language and theme.
-// Until sign-in exists (INC-2) they live in this browser only; INC-2 saves them per user
-// in Firestore (REQ-011, REQ-017) and keeps this as the signed-out fallback.
+// Display preferences: language, theme and units (REQ-010, REQ-011, REQ-017).
+// Kept in this browser for the signed-out screens, and per user in Firestore
+// (users/{uid}.settings, docs/DESIGN.md §3) so every device opens with the same choices.
 
 export type LanguagePref = 'auto' | 'he' | 'en'
 export type Language = 'he' | 'en'
 export type Theme = 'dark' | 'light'
+export type Units = 'm' | 'yd'
 
 const KEY = 'wasserlaps.prefs'
 
 export interface Prefs {
   language: LanguagePref
   theme: Theme
+  units: Units
 }
 
-export const DEFAULT_PREFS: Prefs = { language: 'auto', theme: 'dark' } // dark by default (ADR-012)
+export const DEFAULT_PREFS: Prefs = { language: 'auto', theme: 'dark', units: 'm' } // dark by default (ADR-012)
+
+/** Keeps only known values; anything else falls back to the default. */
+export function parsePrefs(raw: unknown): Prefs {
+  const r = (typeof raw === 'object' && raw ? raw : {}) as Partial<Record<keyof Prefs, unknown>>
+  return {
+    language: r.language === 'he' || r.language === 'en' ? r.language : 'auto',
+    theme: r.theme === 'light' ? 'light' : 'dark',
+    units: r.units === 'yd' ? 'yd' : 'm',
+  }
+}
 
 export function loadPrefs(storage: Pick<Storage, 'getItem'> = localStorage): Prefs {
   try {
-    const raw = JSON.parse(storage.getItem(KEY) ?? '{}') as Partial<Prefs>
-    return {
-      language: raw.language === 'he' || raw.language === 'en' ? raw.language : 'auto',
-      theme: raw.theme === 'light' ? 'light' : 'dark',
-    }
+    return parsePrefs(JSON.parse(storage.getItem(KEY) ?? '{}'))
   } catch {
     return { ...DEFAULT_PREFS }
   }

@@ -26,7 +26,12 @@
     "themeDark": "כהה",
     "themeLight": "בהירה",
     "account": "חשבון",
-    "signOut": "יציאה"
+    "signOut": "יציאה",
+    "units": "יחידות",
+    "metres": "מטרים",
+    "yards": "יארדים",
+    "unitsHint": "מרחקים וקצב ל־100 מוצגים ביחידה שנבחרה.",
+    "signingOut": "יוצאים…"
   },
   "backHome": "חזרה לאימונים",
   "auth": {

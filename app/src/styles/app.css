@@ -159,6 +159,32 @@ legend {
   margin-block-end: 0.5rem;
 }
 
+.card fieldset + fieldset {
+  margin-block-start: 1rem;
+}
+
+.settings-grid {
+  display: grid;
+  gap: 0 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* PC: two columns, the account across both (SC-07 wireframe). */
+@media (min-width: 900px) {
+  .settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settings-grid .account {
+    grid-column: 1 / -1;
+  }
+}
+
+.hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
 .choices {
   display: flex;
   flex-wrap: wrap;

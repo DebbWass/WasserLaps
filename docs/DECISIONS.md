@@ -202,3 +202,16 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
   שוב"); this holds for every screen. Both languages, both themes.
 - **Consequences:** built in INC-2 (part 1). The rest of INC-2 (settings saved per user,
   units) waits for the settings wireframe.
+
+## ADR-017: Settings screen wireframe approved; settings saved per user
+
+- **Date:** 2026-12-13 · **Status:** approved (owner: "מאשרת, לבנות")
+- **Decision:** SC-07 as in the wireframe: language and theme, units (metres by default,
+  yards), account (email, sign out); watches (INC-3) and data, import and CSV export
+  (INC-3, INC-6) are added with their increments. Changes apply at once, no save button.
+  Saved in `users/{uid}.settings`; signed in, the saved choices win and follow changes from
+  another device live; a first sign-in keeps what was chosen before it. Two columns on the PC.
+- **Consequences:** Firestore rules validate the settings (known keys and values). Fixed on
+  the way: the rule for everything under `users/{uid}` (`{document=**}`) also matched the
+  user document itself and skipped any check on it; it now covers sub-collections only.
+  Sign-out waits up to 10 s for settings still being saved.

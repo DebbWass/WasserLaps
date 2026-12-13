@@ -10,12 +10,12 @@ Last update: 2026-12-13
   plan, CR-002); owner's sign-in verified on the real project; setup guide; test plan.
 - **In progress:** stage 4. INC-1 done 2026-12-13: decoder in TypeScript
   (`app/src/decoder/`) gives exactly the Python reference's values on all 15 workouts.
-  INC-2 part 1 done 2026-12-13 on branch `feat/inc-2-sign-in`: sign in, forgot password,
-  sign out, every other screen needs sign-in (ADR-016).
+  INC-2 done 2026-12-13: sign in, forgot password, sign out, every other screen needs
+  sign-in (ADR-016); settings screen with units, saved per user (ADR-017).
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** the settings screen wireframe (SC-07: language, units, theme,
-  account) for INC-2 part 2, for the owner's approval; then merge INC-2 into `main`.
+- **Next approved action:** deploy the updated Firestore rules to `wasserlaps` (owner's
+  go-ahead); then INC-3, import from the watch, starting with its wireframe.
 
 ## Stages and gates
 
@@ -61,6 +61,9 @@ Last update: 2026-12-13
 | INC-2 part 1: e2e on emulators, PC and phone sizes, Hebrew and English (sign in, errors, session, sign out, forgot password and reset by link, unknown address, language and theme on sign-in) | `npm run test:e2e` in `app/` | passed, 32 of 32 (twice) | 2026-12-13 |
 | INC-2 part 1: typecheck, lint, build, rules | as above | passed; rules 6 of 6 | 2026-12-13 |
 | INC-2 part 1: screens checked by eye, Hebrew dark and English light, PC and phone | Playwright screenshots | two fixes: eye button over the first character in Hebrew; Edge's second eye button hidden | 2026-12-13 |
+| INC-2 part 2: rules incl. settings validation | `npm run test:rules` in `app/` | passed, 9 of 9 (found and fixed: `{document=**}` matched the user document) | 2026-12-13 |
+| INC-2 part 2: e2e incl. settings on a second device, sign-out and in, first sign-in | `npm run test:e2e` in `app/` | passed, 38 of 38, three runs in a row (fixed on the way: cached empty settings no longer overwrite saved ones; sign-out waits for pending saves) | 2026-12-13 |
+| INC-2 part 2: unit, typecheck, lint, build; settings screen by eye, Hebrew dark phone and English light PC | as above; Playwright screenshots | passed; unit 31 of 31 (50 of 50 with watch data) | 2026-12-13 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 
 ## Blockers and pending decisions

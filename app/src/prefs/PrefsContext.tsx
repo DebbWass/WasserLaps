@@ -1,6 +1,9 @@
+import { doc, onSnapshot, setDoc } from 'firebase/firestore'
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useAuth } from '../auth/AuthContext'
+import { firebase } from '../firebase/config'
 import { initI18n } from '../i18n'
-import { applyToDocument, loadPrefs, resolveLanguage, savePrefs, type Language, type Prefs } from './prefs'
+import { applyToDocument, loadPrefs, parsePrefs, resolveLanguage, savePrefs, type Language, type Prefs } from './prefs'
 
 interface PrefsValue {
   prefs: Prefs
@@ -10,7 +13,16 @@ interface PrefsValue {
 
 const PrefsContext = createContext<PrefsValue | null>(null)
 
+const same = (a: Prefs, b: Prefs) => a.language === b.language && a.theme === b.theme && a.units === b.units
+
+/**
+ * Language, theme and units. Signed out: this browser only. Signed in: the choices saved in
+ * users/{uid}.settings win, follow changes made on another device, and every change here
+ * is saved there too (REQ-010, REQ-011, REQ-017; AC-005, AC-010).
+ */
 export function PrefsProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth()
+  const uid = user?.uid
   const [prefs, setState] = useState<Prefs>(() => loadPrefs())
   const language = resolveLanguage(prefs.language, navigator.languages ?? [navigator.language])
 
@@ -19,18 +31,43 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     void initI18n(language)
   }, [language, prefs.theme])
 
+  useEffect(() => {
+    if (!uid) return
+    const ref = doc(firebase().db, 'users', uid)
+    return onSnapshot(
+      ref,
+      (snap) => {
+        const saved = snap.get('settings') as unknown
+        if (saved === undefined) {
+          // Nothing saved yet. Trust that only when the server says so: an empty local
+          // cache right after sign-in must not overwrite the account's choices.
+          if (snap.metadata.fromCache) return
+          // First sign-in on any device: keep what was chosen here and save it.
+          void setDoc(ref, { settings: loadPrefs() }, { merge: true }).catch(() => {})
+          return
+        }
+        const next = parsePrefs(saved)
+        setState((old) => (same(old, next) ? old : next))
+        savePrefs(next)
+      },
+      () => {}, // offline or denied: the local choices stay in use
+    )
+  }, [uid])
+
   const value = useMemo<PrefsValue>(
     () => ({
       prefs,
       language,
-      setPrefs: (p) =>
+      setPrefs: (p) => {
         setState((old) => {
           const next = { ...old, ...p }
           savePrefs(next)
           return next
-        }),
+        })
+        if (uid) void setDoc(doc(firebase().db, 'users', uid), { settings: p }, { merge: true }).catch(() => {})
+      },
     }),
-    [prefs, language],
+    [prefs, language, uid],
   )
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>
 }

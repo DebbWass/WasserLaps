@@ -17,11 +17,11 @@ applyToDocument(language, prefs.theme)
 void initI18n(language).then(() => {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <PrefsProvider>
-        <AuthProvider>
+      <AuthProvider>
+        <PrefsProvider>
           <App />
-        </AuthProvider>
-      </PrefsProvider>
+        </PrefsProvider>
+      </AuthProvider>
     </StrictMode>,
   )
 })

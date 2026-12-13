@@ -21,7 +21,9 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['Pixel 7'], channel: process.env.PW_CHANNEL || 'msedge' } },
   ],
   webServer: {
-    command: `npx vite --port ${PORT} --strictPort --host 127.0.0.1`,
+    // --bypass-lock: the tests' own server (emulators, port 5174) may run beside the owner's
+    // `npm run dev` on the real project.
+    command: `npx vite --port ${PORT} --strictPort --host 127.0.0.1 --bypass-lock`,
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: false,
     env: { VITE_USE_EMULATORS: 'true', VITE_FIREBASE_PROJECT_ID: 'demo-wasserlaps' },
