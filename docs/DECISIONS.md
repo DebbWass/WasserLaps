@@ -238,7 +238,7 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
 
 - **Date:** 2026-12-13 · **Status:** approved (owner: "כן, לגרסה הראשונה")
 - **Change:** progress over time (trends across workouts), deferred in spec §8 as a
-  candidate for version 2, is part of version 1. The owner wants to see how her
+  candidate for version 2, is part of version 1. The owner wants to see how their
   performance improves.
 - **Still to agree:** what it shows (which measures, by stroke, which period), where it sits
   in the app, and which increment builds it; then its wireframe for approval.
