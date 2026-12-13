@@ -110,7 +110,8 @@ device, with the detail the old app had. **confirmed**
 ## 8. Out of scope for version 1
 
 - Bluetooth import from the phone — **deferred** to version 2 (ADR-005).
-- Progress over time (trends across workouts) — **deferred**, candidate for version 2.
+- ~~Progress over time (trends across workouts) — deferred, candidate for version 2.~~
+  Moved into version 1 by CR-003 (2026-12-13); its scope is still to be agreed.
 - Decoding the `.RAW` motion-sensor files — **deferred**.
 - Changing watch settings (`WCONFIG.BIN`), pairing, device management — **excluded**.
 - Social features, sharing, support pages — **excluded**.

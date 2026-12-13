@@ -233,3 +233,14 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
   E2e tests run 4 browsers at a time: with 10 the local Firestore emulator dropped its live
   connections. The test with the owner's real watch folders runs alone
   (`npm run test:e2e:real`).
+
+## CR-003: Progress over time moves into version 1
+
+- **Date:** 2026-12-13 · **Status:** approved (owner: "כן, לגרסה הראשונה")
+- **Change:** progress over time (trends across workouts), deferred in spec §8 as a
+  candidate for version 2, is part of version 1. The owner wants to see how her
+  performance improves.
+- **Still to agree:** what it shows (which measures, by stroke, which period), where it sits
+  in the app, and which increment builds it; then its wireframe for approval.
+- **Impact:** no new data: the workout summaries saved by INC-3 (date, distance, swim time,
+  lengths, strokes, per-stroke totals, pool length) are enough to draw trends.
