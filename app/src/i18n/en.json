@@ -111,5 +111,65 @@
     "errorHint": "Check the internet connection and try again. Workouts already saved stay saved.",
     "phone": "Importing is done on a computer, in Chrome or Edge, with the watch connected by its cable.",
     "phoneHint": "Workouts imported on the computer show up here within a few seconds."
+  },
+  "units": {
+    "m": "m",
+    "yd": "yd",
+    "per100m": "per 100 m",
+    "per100yd": "per 100 yd"
+  },
+  "workouts": {
+    "loading": "Loading workouts…",
+    "error": "The workouts could not be loaded. Check the connection and try again.",
+    "offline": "No internet connection. Showing the workouts saved on this device.",
+    "emptyTitle": "No workouts yet",
+    "emptyBody": "Workouts come from the watch: connect it to a computer and import them there.",
+    "toImport": "Import from the watch",
+    "monthCount_one": "{{count}} workout",
+    "monthCount_other": "{{count}} workouts",
+    "lengths_one": "{{count}} length",
+    "lengths_other": "{{count}} lengths",
+    "kcal": "{{value}} kcal"
+  },
+  "workout": {
+    "notFound": "This workout was not found.",
+    "previous": "Previous workout",
+    "next": "Next workout",
+    "sets_one": "{{count}} set",
+    "sets_other": "{{count}} sets",
+    "strokes": "Strokes",
+    "tabs": {
+      "all": "All",
+      "free": "Freestyle",
+      "back": "Backstroke",
+      "breast": "Breaststroke",
+      "fly": "Butterfly"
+    },
+    "notSwum": "Not swum in this workout",
+    "stat": {
+      "distance": "Distance",
+      "share": "Share",
+      "pace": "Pace",
+      "swim": "Swim time",
+      "total": "Total time",
+      "rest": "Rest",
+      "pool": "Pool length",
+      "spl": "Strokes per length",
+      "dps": "Distance per stroke",
+      "swolf": "SWOLF",
+      "calories": "Calories"
+    },
+    "shareOf": "of the workout's distance",
+    "kcalUnit": "kcal",
+    "swolf": {
+      "better": "Better than usual",
+      "usual": "As usual",
+      "worse": "Less good than usual",
+      "average": "Your average: {{value}}",
+      "tooFew": "Not enough workouts to compare yet",
+      "tooFewHint": "Compared after {{n}} earlier workouts in a {{pool}} pool",
+      "explain": "SWOLF is the seconds plus the strokes for one length. Lower is better. It is compared only with your own earlier workouts in the same pool length and stroke."
+    },
+    "later": "The chart and the list of sets are added in the next step (INC-5)."
   }
 }

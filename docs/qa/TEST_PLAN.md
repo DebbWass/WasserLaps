@@ -47,8 +47,8 @@ It is skipped where they do not exist (personal data is never committed).
 | AC | Automated | Manual (case) | Environment |
 | --- | --- | --- | --- |
 | AC-001 import counts, no duplicates | e2e with synthetic files and the real folders (INC-3, done) | TC-001 | ENV-1, ENV-2 |
-| AC-002 workout of 2019-09-09 values | golden test (INC-1) | TC-002 | ENV-1, ENV-2 |
-| AC-003 per-stroke stats add up | golden test + metric tests (INC-1) | TC-003 | ENV-1, ENV-2 |
+| AC-002 workout of 2019-09-09 values | golden test (INC-1); screen values on the owner's data and e2e (INC-4, done) | TC-002 | ENV-1, ENV-2 |
+| AC-003 per-stroke stats add up | golden test + metric tests (INC-1); per tab on all 15 workouts (INC-4, done: distance, lengths and calories exactly; swim time per stroke is the watch's own split, within 1%) | TC-003 | ENV-1, ENV-2 |
 | AC-004 medley order in the chart | e2e (INC-5) | TC-004 | ENV-1, ENV-2 |
 | AC-005 yards, survives sign-in | unit + e2e (INC-6) | TC-005 | ENV-1, ENV-3 |
 | AC-006 language follows the device, switch | unit + e2e smoke (stage 3, done for the shell) | TC-006 | ENV-1, ENV-3 |

@@ -1,5 +1,5 @@
 import { doc, onSnapshot, setDoc } from 'firebase/firestore'
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { firebase } from '../firebase/config'
 import { initI18n } from '../i18n'
@@ -39,29 +39,48 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const [names, setNames] = useState<{ uid: string; names: Record<string, string> } | null>(null)
   const watchNames = useMemo(() => (names && names.uid === uid ? names.names : {}), [names, uid])
   const language = resolveLanguage(prefs.language, navigator.languages ?? [navigator.language])
+  // Saves of this device not yet confirmed by the server. While there are any, what the
+  // server sends is older than what is shown here: it would flip a newer choice back.
+  const saving = useRef(0)
 
   useEffect(() => {
     applyToDocument(language, prefs.theme)
     void initI18n(language)
   }, [language, prefs.theme])
 
+  /** Saves to users/{uid} (merged), counting the save until the server confirms it. */
+  function save(id: string, data: object) {
+    saving.current++
+    void setDoc(doc(firebase().db, 'users', id), data, { merge: true })
+      .catch(() => {})
+      .finally(() => saving.current--)
+  }
+
   useEffect(() => {
     if (!uid) return
     const ref = doc(firebase().db, 'users', uid)
     return onSnapshot(
       ref,
+      // Also when only "confirmed by the server" changes: that is when choices are taken.
+      { includeMetadataChanges: true },
       (snap) => {
+        if (saving.current > 0) return
+        // Language, theme and units are taken from the server only: the device copy may be
+        // older than the choices this browser keeps itself.
+        const fromServer = !snap.metadata.fromCache && !snap.metadata.hasPendingWrites
         const saved = snap.get('settings') as unknown
         if (saved === undefined) {
           // Nothing saved yet. Trust that only when the server says so: an empty local
           // cache right after sign-in must not overwrite the account's choices.
-          if (snap.metadata.fromCache) return
+          if (!fromServer) return
           // First sign-in on any device: keep what was chosen here and save it.
-          void setDoc(ref, { settings: loadPrefs() }, { merge: true }).catch(() => {})
+          save(uid, { settings: loadPrefs() })
           return
         }
+        // Watch names: the device copy is good enough to show, offline too.
         const savedNames = (saved as { watchNames?: unknown } | null)?.watchNames
         setNames({ uid, names: parseNames(savedNames) })
+        if (!fromServer) return
         const next = parsePrefs(saved)
         setState((old) => (same(old, next) ? old : next))
         savePrefs(next)
@@ -80,13 +99,12 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
           savePrefs(next)
           return next
         })
-        if (uid) void setDoc(doc(firebase().db, 'users', uid), { settings: p }, { merge: true }).catch(() => {})
+        if (uid) save(uid, { settings: p })
       },
       watchNames,
       setWatchName: (deviceId, name) => {
         if (uid) setNames({ uid, names: { ...watchNames, [deviceId]: name } })
-        if (uid)
-          void setDoc(doc(firebase().db, 'users', uid), { settings: { watchNames: { [deviceId]: name } } }, { merge: true }).catch(() => {})
+        if (uid) save(uid, { settings: { watchNames: { [deviceId]: name } } })
       },
     }),
     [prefs, language, uid, watchNames],

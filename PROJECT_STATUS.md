@@ -14,11 +14,14 @@ Last update: 2026-12-13
   sign-in (ADR-016); settings screen with units, saved per user (ADR-017).
   INC-3 done 2026-12-13: import from the watch folder, only new workouts, report, debug
   copies with their 3-month cleanup, watch names in settings (ADR-018).
+  INC-4 done 2026-12-13: workout list by month and workout screen with stroke tabs and
+  SWOLF against the owner's own average (ADR-019); saved workouts stay on the device for
+  offline viewing.
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** INC-4, the workout list and workout screen, starting with
-  their wireframes. Open question before INC-4: progress over time in version 1?
-  INC-3 Firestore rules deployed to `wasserlaps` on 2026-12-13.
+- **Next approved action:** INC-7, progress over time (CR-003), starting with its
+  wireframe: still to agree there are the period and stroke pickers and how pool lengths
+  are kept apart. No rule change in INC-4, so nothing to deploy.
 
 ## Stages and gates
 
@@ -27,7 +30,7 @@ Last update: 2026-12-13
 | 1. Discovery and requirements | approved 2026-12-08 (ADR-008) |
 | 2. Product and technical design | approved 2026-12-08 (ADR-013) |
 | 3. Implementation plan and foundation | approved 2026-12-13 (ADR-015) |
-| 4. Delivery in increments | in progress: INC-1 |
+| 4. Delivery in increments | in progress: INC-1..4 done; next INC-7 |
 | 5. Integrated QA and acceptance | not started |
 | 6. Release and handover | not started |
 | 7. Maintenance | not started |
@@ -73,13 +76,14 @@ Last update: 2026-12-13
 | INC-3: the owner's two real watch folders | `npm run test:e2e:real` with `SWIMWATCH_WATCH_DIR` | passed: all 15 workouts imported, then nothing new | 2026-12-13 |
 | INC-3: unit, typecheck, lint, build; import screen by eye, Hebrew and English, PC and phone | as above; Playwright screenshots | passed; unit 38 of 38 (57 of 57 with watch data) | 2026-12-13 |
 | INC-3 rules on the real project | `firebase deploy --only firestore:rules --project wasserlaps` (owner's go-ahead); signed-out REST reads and write | deployed; user document, workout, debug copy, import and signed-out write all 403 | 2026-12-13 |
+| INC-4: what the screens show, per tab; SWOLF verdicts; months; previous / next; AC-002 and AC-003 on the owner's 15 workouts | `npm run test` in `app/` with `SWIMWATCH_WATCH_DIR` | passed, 69 of 69 (48 of 48 and 4 skipped without watch data) | 2026-12-13 |
+| INC-4: e2e list and workout (empty, months, stats, tabs, previous / next, yards, offline, rebuilt sets, Hebrew) | `npm run test:e2e` in `app/` | passed, 55 of 55, four runs in a row (fixed on the way: tab row widened the phone page; with the on-device cache, a late echo of the app's own save could flip a setting back for a moment) | 2026-12-13 |
+| INC-4: typecheck, lint, build, rules; screens by eye with the owner's 15 real workouts, Hebrew, PC and phone | as above; Playwright screenshots | passed; rules 14 of 14 | 2026-12-13 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 
 ## Blockers and pending decisions
 
-- Open question, not decided: progress over time across workouts is deferred to version 2
-  in the spec (§8); the owner said she wants to see her improvement. To settle before
-  stage 4 planning of the screens.
+- Decided: progress over time is part of version 1 (CR-003), built as INC-7.
 - Known, accepted for now: `npm audit` reports issues in build-time packages (glob and
   minimatch inside the PWA plugin's workbox-build) and in `@grpc/grpc-js`, which the
   Firebase SDK uses only under Node.js, not in the browser bundle. Re-checked at each

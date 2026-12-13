@@ -45,6 +45,8 @@ test('choices survive signing out and in again', async ({ page, request }, info)
   await page.getByRole('navigation').getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('radio', { name: 'Yards' }).check()
   await page.getByRole('button', { name: 'Sign out' }).click()
+  // Sign-out first saves what is still on its way; leaving the page before it ends would cut it.
+  await expect(page).toHaveURL(/\/sign-in$/)
   await page.evaluate(() => localStorage.clear())
   await signIn(page, email)
   await page.getByRole('navigation').getByRole('link', { name: 'Settings' }).click()

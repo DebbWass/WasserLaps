@@ -1,6 +1,13 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app'
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth'
-import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore'
+import {
+  connectFirestoreEmulator,
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  type Firestore,
+} from 'firebase/firestore'
 
 // The Firebase web config is public by design (access is enforced by the security rules),
 // but it still lives in app/.env.local, not in Git (docs/DESIGN.md §4). See .env.example.
@@ -29,7 +36,14 @@ export function firebase(): Services {
     appId: env.VITE_FIREBASE_APP_ID || undefined,
   })
   const auth = getAuth(app)
-  const db = getFirestore(app)
+  // Saved workouts stay on the device, so they show without a connection (SC-03,
+  // docs/DESIGN.md §1). Falls back to memory only where the browser has no IndexedDB.
+  let db: Firestore
+  try {
+    db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) })
+  } catch {
+    db = getFirestore(app)
+  }
   if (useEmulators) {
     connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
     connectFirestoreEmulator(db, '127.0.0.1', 8080)
