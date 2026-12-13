@@ -248,3 +248,27 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
   pickers and how pool lengths are kept apart.
 - **Impact:** no new data: the workout summaries saved by INC-3 (date, distance, swim time,
   lengths, strokes, per-stroke totals, pool length) are enough to draw trends.
+
+## ADR-019: Workout list and workout screen wireframes approved; SWOLF against the personal average
+
+- **Date:** 2026-12-13 · **Status:** approved (owner: "אין, מאשרת")
+- **Decision:** SC-03 and SC-05 as in the wireframes.
+  - **List (SC-03):** newest first, grouped by month; each month header gives its number of
+    workouts and total distance. A row: weekday, date and time, distance, lengths, total
+    time, calories; it opens the workout. Empty: explains that workouts come from the watch,
+    with a button to Import. Offline: a banner, and the workouts already on the device stay.
+  - **Workout (SC-05):** header with date and time, the watch (its given name, or its last 4
+    characters), sets and lengths, previous / next. Tabs All / Freestyle / Backstroke /
+    Breaststroke / Butterfly; a stroke not swum is disabled. All: the ten stats of REQ-006.
+    A stroke tab leaves out total time and rest (the watch does not split rest by stroke)
+    and shows that stroke's lengths and its share of the workout's distance. A workout whose
+    sets were rebuilt says so in its header.
+  - **SWOLF indicator (owner's request):** each SWOLF is compared with the owner's own
+    average only, never with general tables (SWOLF depends on pool length, stroke and the
+    swimmer). The average is of the earlier workouts in the same pool length, for the same
+    stroke as the tab; within 3% is "as usual", lower is "better than usual" (green), higher
+    "less good than usual" (orange, not red: not an error). With fewer than 3 earlier
+    workouts it says there are not yet enough to compare. Lower is better; the card explains
+    SWOLF on a tap.
+- **Consequences:** built in INC-4. The chart and set list are INC-5; the Progress item in
+  the navigation comes with INC-7; delete with INC-6.
