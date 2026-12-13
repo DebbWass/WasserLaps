@@ -9,9 +9,20 @@ interface PrefsValue {
   prefs: Prefs
   language: Language
   setPrefs: (p: Partial<Prefs>) => void
+  /** Watch device id → name the owner gave it ('' = not named yet). Signed in only. */
+  watchNames: Record<string, string>
+  setWatchName: (deviceId: string, name: string) => void
 }
 
 const PrefsContext = createContext<PrefsValue | null>(null)
+
+/** Keeps string names only, at most 40 characters. */
+function parseNames(raw: unknown): Record<string, string> {
+  if (typeof raw !== 'object' || !raw) return {}
+  const out: Record<string, string> = {}
+  for (const [id, name] of Object.entries(raw)) if (typeof name === 'string') out[id] = name.slice(0, 40)
+  return out
+}
 
 const same = (a: Prefs, b: Prefs) => a.language === b.language && a.theme === b.theme && a.units === b.units
 
@@ -24,6 +35,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
   const uid = user?.uid
   const [prefs, setState] = useState<Prefs>(() => loadPrefs())
+  // Tagged with the account they belong to, so another sign-in never sees them.
+  const [names, setNames] = useState<{ uid: string; names: Record<string, string> } | null>(null)
+  const watchNames = useMemo(() => (names && names.uid === uid ? names.names : {}), [names, uid])
   const language = resolveLanguage(prefs.language, navigator.languages ?? [navigator.language])
 
   useEffect(() => {
@@ -46,6 +60,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
           void setDoc(ref, { settings: loadPrefs() }, { merge: true }).catch(() => {})
           return
         }
+        const savedNames = (saved as { watchNames?: unknown } | null)?.watchNames
+        setNames({ uid, names: parseNames(savedNames) })
         const next = parsePrefs(saved)
         setState((old) => (same(old, next) ? old : next))
         savePrefs(next)
@@ -66,8 +82,14 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
         })
         if (uid) void setDoc(doc(firebase().db, 'users', uid), { settings: p }, { merge: true }).catch(() => {})
       },
+      watchNames,
+      setWatchName: (deviceId, name) => {
+        if (uid) setNames({ uid, names: { ...watchNames, [deviceId]: name } })
+        if (uid)
+          void setDoc(doc(firebase().db, 'users', uid), { settings: { watchNames: { [deviceId]: name } } }, { merge: true }).catch(() => {})
+      },
     }),
-    [prefs, language, uid],
+    [prefs, language, uid, watchNames],
   )
   return <PrefsContext.Provider value={value}>{children}</PrefsContext.Provider>
 }

@@ -31,7 +31,11 @@
     "metres": "Metres",
     "yards": "Yards",
     "unitsHint": "Distances and pace per 100 use the chosen unit.",
-    "signingOut": "Signing out…"
+    "signingOut": "Signing out…",
+    "watches": "Watches",
+    "watchesEmpty": "A watch is added here after its first import.",
+    "watchName": "Name for watch …{{id}}",
+    "watchUnnamed": "Watch …{{id}}"
   },
   "backHome": "Back to workouts",
   "auth": {
@@ -59,5 +63,53 @@
       "tooMany": "Too many attempts. Try again in a few minutes, or set a new password.",
       "other": "Something went wrong. Try again."
     }
+  },
+  "import": {
+    "step1": "Connect the watch to the computer with its USB cable.",
+    "step2": "The watch appears as a new drive on the computer.",
+    "step3": "Press the button and choose the watch's drive.",
+    "pick": "Choose the watch folder",
+    "pickAgain": "Choose again",
+    "pickAnother": "Import another watch",
+    "onlyNew": "Only new workouts are imported. Workouts already imported are skipped.",
+    "browserNote": "The browser asks whether to upload the files: they are read on this computer, and only the workout data is saved to the account.",
+    "reading": "Reading the watch…",
+    "saving": "Saving workouts…",
+    "ofTotal": "{{done}} of {{total}}",
+    "found_one": "1 workout found on the watch",
+    "found_other": "{{count}} workouts found on the watch",
+    "alreadyBefore_one": "1 already imported before",
+    "alreadyBefore_other": "{{count}} already imported before",
+    "new_one": "1 new",
+    "new_other": "{{count}} new",
+    "keepConnected": "Keep the watch connected until the import finishes.",
+    "doneTitle": "Import finished",
+    "statNew": "new",
+    "statBefore": "already imported",
+    "statFailed": "failed",
+    "failedFile": "Failed:",
+    "why": {
+      "foreign": "This is not a file from a watch of this kind.",
+      "damaged": "The file is cut short or damaged.",
+      "inconsistent": "The numbers in the file do not add up, so it was not saved.",
+      "other": "The file could not be read or saved."
+    },
+    "othersFine": "The other workouts were imported as usual.",
+    "warnTitle": "Note: workout of {{date}}",
+    "warn": {
+      "setsRebuilt": "The sets the watch recorded did not add up, so they were rebuilt from the lengths.",
+      "unusualPool": "Unusual pool length. If the watch was set to yards, check the distances."
+    },
+    "savedToAccount": "Saved to the account; the phone shows them within a few seconds.",
+    "toWorkouts": "To the workout list",
+    "nothingNew": "No new workouts",
+    "allImported_one": "The workout on the watch was already imported.",
+    "allImported_other": "All {{count}} workouts on the watch were already imported.",
+    "wrongFolder": "This is not the watch folder",
+    "wrongFolderHint": "It has no WORKOUTS folder. Choose the watch's own drive.",
+    "error": "The import stopped",
+    "errorHint": "Check the internet connection and try again. Workouts already saved stay saved.",
+    "phone": "Importing is done on a computer, in Chrome or Edge, with the watch connected by its cable.",
+    "phoneHint": "Workouts imported on the computer show up here within a few seconds."
   }
 }

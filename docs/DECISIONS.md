@@ -215,3 +215,21 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
   the way: the rule for everything under `users/{uid}` (`{document=**}`) also matched the
   user document itself and skipped any check on it; it now covers sub-collections only.
   Sign-out waits up to 10 s for settings still being saved.
+
+## ADR-018: Import screen wireframe approved; how the import behaves
+
+- **Date:** 2026-12-13 · **Status:** approved (owner: "מאשרת, לבנות")
+- **Decision:** SC-05 as in the wireframe: start (three steps, folder button), in progress
+  (bar "2 of 3", found / already imported / new), report (new, already imported, failed,
+  each failed file by name with its reason, warnings for rebuilt sets and unusual pool
+  lengths), wrong folder, nothing new. Import is on the PC only (Chrome or Edge, folder
+  picker); the phone says so. Only `.WRK`, `.SUM`, `.REG` and `LOG.TXT` are read, never the
+  large `.RAW` files. A watch seen for the first time joins Settings › Watches, where it
+  can be named.
+- **Consequences:** a saved workout is never overwritten; the rules allow only the cleanup's
+  change of `debugCopy` to false. Existing workouts are read from the server, never the
+  local cache, so an empty cache cannot make every workout look new. Debug copies older
+  than 3 calendar months are deleted when the app opens (no paid scheduled jobs, CR-002).
+  E2e tests run 4 browsers at a time: with 10 the local Firestore emulator dropped its live
+  connections. The test with the owner's real watch folders runs alone
+  (`npm run test:e2e:real`).

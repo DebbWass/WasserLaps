@@ -47,6 +47,37 @@ async function signOutSafely() {
   await signOut(auth)
 }
 
+/** Watches seen in imports, each with a name the owner may give it (CR-001). */
+function Watches() {
+  const { t } = useTranslation()
+  const { watchNames, setWatchName } = usePrefs()
+  const ids = Object.keys(watchNames).sort()
+  return (
+    <section className="card">
+      <h2 className="card-title">{t('settings.watches')}</h2>
+      {ids.length === 0 && <p className="muted hint">{t('settings.watchesEmpty')}</p>}
+      {ids.map((id) => {
+        const short = id.slice(-4)
+        return (
+          <label className="watch-row" key={id}>
+            <span className="muted">{t('settings.watchName', { id: short })}</span>
+            <input
+              type="text"
+              maxLength={40}
+              defaultValue={watchNames[id]}
+              placeholder={t('settings.watchUnnamed', { id: short })}
+              onBlur={(e) => {
+                const name = e.target.value.trim()
+                if (name !== watchNames[id]) setWatchName(id, name)
+              }}
+            />
+          </label>
+        )
+      })}
+    </section>
+  )
+}
+
 export function Settings() {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -86,6 +117,7 @@ export function Settings() {
           />
           <p className="muted hint">{t('settings.unitsHint')}</p>
         </section>
+        <Watches />
         <section className="card account">
           <h2>{t('settings.account')}</h2>
           <p className="muted">

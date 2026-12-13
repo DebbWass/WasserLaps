@@ -7,7 +7,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore'
+import { Bytes, deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
 
 // AC-007: only the owner reaches her data, enforced by the database itself.
 // Runs against the emulators started by `npm run test:rules`.
@@ -42,7 +42,7 @@ describe('Firestore', () => {
     const db = env.authenticatedContext(OWNER).firestore()
     await assertSucceeds(getDoc(doc(db, workout)))
     await assertSucceeds(getDoc(doc(db, `users/${OWNER}`)))
-    await assertSucceeds(setDoc(doc(db, `${workout}/detail/data`), { sets: [] }))
+    await assertSucceeds(setDoc(doc(db, `${workout}/detail/data`), { sets: [], lengths: [] }))
     await assertSucceeds(deleteDoc(doc(db, workout)))
   })
 
@@ -70,12 +70,12 @@ describe('Firestore', () => {
 describe('Debug copies (CR-002)', () => {
   const wrk = `${workout}/debug/wrk`
   const imp = `users/${OWNER}/imports/05ddff3133394d4b51177808_1765600000`
-  const bytes = { name: '00000001.WRK', importedAt: 1765600000 }
+  const bytes = { name: '00000001.WRK', bytes: Bytes.fromUint8Array(new Uint8Array(4000)), importedAt: 1765600000 }
 
   it('owner writes, reads and deletes her debug copies', async () => {
     const db = env.authenticatedContext(OWNER).firestore()
     await assertSucceeds(setDoc(doc(db, wrk), bytes))
-    await assertSucceeds(setDoc(doc(db, imp), { importedAt: 1765600000, files: {} }))
+    await assertSucceeds(setDoc(doc(db, imp), { deviceId: '05ddff3133394d4b51177808', importedAt: 1765600000, files: {} }))
     await assertSucceeds(getDoc(doc(db, wrk)))
     await assertSucceeds(deleteDoc(doc(db, imp)))
   })
@@ -113,5 +113,51 @@ describe('Settings document (INC-2)', () => {
   it('another user cannot change them', async () => {
     const db = env.authenticatedContext(OTHER).firestore()
     await assertFails(setDoc(doc(db, me), { settings: { units: 'm' } }, { merge: true }))
+  })
+})
+
+describe('Imported workouts (INC-3)', () => {
+  const device = '05ddff3133394d4b51177808'
+  const key = `${device}_1700000000`
+  const path = `users/${OWNER}/workouts/${key}`
+  const valid = {
+    deviceId: device, startEpoch: 1700000000, start: '2023-11-14T22:13:20', distanceM: 1000,
+    poolM: 25, totalS: 1500, restS: 300, importedAt: 1765600000000, debugCopy: true, decoderVersion: 1,
+  }
+
+  it('owner saves a new workout under its own key', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertSucceeds(setDoc(doc(db, path), valid))
+  })
+
+  it('a key that does not match the workout, or missing fields, are refused', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertFails(setDoc(doc(db, `users/${OWNER}/workouts/${device}_1`), valid))
+    await assertFails(setDoc(doc(db, path), { ...valid, poolM: 0 }))
+    const { totalS: _drop, ...partial } = valid
+    void _drop
+    await assertFails(setDoc(doc(db, path), partial))
+  })
+
+  it('a saved workout is never overwritten; only the cleanup turns debugCopy off', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), path), valid)
+    })
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertFails(setDoc(doc(db, path), { ...valid, distanceM: 2000 }))
+    await assertFails(updateDoc(doc(db, path), { distanceM: 2000 }))
+    await assertFails(updateDoc(doc(db, path), { debugCopy: true, distanceM: 1 }))
+    await assertSucceeds(updateDoc(doc(db, path), { debugCopy: false }))
+  })
+
+  it('a debug copy larger than a watch file is refused', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    const big = { name: 'X.WRK', bytes: Bytes.fromUint8Array(new Uint8Array(300_000)), importedAt: 1 }
+    await assertFails(setDoc(doc(db, `${path}/debug/wrk`), big))
+  })
+
+  it('another user cannot save a workout into the owner\'s account', async () => {
+    const db = env.authenticatedContext(OTHER).firestore()
+    await assertFails(setDoc(doc(db, path), valid))
   })
 })
