@@ -9,11 +9,11 @@ Last update: 2026-12-13
   merged into `main`; decoder `--json` reference; app skeleton in `app/` (shell, Hebrew
   RTL and English, dark theme with a switch, PWA icons); Firebase emulators and owner-only
   security rules with tests; Firebase setup guide; test plan.
-- **In progress:** TASK-027: connect to the owner's Firebase project `wasserlaps`.
+- **In progress:** stage 3 gate (TASK-029). TASK-027 done 2026-12-13: connected to the
+  owner's Firebase project `wasserlaps`, Firestore rules deployed.
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** TASK-027 (remove Storage, deploy Firestore rules only,
-  sign-in smoke test), then the stage 3 gate (TASK-029).
+- **Next approved action:** the stage 3 gate (TASK-029): report the baseline to the owner.
 
 ## Stages and gates
 
@@ -48,11 +48,14 @@ Last update: 2026-12-13
 | Security rules, Firestore and Storage, emulators (AC-007 baseline) | `npm run test:rules` in `app/` | passed, 7 of 7 (three runs; the first cold run timed out in setup, timeout raised) | 2026-12-08 |
 | End-to-end smoke on Edge, PC and phone sizes, emulators | `npm run test:e2e` in `app/` | passed, 12 of 12 | 2026-12-08 |
 | Reference decoder after the `--json` change, both watches | `--check` | unchanged: first watch 6 OK; second watch 8 OK, workout 9 set checks only | 2026-12-08 |
+| After removing Storage (CR-002): typecheck, lint, unit, build | `npm run typecheck`, `lint`, `test`, `build` in `app/` | passed; unit 9 of 9 | 2026-12-13 |
+| Security rules incl. debug-copy paths, emulator | `npm run test:rules` in `app/` | passed, 6 of 6 | 2026-12-13 |
+| End-to-end smoke, emulators | `npm run test:e2e` in `app/` | passed, 12 of 12 | 2026-12-13 |
+| Firestore rules on the real project | `firebase deploy --only firestore:rules --project wasserlaps`; signed-out REST read | deployed; signed-out read 403 | 2026-12-13 |
+| Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 
 ## Blockers and pending decisions
 
-- TASK-027 needs the owner to sign in to the Firebase CLI once (`firebase login`, her
-  Google account, in her browser) before the rules can be deployed.
 - Open question, not decided: progress over time across workouts is deferred to version 2
   in the spec (§8); the owner said she wants to see her improvement. To settle before
   stage 4 planning of the screens.

@@ -98,6 +98,7 @@ device, with the detail the old app had. **confirmed**
 | AC-009 | A damaged or foreign file is reported by name and does not stop the other workouts from importing. Workout 9 of the second watch imports with a warning and 29 rebuilt sets (CR-001) | REQ-003 |
 | AC-010 | The app opens dark on first use; switching to light changes every screen and survives sign-out and sign-in; text and chart colours pass WCAG 2.1 AA in both themes | REQ-017, NFR-006 |
 | AC-011 | After an import, each new workout has a debug copy of its `.WRK` and the import has its `WORKOUTS.SUM`, `.REG` and `LOG.TXT`; no `.RAW` is stored. A copy whose import date is more than 3 months ago is deleted the next time the app opens, and the workout's data stays | REQ-018 |
+| AC-012 | From the sign-in screen, "forgot password" sends a reset email to the owner's address; following its link sets a new password, and the owner signs in with it. The app gives the same answer for an unknown address (it does not reveal which addresses exist) | REQ-012 |
 
 ## 7. Constraints
 
