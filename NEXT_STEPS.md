@@ -27,7 +27,7 @@ Backlog by stage. State: **done**, **in progress**, **waiting** (on a decision o
 | TASK-016 | Test strategy and test plan outline | TASK-012..014 | done, approved (`docs/DESIGN.md` §10) |
 | TASK-017 | Owner approves the design (stage 2 gate): `docs/DESIGN.md`, ADR-010, CR-001, palette and icon | TASK-011..016 | done (ADR-013) |
 
-## Stage 3: implementation plan and foundation (plan approved, ADR-014)
+## Stage 3: implementation plan and foundation (approved, ADR-015)
 
 Goal: a working, tested, empty app skeleton, locally and on the owner's Firebase project,
 so that stage 4 only adds features.
@@ -55,7 +55,7 @@ SwimWatch/
 | TASK-026 | **Owner** follows the guide and opens the Firebase project (Claude never enters passwords or card details). Decision D-1 below | TASK-025 | project id recorded; owner can sign in | done 2026-12-13: project `wasserlaps`; email sign-in on, sign-up and deletion off, owner's user created; Firestore `nam5`, production mode; web config in `app/.env.local` (ignored); D-1 decided (CR-002) |
 | TASK-027 | Connect the skeleton to the real project: remove Cloud Storage (`storage.rules`, its emulator and rules tests; CR-002); deploy Firestore rules only (not the app); sign-in smoke test from `npm run dev` | TASK-023, TASK-026 | owner signs in locally; rules deployed; second account denied | done 2026-12-13: Storage removed; Firestore rules deployed to `wasserlaps`; signed-out REST read 403; owner's `node scripts/smoke-real.mjs` passed (signed in, own data read, other user's data denied). Sign-in screen itself comes with INC-2 |
 | TASK-028 | QA documents: test plan and environment table in `docs/qa/` (manual cases per AC) | TASK-024 | `docs/qa/` | done (`docs/qa/TEST_PLAN.md`) |
-| TASK-029 | Stage 3 gate: report baseline evidence to the owner | TASK-020..028 | approval recorded in `docs/DECISIONS.md` | todo |
+| TASK-029 | Stage 3 gate: report baseline evidence to the owner | TASK-020..028 | approval recorded in `docs/DECISIONS.md` | done (ADR-015, 2026-12-13) |
 
 **Decision D-1 (at TASK-026, owner):** Cloud Storage for Firebase requires the Blaze plan
 (checked 2026-12-08: a card on file; no-cost usage remains, "Always Free" storage in US

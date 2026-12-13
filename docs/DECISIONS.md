@@ -177,3 +177,16 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
   AC-011; `storage.rules` and the Storage emulator leave the project at TASK-027; INC-3
   includes the debug copy and cleanup. Re-decoding old workouts after 3 months is not
   possible, by choice. Moving to Blaze later stays possible.
+
+## ADR-015: Stage 3 approved
+
+- **Date:** 2026-12-13 · **Status:** approved (owner: "מאשרת")
+- **Scope approved:** the stage 3 baseline (TASK-020..028): decoder `--json` reference;
+  app skeleton (Hebrew RTL and English, dark and light themes, PWA); owner-only Firestore
+  rules, deployed to `wasserlaps`; the owner's Firebase project on the Spark plan (CR-002);
+  setup guide and test plan; evidence in `PROJECT_STATUS.md`. AC-012 (password reset)
+  added.
+- **Consequences:** stage 3 is merged into `main`; stage 4 starts with INC-1 (decoder in
+  TypeScript, no screens). Each screen waits for the owner's approval of its wireframe;
+  sign-in and forgot-password are the first. Open before stage 4 screen planning: whether
+  progress over time moves into version 1.

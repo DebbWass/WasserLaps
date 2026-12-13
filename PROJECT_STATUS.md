@@ -4,16 +4,15 @@ Last update: 2026-12-13
 
 ## Where we are
 
-- **Stage:** 3, implementation plan and foundation. Stage 2 approved on 2026-12-08 (ADR-013).
-- **Last completed:** stage 3 foundation tasks TASK-020..025 and TASK-028: documents
-  merged into `main`; decoder `--json` reference; app skeleton in `app/` (shell, Hebrew
-  RTL and English, dark theme with a switch, PWA icons); Firebase emulators and owner-only
-  security rules with tests; Firebase setup guide; test plan.
-- **In progress:** stage 3 gate (TASK-029). TASK-027 done 2026-12-13: connected to the
-  owner's Firebase project `wasserlaps`, Firestore rules deployed.
+- **Stage:** 4, delivery in increments. Stage 3 approved on 2026-12-13 (ADR-015).
+- **Last completed:** stage 3 (TASK-020..029): decoder `--json` reference; app skeleton in
+  `app/`; owner-only Firestore rules, deployed to the owner's project `wasserlaps` (Spark
+  plan, CR-002); owner's sign-in verified on the real project; setup guide; test plan.
+- **In progress:** stage 4, INC-1 (decoder in TypeScript and shared metrics module).
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** the stage 3 gate (TASK-029): report the baseline to the owner.
+- **Next approved action:** INC-1 on branch `feat/inc-1-decoder`; then wireframes for
+  sign-in and forgot-password (INC-2) for the owner's approval.
 
 ## Stages and gates
 
@@ -21,16 +20,16 @@ Last update: 2026-12-13
 | --- | --- |
 | 1. Discovery and requirements | approved 2026-12-08 (ADR-008) |
 | 2. Product and technical design | approved 2026-12-08 (ADR-013) |
-| 3. Implementation plan and foundation | in progress: plan approved (ADR-014) |
-| 4. Delivery in increments | not started |
+| 3. Implementation plan and foundation | approved 2026-12-13 (ADR-015) |
+| 4. Delivery in increments | in progress: INC-1 |
 | 5. Integrated QA and acceptance | not started |
 | 6. Release and handover | not started |
 | 7. Maintenance | not started |
 
 ## Workspace
 
-- Folder: `D:\AI_Agents\SwimWatch`. Stage 1 and 2 documents merged into `main`; stage 3
-  work committed on branch `chore/stage3-foundation` (merged into `main` at the stage 3 gate).
+- Folder: `D:\AI_Agents\SwimWatch`. Stages 1 to 3 merged into `main` (2026-12-13). Each
+  stage 4 increment gets its own branch `feat/inc-N-...`, merged into `main` when done.
 - Web app: `app/` (`npm install` once, then the commands in `docs/qa/TEST_PLAN.md` §3).
   Firebase config goes in `app/.env.local` (ignored); `app/.env.example` lists the keys.
 - Ignored, never committed: `watchFiles/` (owner's watch data: `watch1/` second watch, `watch2/` first watch), `output/` (CSV exports),
