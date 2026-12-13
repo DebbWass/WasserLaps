@@ -84,7 +84,10 @@ users/{uid}/workouts/{workoutKey}/detail/data   ← loaded only when a workout i
 
 ## 4. Security
 
-- **Rules (Firestore):** read and write only where `request.auth.uid == uid`.
+- **Rules (Firestore):** read and write only where `request.auth.uid == uid`. The user
+  document's `settings` are validated (known keys and values, ADR-017); sub-collections
+  are matched by `/{collection}/{document=**}`, never by `{document=**}` alone, which would
+  also match the user document and skip its checks.
   Everything else is denied. Tested with the emulator (AC-007).
 - **Closed sign-up (Q2):** turn off "Enable create (sign-up)" in Authentication settings;
   the owner's account is created once in the Firebase console.

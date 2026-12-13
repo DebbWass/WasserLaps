@@ -91,3 +91,27 @@ describe('Debug copies (CR-002)', () => {
     await assertFails(getDoc(doc(anon, wrk)))
   })
 })
+
+describe('Settings document (INC-2)', () => {
+  const me = `users/${OWNER}`
+
+  it('owner saves valid settings, in full or one field at a time', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertSucceeds(setDoc(doc(db, me), { settings: { language: 'he', theme: 'light', units: 'yd' } }))
+    await assertSucceeds(setDoc(doc(db, me), { settings: { units: 'm' } }, { merge: true }))
+    await assertSucceeds(setDoc(doc(db, me), { settings: { watchNames: { abc: 'Pool watch' } } }, { merge: true }))
+  })
+
+  it('unknown values or fields are refused', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertFails(setDoc(doc(db, me), { settings: { units: 'km' } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { settings: { theme: 'pink' } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { settings: { colour: 'red' } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { admin: true }, { merge: true }))
+  })
+
+  it('another user cannot change them', async () => {
+    const db = env.authenticatedContext(OTHER).firestore()
+    await assertFails(setDoc(doc(db, me), { settings: { units: 'm' } }, { merge: true }))
+  })
+})
