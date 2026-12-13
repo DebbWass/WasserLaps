@@ -190,3 +190,15 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
   TypeScript, no screens). Each screen waits for the owner's approval of its wireframe;
   sign-in and forgot-password are the first. Open before stage 4 screen planning: whether
   progress over time moves into version 1.
+
+## ADR-016: Sign-in and forgot-password wireframes approved
+
+- **Date:** 2026-12-13 · **Status:** approved (owner: "שפה נייטרלית זה מצויין", "כן, לבנות")
+- **Decision:** SC-01 and SC-02 as in the wireframes shown on 2026-12-13: language and
+  theme switches above the sign-in form; show-password button; one message for a wrong
+  email or password; "forgot password" carries the typed email over; after sending, the
+  same "if this address is registered" answer for any address (AC-012), with "send again".
+  Texts are gender-neutral in Hebrew (infinitive and impersonal forms, e.g. "אפשר לנסות
+  שוב"); this holds for every screen. Both languages, both themes.
+- **Consequences:** built in INC-2 (part 1). The rest of INC-2 (settings saved per user,
+  units) waits for the settings wireframe.

@@ -180,3 +180,227 @@ legend {
   border-color: var(--primary);
   color: var(--primary);
 }
+
+/* Signed-out screens: sign in, forgot password (SC-01, SC-02). */
+.splash {
+  min-block-size: 100%;
+}
+
+.auth {
+  min-block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+}
+
+.auth-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  inline-size: 100%;
+  max-inline-size: 420px;
+  margin-inline: auto;
+}
+
+.lang-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--text-muted);
+}
+
+.lang-switch button,
+.auth-link {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font: inherit;
+  min-block-size: 44px;
+  padding-inline: 0.5rem;
+  cursor: pointer;
+}
+
+.lang-switch button[aria-pressed='true'] {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.auth-main {
+  inline-size: 100%;
+  max-inline-size: 420px;
+  margin-inline: auto;
+  padding: 0;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-block: 1.5rem;
+}
+
+.auth-form h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.auth-form > .muted {
+  margin: 0;
+}
+
+.auth-brand {
+  text-align: center;
+  margin-block-end: 0.5rem;
+}
+
+.auth-brand img {
+  border-radius: 16px;
+}
+
+.auth-brand h1 {
+  margin-block: 0.5rem 0.25rem;
+}
+
+.auth-brand p {
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.field input {
+  inline-size: 100%;
+  min-block-size: 48px;
+  padding-inline: 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 1rem;
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.password {
+  position: relative;
+}
+
+.password input {
+  padding-inline-end: 3rem;
+}
+
+/* Edge adds its own reveal button to password fields; the app has one already. */
+.password input::-ms-reveal,
+.password input::-ms-clear {
+  display: none;
+}
+
+.password .icon-button {
+  position: absolute;
+  inset-inline-end: 2px;
+  inset-block-start: 2px;
+}
+
+.form-error {
+  margin: 0;
+  color: var(--danger);
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 48px;
+  padding-inline: 1rem;
+  background: var(--button);
+  color: var(--on-button);
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.button.secondary {
+  background: none;
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+
+.auth-link {
+  align-self: center;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.auth-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-block-size: 44px;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+[dir='rtl'] .flip-rtl {
+  transform: scaleX(-1);
+}
+
+.auth-sent {
+  text-align: center;
+  padding-block: 1rem;
+}
+
+.auth-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 64px;
+  block-size: 64px;
+  margin-block-end: 0.75rem;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--primary);
+}
+
+.auth-sent p {
+  line-height: 1.6;
+}
+
+.account h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.account .button {
+  margin-block-start: 0.5rem;
+  inline-size: fit-content;
+}

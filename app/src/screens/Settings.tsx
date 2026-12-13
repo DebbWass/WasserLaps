@@ -1,12 +1,16 @@
+import { signOut } from 'firebase/auth'
 import { useTranslation } from 'react-i18next'
+import { useAuth } from '../auth/AuthContext'
+import { firebase } from '../firebase/config'
 import { usePrefs } from '../prefs/PrefsContext'
 import type { LanguagePref, Theme } from '../prefs/prefs'
 
-// SC-07, first part: language and theme only. The full screen (units, watch names, import,
-// export, sign out, saved per user) is built in INC-2 and INC-6 after its wireframe is approved.
+// SC-07, first part: language, theme and sign out. The rest (units, watch names, import,
+// export, settings saved per user) comes with its wireframe in INC-2 and INC-6.
 export function Settings() {
   const { t } = useTranslation()
   const { prefs, setPrefs } = usePrefs()
+  const { user } = useAuth()
 
   const languages: { value: LanguagePref; label: string }[] = [
     { value: 'auto', label: t('settings.languageAuto') },
@@ -58,6 +62,13 @@ export function Settings() {
             ))}
           </div>
         </fieldset>
+      </section>
+      <section className="card account">
+        <h2>{t('settings.account')}</h2>
+        <p className="muted" dir="ltr">{user?.email}</p>
+        <button type="button" className="button secondary" onClick={() => void signOut(firebase().auth)}>
+          {t('settings.signOut')}
+        </button>
       </section>
     </>
   )

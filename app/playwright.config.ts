@@ -8,6 +8,8 @@ const PORT = 5174
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // The first page of a cold dev server can take a few seconds while Vite compiles it.
+  expect: { timeout: 10_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,

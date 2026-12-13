@@ -1,13 +1,15 @@
 import { expect, test } from '@playwright/test'
+import { createAndSignIn } from './helpers'
 
 // Stage 3 smoke test (TASK-024): the shell opens, follows the device language, and the
 // language and theme switches work and survive a reload (REQ-011, REQ-017, AC-006, AC-010).
+// Since INC-2 the shell needs a signed-in user (an emulator account per test).
 
 test.describe('Hebrew device', () => {
   test.use({ locale: 'he-IL' })
 
-  test('opens in Hebrew, right to left, dark', async ({ page }) => {
-    await page.goto('/')
+  test('opens in Hebrew, right to left, dark', async ({ page, request }, info) => {
+    await createAndSignIn(page, request, info)
     const html = page.locator('html')
     await expect(html).toHaveAttribute('lang', 'he')
     await expect(html).toHaveAttribute('dir', 'rtl')
@@ -20,15 +22,15 @@ test.describe('Hebrew device', () => {
 test.describe('English device', () => {
   test.use({ locale: 'en-US' })
 
-  test('opens in English, left to right, dark', async ({ page }) => {
-    await page.goto('/')
+  test('opens in English, left to right, dark', async ({ page, request }, info) => {
+    await createAndSignIn(page, request, info)
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await expect(page.getByRole('navigation').getByRole('link', { name: 'Workouts' })).toBeVisible()
   })
 
-  test('switching language and theme works and survives a reload', async ({ page }) => {
-    await page.goto('/')
+  test('switching language and theme works and survives a reload', async ({ page, request }, info) => {
+    await createAndSignIn(page, request, info)
     await page.getByRole('navigation').getByRole('link', { name: 'Settings' }).click()
     await page.getByRole('radio', { name: 'עברית' }).check()
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
@@ -47,7 +49,8 @@ test.describe('English device', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   })
 
-  test('unknown address shows a way back', async ({ page }) => {
+  test('unknown address shows a way back', async ({ page, request }, info) => {
+    await createAndSignIn(page, request, info)
     await page.goto('/no-such-page')
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
     await page.getByRole('link', { name: 'Back to workouts' }).click()

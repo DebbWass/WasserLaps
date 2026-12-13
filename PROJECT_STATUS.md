@@ -10,10 +10,12 @@ Last update: 2026-12-13
   plan, CR-002); owner's sign-in verified on the real project; setup guide; test plan.
 - **In progress:** stage 4. INC-1 done 2026-12-13: decoder in TypeScript
   (`app/src/decoder/`) gives exactly the Python reference's values on all 15 workouts.
+  INC-2 part 1 done 2026-12-13 on branch `feat/inc-2-sign-in`: sign in, forgot password,
+  sign out, every other screen needs sign-in (ADR-016).
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** wireframes for sign-in and forgot-password (INC-2), for the
-  owner's approval before they are built.
+- **Next approved action:** the settings screen wireframe (SC-07: language, units, theme,
+  account) for INC-2 part 2, for the owner's approval; then merge INC-2 into `main`.
 
 ## Stages and gates
 
@@ -55,6 +57,10 @@ Last update: 2026-12-13
 | INC-1 golden test: TS decoder = Python reference, 15 workouts, both watches | `npm run test` in `app/` with `SWIMWATCH_WATCH_DIR` and `SWIMWATCH_GOLDEN_DIR` set | passed, 19 of 19 (all unit tests 45 of 45) | 2026-12-13 |
 | INC-1 without watch data, as in Git: synthetic decoder and metric tests | `npm run test` in `app/` | passed, 26 of 26; golden skipped | 2026-12-13 |
 | INC-1 regression: typecheck, lint, build, rules, e2e | `npm run typecheck`, `lint`, `build`, `test:rules`, `test:e2e` | passed; rules 6 of 6, e2e 12 of 12 | 2026-12-13 |
+| INC-2 part 1: unit (auth messages) and all unit tests | `npm run test` in `app/` | passed, 31 of 31 without watch data; 50 of 50 with it | 2026-12-13 |
+| INC-2 part 1: e2e on emulators, PC and phone sizes, Hebrew and English (sign in, errors, session, sign out, forgot password and reset by link, unknown address, language and theme on sign-in) | `npm run test:e2e` in `app/` | passed, 32 of 32 (twice) | 2026-12-13 |
+| INC-2 part 1: typecheck, lint, build, rules | as above | passed; rules 6 of 6 | 2026-12-13 |
+| INC-2 part 1: screens checked by eye, Hebrew dark and English light, PC and phone | Playwright screenshots | two fixes: eye button over the first character in Hebrew; Edge's second eye button hidden | 2026-12-13 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 
 ## Blockers and pending decisions

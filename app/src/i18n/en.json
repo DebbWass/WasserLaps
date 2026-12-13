@@ -24,7 +24,35 @@
     "languageAuto": "Device language",
     "theme": "Theme",
     "themeDark": "Dark",
-    "themeLight": "Light"
+    "themeLight": "Light",
+    "account": "Account",
+    "signOut": "Sign out"
   },
-  "backHome": "Back to workouts"
+  "backHome": "Back to workouts",
+  "auth": {
+    "email": "Email",
+    "password": "Password",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "lightTheme": "Switch to the light theme",
+    "darkTheme": "Switch to the dark theme",
+    "backToSignIn": "Back to sign in",
+    "forgotIntro": "We'll send a link for setting a new password to your email.",
+    "sendLink": "Send link",
+    "sending": "Sending…",
+    "sentTitle": "Link sent",
+    "sentBody": "If this address is registered, an email with a link for a new password is on its way. If it doesn't arrive within a few minutes, check the spam folder.",
+    "resend": "Send again",
+    "error": {
+      "emailMissing": "Enter your email.",
+      "passwordMissing": "Enter your password.",
+      "invalidEmail": "Enter a valid email address.",
+      "wrongCredentials": "The email or password isn't right. Try again, or choose \"Forgot password\".",
+      "offline": "No internet connection. Try again when you're back online.",
+      "tooMany": "Too many attempts. Try again in a few minutes, or set a new password.",
+      "other": "Something went wrong. Try again."
+    }
+  }
 }
