@@ -14,8 +14,8 @@ Last update: 2026-12-13
   sign-in (ADR-016); settings screen with units, saved per user (ADR-017).
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** deploy the updated Firestore rules to `wasserlaps` (owner's
-  go-ahead); then INC-3, import from the watch, starting with its wireframe.
+- **Next approved action:** INC-3, import from the watch, starting with its wireframe.
+  Updated Firestore rules (ADR-017) deployed to `wasserlaps` on 2026-12-13.
 
 ## Stages and gates
 
@@ -64,6 +64,7 @@ Last update: 2026-12-13
 | INC-2 part 2: rules incl. settings validation | `npm run test:rules` in `app/` | passed, 9 of 9 (found and fixed: `{document=**}` matched the user document) | 2026-12-13 |
 | INC-2 part 2: e2e incl. settings on a second device, sign-out and in, first sign-in | `npm run test:e2e` in `app/` | passed, 38 of 38, three runs in a row (fixed on the way: cached empty settings no longer overwrite saved ones; sign-out waits for pending saves) | 2026-12-13 |
 | INC-2 part 2: unit, typecheck, lint, build; settings screen by eye, Hebrew dark phone and English light PC | as above; Playwright screenshots | passed; unit 31 of 31 (50 of 50 with watch data) | 2026-12-13 |
+| Updated rules (settings validation, ADR-017) on the real project | `firebase deploy --only firestore:rules --project wasserlaps` (owner's go-ahead); signed-out REST read and write | deployed; user document, workouts path and signed-out write all 403 | 2026-12-13 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 
 ## Blockers and pending decisions
