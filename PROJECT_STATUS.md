@@ -16,9 +16,9 @@ Last update: 2026-12-13
   copies with their 3-month cleanup, watch names in settings (ADR-018).
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** deploy the INC-3 Firestore rules to `wasserlaps` (owner's
-  go-ahead); then INC-4, the workout list and workout screen, starting with their
-  wireframes. Open question before INC-4: progress over time in version 1?
+- **Next approved action:** INC-4, the workout list and workout screen, starting with
+  their wireframes. Open question before INC-4: progress over time in version 1?
+  INC-3 Firestore rules deployed to `wasserlaps` on 2026-12-13.
 
 ## Stages and gates
 
@@ -72,6 +72,7 @@ Last update: 2026-12-13
 | INC-3: e2e import (only new, re-import, damaged file, wrong folder, phone, watch name, 3-month cleanup) | `npm run test:e2e` in `app/` | passed, 43 of 43, four runs (fixed on the way: workers 4, existing workouts read from the server) | 2026-12-13 |
 | INC-3: the owner's two real watch folders | `npm run test:e2e:real` with `SWIMWATCH_WATCH_DIR` | passed: all 15 workouts imported, then nothing new | 2026-12-13 |
 | INC-3: unit, typecheck, lint, build; import screen by eye, Hebrew and English, PC and phone | as above; Playwright screenshots | passed; unit 38 of 38 (57 of 57 with watch data) | 2026-12-13 |
+| INC-3 rules on the real project | `firebase deploy --only firestore:rules --project wasserlaps` (owner's go-ahead); signed-out REST reads and write | deployed; user document, workout, debug copy, import and signed-out write all 403 | 2026-12-13 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 
 ## Blockers and pending decisions
