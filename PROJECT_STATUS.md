@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-08
+Last update: 2026-12-13
 
 ## Where we are
 
@@ -9,9 +9,11 @@ Last update: 2026-12-08
   merged into `main`; decoder `--json` reference; app skeleton in `app/` (shell, Hebrew
   RTL and English, dark theme with a switch, PWA icons); Firebase emulators and owner-only
   security rules with tests; Firebase setup guide; test plan.
-- **In progress:** waiting for the owner to open the Firebase project (TASK-026) and decide D-1.
-- **Next approved action:** after TASK-026: TASK-027 (connect to the real project, deploy
-  rules only), then the stage 3 gate (TASK-029).
+- **In progress:** TASK-027: connect to the owner's Firebase project `wasserlaps`.
+  TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
+  Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
+- **Next approved action:** TASK-027 (remove Storage, deploy Firestore rules only,
+  sign-in smoke test), then the stage 3 gate (TASK-029).
 
 ## Stages and gates
 
@@ -49,9 +51,11 @@ Last update: 2026-12-08
 
 ## Blockers and pending decisions
 
-- TASK-026 (owner): open the Firebase project following `docs/setup/firebase.md` and
-  decide D-1: (a) Blaze plan with a $1 budget alert, raw-file backup in the cloud as
-  approved in Q3; or (b) stay on the free plan, raw files stay on the PC (a change request).
+- TASK-027 needs the owner to sign in to the Firebase CLI once (`firebase login`, her
+  Google account, in her browser) before the rules can be deployed.
+- Open question, not decided: progress over time across workouts is deferred to version 2
+  in the spec (§8); the owner said she wants to see her improvement. To settle before
+  stage 4 planning of the screens.
 - Known, accepted for now: `npm audit` reports issues in build-time packages (glob and
   minimatch inside the PWA plugin's workbox-build) and in `@grpc/grpc-js`, which the
   Firebase SDK uses only under Node.js, not in the browser bundle. Re-checked at each

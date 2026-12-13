@@ -52,8 +52,8 @@ SwimWatch/
 | TASK-023 | Firebase local setup without a cloud account: `firebase.json` with Auth, Firestore, Storage and Hosting emulators; rules that deny everything except `users/{uid}` for that uid; rules tests | TASK-022 | `npm run test:rules` passes (owner allowed, other user and signed-out denied) | done |
 | TASK-024 | App shell: theme variables from `palette.json` (dark default), i18next with Hebrew RTL and English, empty routes for SC-01..SC-07, PWA manifest and icons from `icon.svg` | TASK-022 | Vitest unit test and one Playwright smoke test (opens, switches language and theme) pass against the emulators | done |
 | TASK-025 | Firebase setup guide for the owner, `docs/setup/firebase.md`: create the project, enable email sign-in, close sign-up, create her user, get the web config into `app/.env.local`. Re-check free-tier and Cloud Storage plan terms first | - | guide written; terms checked with date | done (`docs/setup/firebase.md`; terms checked 2026-12-08: Storage needs Blaze) |
-| TASK-026 | **Owner** follows the guide and opens the Firebase project (Claude never enters passwords or card details). Decision D-1 below | TASK-025 | project id recorded; owner can sign in | waiting (owner) |
-| TASK-027 | Connect the skeleton to the real project: deploy rules only (not the app); sign-in smoke test from `npm run dev` | TASK-023, TASK-026 | owner signs in locally; rules deployed; second account denied | todo |
+| TASK-026 | **Owner** follows the guide and opens the Firebase project (Claude never enters passwords or card details). Decision D-1 below | TASK-025 | project id recorded; owner can sign in | done 2026-12-13: project `wasserlaps`; email sign-in on, sign-up and deletion off, owner's user created; Firestore `nam5`, production mode; web config in `app/.env.local` (ignored); D-1 decided (CR-002) |
+| TASK-027 | Connect the skeleton to the real project: remove Cloud Storage (`storage.rules`, its emulator and rules tests; CR-002); deploy Firestore rules only (not the app); sign-in smoke test from `npm run dev` | TASK-023, TASK-026 | owner signs in locally; rules deployed; second account denied | todo |
 | TASK-028 | QA documents: test plan and environment table in `docs/qa/` (manual cases per AC) | TASK-024 | `docs/qa/` | done (`docs/qa/TEST_PLAN.md`) |
 | TASK-029 | Stage 3 gate: report baseline evidence to the owner | TASK-020..028 | approval recorded in `docs/DECISIONS.md` | todo |
 
@@ -63,6 +63,8 @@ regions; a budget alert warns but does not stop charges). Options:
 (a) Blaze with a $1 budget alert, raw-file backup in the cloud as approved (Q3);
 (b) stay on the free Spark plan and keep the raw-file backup on the PC only (ADR-009 fallback).
 The guide will show the current terms so the owner can choose.
+**Decided 2026-12-13 (CR-002):** stay on Spark, no Cloud Storage; a 3-month debug copy
+of the small watch files (`.WRK`, `WORKOUTS.SUM`, `.REG`, `LOG.TXT`) in Firestore.
 
 ## Stage 4: delivery in increments (scope as approved in the spec and design)
 
@@ -74,7 +76,7 @@ Done is met. Screens are shown to the owner as wireframes before they are built
 | --- | --- | --- | --- |
 | INC-1 | Decoder in TypeScript and shared metrics module; golden test against TASK-021 output for all 15 workouts; synthetic broken-file tests | NFR-008, CR-001 | AC-002, AC-003 values; AC-009 decoder part |
 | INC-2 | Sign in, forgot password, sign out; settings for language, units and theme saved per user | REQ-011, 012, 017 | AC-006, AC-007, AC-010 |
-| INC-3 | Import from the watch folder: decode, check, upload, duplicates, report; two watches; rebuilt sets with warning | REQ-001..003, 013 | AC-001, AC-009 |
+| INC-3 | Import from the watch folder: decode, check, upload, duplicates, report; two watches; rebuilt sets with warning; debug copy of the small files and its 3-month cleanup (CR-002) | REQ-001..003, 013, 018 | AC-001, AC-009, AC-011 |
 | INC-4 | Workout list and workout detail: stats and stroke tabs | REQ-004..007 | AC-002, AC-003 |
 | INC-5 | Chart per set with metric and axis pickers; set list and set detail | REQ-008, 009 | AC-004 |
 | INC-6 | Yards, CSV export, delete workout, install to the home screen, offline viewing | REQ-010, 014..016 | AC-005, AC-008 |

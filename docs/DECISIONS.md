@@ -153,3 +153,27 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
   (TASK-020..029, INC-1..6, Definition of Done, test environments), including local Git
   commits and merges at checkpoints. Nothing is pushed or published without a separate
   go-ahead; screens are built only after the owner approves their wireframes.
+
+## CR-002: Free plan; debug copy of the small watch files, kept 3 months (D-1)
+
+- **Date:** 2026-12-13 · **Status:** approved (owner: "כן, זה הכיוון")
+- **Context:** decision D-1 (TASK-026). Cloud Storage needs the Blaze plan and a card.
+  The owner's view: past workouts are kept as decoded data and are not re-decoded later
+  ("מה שהיה היה"); the raw files are useful only for debugging, mainly at the start.
+  Sizes for the 15 workouts: `.WRK` 320 KB in all (largest 36 KB); `WORKOUTS.SUM`,
+  `.REG`, `LOG.TXT` under 80 KB; `.RAW` 47 MB, which the decoder does not read.
+- **Options:** (a) Blaze with a budget alert, all raw files in Cloud Storage (Q3 as
+  approved); (b) Spark, no raw files kept; (c) Spark, a debug copy of the small files only,
+  in Firestore, deleted 3 months after import.
+- **Decision:** (c). The project stays on the free Spark plan; no card; Cloud Storage is
+  not used. At import, the app keeps a copy of each new workout's `.WRK`, and per import
+  the watch's `WORKOUTS.SUM`, `.REG` and `LOG.TXT`, as bytes in Firestore. `.RAW` is not
+  kept. Copies are deleted 3 months after their import date (not the file's creation
+  date, so old workouts imported now are kept for the first 3 months); the app does the
+  cleanup itself when it opens or imports, since scheduled server jobs need Blaze. The
+  decoded data is never deleted by the cleanup.
+- **Consequences:** supersedes Q3 and the Cloud Storage part of ADR-009; NFR-001 and the
+  data model change (`PROJECT_SPEC.md`, `docs/DESIGN.md` §1, §3, §4, §5); new REQ-018 and
+  AC-011; `storage.rules` and the Storage emulator leave the project at TASK-027; INC-3
+  includes the debug copy and cleanup. Re-decoding old workouts after 3 months is not
+  possible, by choice. Moving to Blaze later stays possible.
