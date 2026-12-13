@@ -30,7 +30,7 @@ Run from `app/` unless noted. All must pass before a task or increment is done
 | `npm run typecheck` | TypeScript, strict | - |
 | `npm run lint` | ESLint | - |
 | `npm run test` | Vitest unit tests: palette, translations, preferences; later decoder, metrics, golden test | - |
-| `npm run test:rules` | Firestore and Storage security rules (AC-007) on the emulators | Java 21, Firebase CLI |
+| `npm run test:rules` | Firestore security rules (AC-007, CR-002 debug copies) on the emulator | Java 21, Firebase CLI |
 | `npm run test:e2e` | Playwright on Edge at PC and phone sizes, against the emulators | Edge, Java 21, Firebase CLI |
 | `npm run build` | production build with PWA files | - |
 | `python tools/swimwatch.py watchFiles/watchN --check` (repo root) | reference decoder cross-checks | owner's watch files |

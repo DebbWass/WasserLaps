@@ -1,17 +1,16 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app'
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth'
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore'
-import { connectStorageEmulator, getStorage, type FirebaseStorage } from 'firebase/storage'
 
 // The Firebase web config is public by design (access is enforced by the security rules),
 // but it still lives in app/.env.local, not in Git (docs/DESIGN.md §4). See .env.example.
 // With VITE_USE_EMULATORS=true the app talks only to the local emulators.
+// No Cloud Storage: the project stays on the free Spark plan (CR-002).
 
 export interface Services {
   app: FirebaseApp
   auth: Auth
   db: Firestore
-  storage: FirebaseStorage
 }
 
 let services: Services | null = null
@@ -31,12 +30,10 @@ export function firebase(): Services {
   })
   const auth = getAuth(app)
   const db = getFirestore(app)
-  const storage = getStorage(app)
   if (useEmulators) {
     connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true })
     connectFirestoreEmulator(db, '127.0.0.1', 8080)
-    connectStorageEmulator(storage, '127.0.0.1', 9199)
   }
-  services = { app, auth, db, storage }
+  services = { app, auth, db }
   return services
 }

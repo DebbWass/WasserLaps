@@ -10,8 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc",
     "test": "vitest run",
-    "test:rules": "firebase emulators:exec --project demo-wasserlaps --only firestore,storage --config ../firebase.json \"vitest run --config vitest.rules.config.ts\"",
-    "test:e2e": "firebase emulators:exec --project demo-wasserlaps --only auth,firestore,storage --config ../firebase.json \"playwright test\"",
+    "test:rules": "firebase emulators:exec --project demo-wasserlaps --only firestore --config ../firebase.json \"vitest run --config vitest.rules.config.ts\"",
+    "test:e2e": "firebase emulators:exec --project demo-wasserlaps --only auth,firestore --config ../firebase.json \"playwright test\"",
     "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {

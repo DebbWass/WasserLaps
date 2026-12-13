@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config'
 
 // Security rules tests (AC-007). Run through `npm run test:rules`, which starts the
-// Firestore and Storage emulators first.
+// Firestore emulator first.
 export default defineConfig({
   test: {
     environment: 'node',

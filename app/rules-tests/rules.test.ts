@@ -8,7 +8,6 @@ import {
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
 import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore'
-import { getBytes, ref, uploadBytes } from 'firebase/storage'
 
 // AC-007: only the owner reaches her data, enforced by the database itself.
 // Runs against the emulators started by `npm run test:rules`.
@@ -23,7 +22,6 @@ beforeAll(async () => {
   env = await initializeTestEnvironment({
     projectId: 'demo-wasserlaps',
     firestore: { rules: root('firestore.rules') },
-    storage: { rules: root('storage.rules') },
   })
 })
 
@@ -33,11 +31,9 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await env.clearFirestore()
-  await env.clearStorage()
   await env.withSecurityRulesDisabled(async (ctx) => {
     await setDoc(doc(ctx.firestore(), workout), { distanceM: 1240 })
     await setDoc(doc(ctx.firestore(), `users/${OWNER}`), { settings: { theme: 'dark' } })
-    await uploadBytes(ref(ctx.storage(), `users/${OWNER}/raw/x/1/00000001.WRK`), new Uint8Array([1, 2, 3]))
   })
 })
 
@@ -71,25 +67,27 @@ describe('Firestore', () => {
   })
 })
 
-describe('Storage', () => {
-  const file = `users/${OWNER}/raw/x/1/00000001.WRK`
+describe('Debug copies (CR-002)', () => {
+  const wrk = `${workout}/debug/wrk`
+  const imp = `users/${OWNER}/imports/05ddff3133394d4b51177808_1765600000`
+  const bytes = { name: '00000001.WRK', importedAt: 1765600000 }
 
-  it('owner uploads and reads her raw files', async () => {
-    const st = env.authenticatedContext(OWNER).storage()
-    await assertSucceeds(getBytes(ref(st, file)))
-    await assertSucceeds(uploadBytes(ref(st, `users/${OWNER}/raw/x/2/00000002.WRK`), new Uint8Array([4])))
+  it('owner writes, reads and deletes her debug copies', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertSucceeds(setDoc(doc(db, wrk), bytes))
+    await assertSucceeds(setDoc(doc(db, imp), { importedAt: 1765600000, files: {} }))
+    await assertSucceeds(getDoc(doc(db, wrk)))
+    await assertSucceeds(deleteDoc(doc(db, imp)))
   })
 
   it('another user and a signed-out visitor cannot', async () => {
-    const other = env.authenticatedContext(OTHER).storage()
-    await assertFails(getBytes(ref(other, file)))
-    await assertFails(uploadBytes(ref(other, `users/${OWNER}/raw/x/3/a.WRK`), new Uint8Array([4])))
-    const anon = env.unauthenticatedContext().storage()
-    await assertFails(getBytes(ref(anon, file)))
-  })
-
-  it('files of 20 MB or more are refused', async () => {
-    const st = env.authenticatedContext(OWNER).storage()
-    await assertFails(uploadBytes(ref(st, `users/${OWNER}/raw/x/4/big.RAW`), new Uint8Array(20 * 1024 * 1024)))
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), wrk), bytes)
+    })
+    const other = env.authenticatedContext(OTHER).firestore()
+    await assertFails(getDoc(doc(other, wrk)))
+    await assertFails(setDoc(doc(other, imp), { importedAt: 1 }))
+    const anon = env.unauthenticatedContext().firestore()
+    await assertFails(getDoc(doc(anon, wrk)))
   })
 })

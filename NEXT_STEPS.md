@@ -37,7 +37,7 @@ so that stage 4 only adds features.
 ```
 SwimWatch/
   app/            web app (Vite + React + TypeScript), its tests and Playwright specs
-  firebase.json   hosting, emulators;  firestore.rules, storage.rules, firestore.indexes.json
+  firebase.json   hosting, emulators;  firestore.rules, firestore.indexes.json (no Cloud Storage, CR-002)
   tools/          Python reference decoder (unchanged role, NFR-008)
   docs/           spec, design, decisions, format, brand, qa/, setup/
 ```

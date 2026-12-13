@@ -71,6 +71,6 @@ Last update: 2026-12-13
 - `docs/FORMAT.md` — watch file format
 - `docs/research/old-app-video.md` — the old app's screens
 - `tools/swimwatch.py` — reference decoder, CSV export, `--json` golden reference
-- `app/` — the web app; `firebase.json`, `firestore.rules`, `storage.rules` at the root
+- `app/` — the web app; `firebase.json`, `firestore.rules` at the root
 - `docs/setup/firebase.md` — Firebase setup guide for the owner (Hebrew)
 - `docs/qa/TEST_PLAN.md` — test plan, environments, coverage by AC
