@@ -6,7 +6,7 @@ import { firebase } from '../firebase/config'
 import { runImport, WrongFolderError, type ImportReport, type PickedFile, type Progress } from '../import/importer'
 import { usePrefs } from '../prefs/PrefsContext'
 
-// SC-05 Import from the watch (wireframe approved 2026-12-13, ADR-018): start, in progress,
+// SC-04 Import from the watch (wireframe approved 2026-12-13, ADR-018): start, in progress,
 // report, wrong folder / nothing new. Picking a folder needs a PC browser (Chrome or Edge).
 
 type IconProps = { size?: number; className?: string; 'aria-hidden'?: boolean }

@@ -219,7 +219,7 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
 ## ADR-018: Import screen wireframe approved; how the import behaves
 
 - **Date:** 2026-12-13 · **Status:** approved (owner: "מאשרת, לבנות")
-- **Decision:** SC-05 as in the wireframe: start (three steps, folder button), in progress
+- **Decision:** SC-04 as in the wireframe: start (three steps, folder button), in progress
   (bar "2 of 3", found / already imported / new), report (new, already imported, failed,
   each failed file by name with its reason, warnings for rebuilt sets and unusual pool
   lengths), wrong folder, nothing new. Import is on the PC only (Chrome or Edge, folder

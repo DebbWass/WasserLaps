@@ -431,7 +431,7 @@ legend {
   inline-size: fit-content;
 }
 
-/* SC-05 Import (ADR-018). */
+/* SC-04 Import (ADR-018). */
 .card > p:first-child {
   margin-block-start: 0;
 }

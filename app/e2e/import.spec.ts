@@ -5,7 +5,7 @@ import { DEVICE_ID, simpleWorkout, sumFile, wrkFile } from '../src/decoder/testF
 import { createUser, PASSWORD, signIn, uniqueEmail } from './helpers'
 
 // INC-3: import from the watch (REQ-001..003, REQ-013, REQ-018; AC-001, AC-004, AC-011),
-// screen as in the SC-05 wireframe (ADR-018). Watch folders are made up here from
+// screen as in the SC-04 wireframe (ADR-018). Watch folders are made up here from
 // synthetic files; the owner's real folders are used only where they exist on this computer.
 
 test.use({ locale: 'en-US' })
