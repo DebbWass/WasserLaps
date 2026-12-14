@@ -83,7 +83,13 @@ users/{uid}/workouts/{workoutKey}/detail/data   ← loaded only when a workout i
   `.RAW` is not kept. Cleanup: when the app opens or imports, it deletes debug documents
   whose `importedAt` is more than 3 months ago (query on `importedAt`), and clears the
   workout's `debugCopy` flag. Workout data is never touched by the cleanup.
-- **Delete (REQ-016):** removes the workout, its detail document and its debug copy.
+- **Delete (REQ-016):** removes the workout, its detail document and its debug copy, and
+  writes `users/{uid}/deleted/{workoutKey}` = `{start, distanceM, deletedAt}` in the same
+  batch, so a later import skips it; "Import it anyway" in the import report deletes that
+  document again (ADR-022).
+- **Sign out** clears the device's copy (Firestore's IndexedDB cache) and reloads the app
+  (ADR-022). Signed in, the detail of every workout is fetched once into that copy, so
+  every workout opens offline.
 
 ## 4. Security
 
@@ -148,7 +154,7 @@ common metric length (25, 33.33, 50) or 20.
 | SC-04 | Import | instructions, choose folder, progress, report | wrong folder, partial failure, nothing new |
 | SC-05 | Workout detail | header with previous / next; stats (REQ-006); stroke tabs (REQ-007); chart with metric and axis pickers (REQ-008); set list (REQ-009); delete | loading, stroke not swum (tab disabled), sets loading or not loaded |
 | SC-06 | Set detail (ADR-021: opens in place in the SC-05 set list) | the set's lengths: time, strokes, SWOLF, stroke | |
-| SC-07 | Settings | language, units, theme (dark / light), watch names, import, export CSV (REQ-015), sign out | |
+| SC-07 | Settings | language, units, theme (dark / light), watch names, data: export CSV as a ZIP of three files (REQ-015), install (REQ-014), sign out | export without a connection, install not offered, installed |
 | SC-08 | Progress (CR-003, ADR-020) | period, stroke and pool pickers; pace, SWOLF, distance per stroke, strokes per length over time; volume per month or week | no workouts, nothing in the period, stroke not swum in the period |
 
 Navigation: bottom bar on the phone (Workouts, Progress, Import, Settings); same items in a side

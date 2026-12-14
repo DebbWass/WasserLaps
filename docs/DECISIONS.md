@@ -333,3 +333,30 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
   bars do not offer, and the workout screen stays free of the chart library. Fixed with
   it: the Progress charts ran right to left in Hebrew, against ADR-011; they now run left
   to right in both languages.
+
+## ADR-022: Delete, CSV export, install, offline and yards wireframes approved (INC-6)
+
+- **Date:** 2026-12-14 · **Status:** approved (owner: "מאשרת, לבנות")
+- **Decision:** INC-6 as in the wireframes, with the five recommendations.
+  - **Delete (REQ-016):** a "Delete workout" button at the foot of the workout screen,
+    with a confirmation that names the workout (date, time, distance, sets, lengths) and
+    says it cannot be undone. It removes the workout, its sets and lengths and its debug
+    copy, then returns to the list with a short message. Needs a connection.
+  - **A deleted workout does not come back:** the app remembers each deleted workout
+    (`users/{uid}/deleted/{key}`); an import skips it and lists it in the report, with
+    "Import it anyway", which imports it and forgets the deletion.
+  - **CSV export (REQ-015):** in Settings › Data, with the counts. One ZIP file with three
+    CSV files (workouts, sets, lengths), UTF-8 with a byte-order mark so Excel reads
+    Hebrew. Column headers in the app's language with the unit in the header; values in
+    the chosen units; times in seconds as plain numbers; computed values (pace, SWOLF,
+    distance per stroke) from the same code as the screens. Needs a connection.
+  - **Install (REQ-014):** Settings › Install, a button shown only when the browser offers
+    installation; once installed it says so.
+  - **Offline:** after signing in, the sets and lengths of every workout are kept on the
+    device as well, so every workout opens without a connection, chart and sets included.
+    Import, export and delete wait for a connection.
+  - **Sign out** deletes the device's copy of the workouts (privacy on a shared device);
+    signing in again loads them from the server.
+  - **Yards (REQ-010):** every screen, chart, list and the CSV follow the units setting.
+- **Consequences:** a rule for `deleted/{key}` (owner only; fixed keys), so the rules
+  are deployed again to the owner's project, with the owner's go-ahead.
