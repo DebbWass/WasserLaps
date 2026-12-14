@@ -15,3 +15,21 @@ workaround), low (cosmetic or a small accessibility gap).
 - **Observed:** the link is 22 px tall (97 px wide), in each of the four measure cards.
   Every other control checked is 44 px or more.
 - **Evidence:** focus log in the page (bounding box of each focused element).
+
+## BUG-002: LOG.TXT is not kept when the WORKOUTS folder itself is chosen
+
+- **Severity:** low · **State:** open · **Found:** 2026-12-14, run QA-1, TC-019
+- **Build and environment:** `c5c684b`, preview address, QA account; imports by the owner
+  in a PC browser.
+- **Steps:** Import › choose the `WORKOUTS` folder inside the watch's folder (instead of
+  the watch's folder or drive that holds it).
+- **Expected:** the import record keeps `WORKOUTS.SUM`, `.REG` and `LOG.TXT` (AC-011,
+  REQ-018).
+- **Observed:** 2 of the 3 import records have no `LOG.TXT`, although both watch folders
+  have one. The import succeeds and says nothing. The workouts and their `.WRK` copies are
+  complete.
+- **Cause:** `filesToRead` (`app/src/import/importer.ts`) looks for `LOG.TXT` beside the
+  `WORKOUTS` folder. When `WORKOUTS` itself is chosen, the browser gives the app only the
+  files inside it, so `LOG.TXT` cannot be read. Which folder the owner chose was not
+  recorded; this is the only path in the code that leaves `LOG.TXT` out at this size.
+- **Evidence:** the import records read from the signed-in page (TC-019).
