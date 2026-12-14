@@ -1,15 +1,19 @@
 import { signOut } from 'firebase/auth'
-import { waitForPendingWrites } from 'firebase/firestore'
-import { useState } from 'react'
+import { clearIndexedDbPersistence, terminate, waitForPendingWrites } from 'firebase/firestore'
+import { useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import { firebase } from '../firebase/config'
 import { usePrefs } from '../prefs/PrefsContext'
 import type { Prefs } from '../prefs/prefs'
+import { install, installState, subscribeInstall } from '../app/install'
+import { download, exportCsv } from '../workouts/exportCsv'
+import { shortId } from '../workouts/stats'
+import { useWorkouts } from '../workouts/WorkoutsContext'
 
 // SC-07 Settings (wireframe approved 2026-12-13, ADR-017): language and theme, units,
-// account. Every change applies at once and is saved to the account. Watches (INC-3) and
-// data, import and CSV export (INC-3, INC-6) are added with their increments.
+// account. Every change applies at once and is saved to the account. Watches (INC-3); data
+// (CSV export) and install (INC-6, ADR-022).
 
 interface Choice<K extends keyof Prefs> {
   value: Prefs[K]
@@ -40,11 +44,88 @@ function Choices<K extends keyof Prefs>({ name, legend, options }: { name: K; le
   )
 }
 
-/** Signs out after changes still on their way to the account are saved (at most 10 s: offline they would wait for ever). */
+/**
+ * Signs out after changes still on their way to the account are saved (at most 10 s:
+ * offline they would wait for ever), then deletes the device's copy of the workouts and
+ * starts the app afresh (ADR-022).
+ */
 async function signOutSafely() {
   const { auth, db } = firebase()
   await Promise.race([waitForPendingWrites(db).catch(() => {}), new Promise((r) => setTimeout(r, 10_000))])
   await signOut(auth)
+  await terminate(db)
+  // Fails only while the app is open in another tab of this browser; that tab keeps the copy.
+  await clearIndexedDbPersistence(db).catch(() => {})
+  window.location.assign('/sign-in')
+}
+
+/** Settings › Data: all workouts, sets and lengths as one ZIP of three CSV files (REQ-015). */
+function Data() {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const { workouts, online } = useWorkouts()
+  const { prefs, watchNames } = usePrefs()
+  const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle')
+  const list = workouts ?? []
+  const sets = list.reduce((a, w) => a + w.sets, 0)
+  const lengths = list.reduce((a, w) => a + w.lengths, 0)
+  const watchName = (id: string) => watchNames[id] || shortId(id)
+
+  async function run() {
+    if (!user) return
+    setState('busy')
+    try {
+      const blob = await exportCsv(firebase().db, user.uid, list, prefs.units, (key, options) => t(key, options ?? {}), watchName)
+      download(blob, `wasserlaps-${new Date().toISOString().slice(0, 10)}.zip`)
+      setState('idle')
+    } catch {
+      setState('failed')
+    }
+  }
+
+  return (
+    <section className="card">
+      <h2 className="card-title">{t('settings.data')}</h2>
+      <p className="muted">
+        {list.length
+          ? t('settings.exportCounts', {
+              workouts: t('workouts.monthCount', { count: list.length }),
+              sets: t('workout.sets', { count: sets }),
+              lengths: t('workouts.lengths', { count: lengths }),
+            })
+          : t('settings.exportNone')}
+      </p>
+      <button type="button" className="button" disabled={!online || !list.length || state === 'busy'} aria-busy={state === 'busy'} onClick={() => void run()}>
+        {state === 'busy' ? t('settings.exporting') : t('settings.export')}
+      </button>
+      <p className="muted hint">{t('settings.exportHint', { units: t(prefs.units === 'm' ? 'settings.metres' : 'settings.yards') })}</p>
+      {!online && <p className="muted hint">{t('settings.exportOffline')}</p>}
+      {state === 'failed' && (
+        <p className="bad" role="alert">
+          {t('settings.exportFailed')}
+        </p>
+      )}
+    </section>
+  )
+}
+
+/** Settings › Install (REQ-014): shown as a button only when the browser offers it. */
+function Install() {
+  const { t } = useTranslation()
+  const state = useSyncExternalStore(subscribeInstall, installState)
+  return (
+    <section className="card">
+      <h2 className="card-title">{t('settings.install')}</h2>
+      <p className="muted">{t('settings.installWhat')}</p>
+      {state === 'available' && (
+        <button type="button" className="button" onClick={() => void install()}>
+          {t('settings.installButton')}
+        </button>
+      )}
+      {state === 'installed' && <p>{t('settings.installed')}</p>}
+      {state === 'unavailable' && <p className="muted hint">{t('settings.installUnavailable')}</p>}
+    </section>
+  )
 }
 
 /** Watches seen in imports, each with a name the owner may give it (CR-001). */
@@ -118,6 +199,8 @@ export function Settings() {
           <p className="muted hint">{t('settings.unitsHint')}</p>
         </section>
         <Watches />
+        <Data />
+        <Install />
         <section className="card account">
           <h2>{t('settings.account')}</h2>
           <p className="muted">
@@ -135,6 +218,7 @@ export function Settings() {
           >
             {leaving ? t('settings.signingOut') : t('settings.signOut')}
           </button>
+          <p className="muted hint">{t('settings.signOutClears')}</p>
         </section>
       </div>
     </>

@@ -50,10 +50,10 @@ It is skipped where they do not exist (personal data is never committed).
 | AC-002 workout of 2019-09-09 values | golden test (INC-1); screen values on the owner's data and e2e (INC-4, done) | TC-002 | ENV-1, ENV-2 |
 | AC-003 per-stroke stats add up | golden test + metric tests (INC-1); per tab on all 15 workouts (INC-4, done: distance, lengths and calories exactly; swim time per stroke is the watch's own split, within 1%) | TC-003 | ENV-1, ENV-2 |
 | AC-004 medley order in the chart | unit test on the owner's workout + e2e synthetic and after the real import (INC-5, done) | TC-004 | ENV-1, ENV-2 |
-| AC-005 yards, survives sign-in | unit + e2e (INC-6) | TC-005 | ENV-1, ENV-3 |
+| AC-005 yards, survives sign-in | unit + e2e: list, workout, set chart and list, CSV export; survives sign-in (INC-2, INC-4, INC-6, done) | TC-005 | ENV-1, ENV-3 |
 | AC-006 language follows the device, switch | unit + e2e smoke (stage 3, done for the shell) | TC-006 | ENV-1, ENV-3 |
 | AC-007 another user sees nothing | rules tests (stage 3, done) | TC-007 | ENV-1, ENV-2 |
-| AC-008 PC import visible on the phone | - | TC-008 | ENV-2, ENV-3 |
+| AC-008 PC import visible on the phone | - (needs two real devices; offline on the phone covered by e2e, INC-6) | TC-008 | ENV-2, ENV-3 |
 | AC-009 damaged files; workout 9 rebuilt | synthetic decoder tests + golden (INC-1), e2e damaged file (INC-3, done) | TC-009 | ENV-1, ENV-2 |
 | AC-010 dark by default, light switch, contrast | unit (palette) + e2e smoke (stage 3, done for the shell) | TC-010 | ENV-1, ENV-3 |
 | AC-011 debug copies deleted after 3 months | rules tests + e2e (INC-3, done) | - | ENV-1 |

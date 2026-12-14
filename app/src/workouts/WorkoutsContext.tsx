@@ -1,5 +1,5 @@
-import { collection, onSnapshot } from 'firebase/firestore'
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { collection, doc, getDocFromCache, getDocFromServer, onSnapshot } from 'firebase/firestore'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import { firebase } from '../firebase/config'
 import type { WorkoutDoc } from '../import/workoutDocs'
@@ -53,6 +53,34 @@ export function WorkoutsProvider({ children }: { children: ReactNode }) {
       () => setState((old) => ({ uid, workouts: old?.uid === uid ? old.workouts : null, error: true })),
     )
   }, [uid])
+
+  // Every workout's sets and lengths are kept on the device too, so each workout opens
+  // offline with its chart and sets (ADR-022). Fetched once; ones already there are skipped.
+  const kept = useRef(new Set<string>())
+  const keys = state && state.uid === uid && state.workouts ? state.workouts.map((w) => w.key).join(',') : ''
+  useEffect(() => {
+    if (!uid || !online || !keys) return
+    const { db } = firebase()
+    let stop = false
+    void (async () => {
+      for (const key of keys.split(',')) {
+        if (stop) return
+        const id = `${uid}/${key}`
+        if (kept.current.has(id)) continue
+        const ref = doc(db, 'users', uid, 'workouts', key, 'detail', 'data')
+        try {
+          await getDocFromCache(ref)
+        } catch {
+          // Not on the device yet. A failure is retried the next time the list changes.
+          if (!(await getDocFromServer(ref).then(() => true, () => false))) continue
+        }
+        kept.current.add(id)
+      }
+    })()
+    return () => {
+      stop = true
+    }
+  }, [uid, online, keys])
 
   // Offline with nothing on the device yet: show the (empty) list instead of waiting.
   const mine = state && state.uid === uid ? state : null

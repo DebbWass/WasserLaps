@@ -80,7 +80,7 @@ Done is met. Screens are shown to the owner as wireframes before they are built
 | INC-4 | Workout list and workout detail: stats and stroke tabs | REQ-004..007 | AC-002, AC-003 | done 2026-12-13 (ADR-019; SC-03, SC-05; SWOLF against the owner's own average; e2e 55 of 55) |
 | INC-5 | Chart per set with metric and axis pickers; set list and set detail | REQ-008, 009 | AC-004 | done 2026-12-14 (ADR-021; set detail opens in place; e2e 71 of 71) |
 | INC-7 | Progress over time (CR-003), built right after INC-4: "Progress" in the navigation; pace per 100, SWOLF, distance per stroke, strokes per length, volume per week or month | REQ-019 | AC-013 | done 2026-12-14 (ADR-020; SC-08; e2e 63 of 63) |
-| INC-6 | Yards, CSV export, delete workout, install to the home screen, offline viewing | REQ-010, 014..016 | AC-005, AC-008 | todo |
+| INC-6 | Yards, CSV export, delete workout, install to the home screen, offline viewing | REQ-010, 014..016 | AC-005, AC-008 | done 2026-12-14 (ADR-022; e2e 86 of 86); rules for deleted workouts waiting for the owner's go-ahead to deploy to `wasserlaps` |
 
 Then stage 5 (QA on the owner's PC and phone, `docs/qa/`) and stage 6 (deploy to Firebase
 Hosting: needs the owner's separate go-ahead).

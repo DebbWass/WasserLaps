@@ -49,3 +49,14 @@ export async function useResetCode(request: APIRequestContext, oobCode: string, 
   })
   expect(r.ok(), await r.text()).toBe(true)
 }
+
+/**
+ * Signs out from Settings and waits until the app has started afresh on the sign-in page:
+ * sign-out deletes the device's copy of the workouts and then reloads (ADR-022).
+ */
+export async function signOut(page: Page) {
+  await page.evaluate(() => ((window as unknown as { beforeSignOut?: boolean }).beforeSignOut = true))
+  await page.getByRole('button', { name: /^(Sign out|יציאה)$/ }).click()
+  await page.waitForFunction(() => !(window as unknown as { beforeSignOut?: boolean }).beforeSignOut && location.pathname === '/sign-in')
+  await page.waitForLoadState()
+}

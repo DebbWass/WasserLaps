@@ -5,7 +5,8 @@ import { useAuth } from '../auth/AuthContext'
 import { firebase } from '../firebase/config'
 import { runImport, WrongFolderError, type ImportReport, type PickedFile, type Progress } from '../import/importer'
 import { usePrefs } from '../prefs/PrefsContext'
-import { AlertTriangle, CheckCircle2, XCircle } from '../ui/icons'
+import { AlertTriangle, CheckCircle2, Info, XCircle } from '../ui/icons'
+import { useFormat } from '../workouts/useFormat'
 
 // SC-04 Import from the watch (wireframe approved 2026-12-13, ADR-018): start, in progress,
 // report, wrong folder / nothing new. Picking a folder needs a PC browser (Chrome or Edge).
@@ -13,7 +14,7 @@ import { AlertTriangle, CheckCircle2, XCircle } from '../ui/icons'
 type State =
   | { kind: 'idle' }
   | { kind: 'busy'; progress: Progress }
-  | { kind: 'done'; report: ImportReport }
+  | { kind: 'done'; report: ImportReport; files: PickedFile[] }
   | { kind: 'wrongFolder' }
   | { kind: 'error'; message: string }
 
@@ -42,6 +43,8 @@ export function Import() {
   const [state, setState] = useState<State>({ kind: 'idle' })
   const input = useRef<HTMLInputElement>(null)
   const formatDate = useDate()
+  const f = useFormat()
+  const formatTime = f.time
 
   // The folder picker is a plain file input; React does not know the directory attribute.
   useEffect(() => {
@@ -57,13 +60,19 @@ export function Import() {
 
   async function onPick(e: ChangeEvent<HTMLInputElement>) {
     const files = e.target.files
-    if (!files?.length || !user) return
+    if (!files?.length) return
     const picked = toPicked(files)
     e.target.value = ''
+    await run(picked)
+  }
+
+  /** Imports the picked folder; `restore` names deleted workouts to import all the same. */
+  async function run(picked: PickedFile[], restore: string[] = []) {
+    if (!user) return
     setState({ kind: 'busy', progress: { phase: 'reading' } })
     try {
-      const report = await runImport(firebase().db, user.uid, picked, (progress) => setState({ kind: 'busy', progress }))
-      setState({ kind: 'done', report })
+      const report = await runImport(firebase().db, user.uid, picked, (progress) => setState({ kind: 'busy', progress }), undefined, restore)
+      setState({ kind: 'done', report, files: picked })
     } catch (err) {
       if (err instanceof WrongFolderError) setState({ kind: 'wrongFolder' })
       else setState({ kind: 'error', message: (err as Error).message })
@@ -130,6 +139,27 @@ export function Import() {
 
   if (state.kind === 'done') {
     const r = state.report
+    const files = state.files
+    const deletedBefore = r.deletedBefore.length > 0 && (
+      <section className="card note">
+        <Info size={20} />
+        <div>
+          <p>{t('import.deletedBefore', { count: r.deletedBefore.length })}</p>
+          <ul className="deleted-before">
+            {r.deletedBefore.map((d) => (
+              <li key={d.key}>
+                <span className="muted">
+                  {formatDate(d.start)} · <bdi>{formatTime(d.start)}</bdi> · {f.distance(d.distanceM)}
+                </span>
+                <button type="button" className="button secondary" onClick={() => void run(files, [d.key])}>
+                  {t('import.importAnyway')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
     if (!r.added.length && !r.failed.length) {
       return (
         <>
@@ -138,6 +168,7 @@ export function Import() {
             <h2 className="card-title">{t('import.nothingNew')}</h2>
             <p className="muted">{t('import.allImported', { count: r.alreadyImported })}</p>
           </section>
+          {deletedBefore}
           {picker(t('import.pickAgain'))}
         </>
       )
@@ -181,6 +212,7 @@ export function Import() {
             </div>
           </section>
         ))}
+        {deletedBefore}
         {r.added.length > 0 && (
           <p className="muted import-added">
             <CheckCircle2 size={18} className="ok" /> {t('import.savedToAccount')}

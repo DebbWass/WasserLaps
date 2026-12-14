@@ -1193,3 +1193,72 @@ table.lengths td {
 table.lengths th {
   color: var(--text-muted);
 }
+
+/* INC-6 (ADR-022): delete with confirmation, deleted workouts in the import report,
+   settings › data and install. */
+.button.danger {
+  background: none;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.button.danger-fill {
+  background: var(--danger);
+  color: var(--bg);
+}
+
+.button.danger:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.delete-workout {
+  margin-block: 1.5rem 1rem;
+}
+
+.delete-workout .button {
+  inline-size: fit-content;
+}
+
+dialog.confirm {
+  max-inline-size: min(28rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+dialog.confirm::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+dialog.confirm h2 {
+  margin-block: 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+dialog.confirm .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-block-start: 1rem;
+}
+
+.ok-note {
+  border-color: var(--success);
+}
+
+.deleted-before {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+
+.deleted-before li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-block: 0.25rem;
+}

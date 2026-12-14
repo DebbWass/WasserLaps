@@ -35,7 +35,21 @@
     "watches": "שעונים",
     "watchesEmpty": "שעון נוסף לכאן אחרי הייבוא הראשון ממנו.",
     "watchName": "שם לשעון …{{id}}",
-    "watchUnnamed": "שעון …{{id}}"
+    "watchUnnamed": "שעון …{{id}}",
+    "data": "נתונים",
+    "exportCounts": "ייצוא של הכול: {{workouts}}, {{sets}}, {{lengths}}.",
+    "exportNone": "עוד אין אימונים לייצוא.",
+    "export": "ייצוא ל־CSV",
+    "exporting": "מכינים את הקובץ…",
+    "exportHint": "קובץ ZIP אחד עם 3 קובצי CSV (אימונים, סטים, בריכות) שנפתחים ב־Excel. הערכים ביחידות שנבחרו ({{units}}), הזמנים בשניות.",
+    "exportOffline": "הייצוא צריך חיבור לאינטרנט.",
+    "exportFailed": "לא ניתן היה להכין את הקובץ. כדאי לבדוק את החיבור ולנסות שוב.",
+    "install": "התקנה",
+    "installWhat": "פותחים את WasserLaps מסמל במסך הבית או בשולחן העבודה, כמו אפליקציה.",
+    "installButton": "התקנת WasserLaps",
+    "installed": "האפליקציה מותקנת במכשיר הזה.",
+    "installUnavailable": "הדפדפן לא מציע כרגע התקנה. ב־Chrome או ב־Edge אפשר לבחור בתפריט הדפדפן \"התקנת האפליקציה\" או \"הוספה למסך הבית\".",
+    "signOutClears": "ביציאה נמחק העותק של האימונים שנשמר במכשיר הזה."
   },
   "backHome": "חזרה לאימונים",
   "auth": {
@@ -118,7 +132,12 @@
     "error": "הייבוא נעצר",
     "errorHint": "כדאי לבדוק את החיבור לאינטרנט ולנסות שוב. אימונים שכבר נשמרו נשארים שמורים.",
     "phone": "הייבוא נעשה מהמחשב, ב־Chrome או ב־Edge, כשהשעון מחובר בכבל.",
-    "phoneHint": "אימונים שיובאו במחשב מופיעים כאן תוך כמה שניות."
+    "phoneHint": "אימונים שיובאו במחשב מופיעים כאן תוך כמה שניות.",
+    "deletedBefore_one": "אימון אחד שנמחק בעבר לא יובא שוב:",
+    "deletedBefore_two": "2 אימונים שנמחקו בעבר לא יובאו שוב:",
+    "deletedBefore_many": "{{count}} אימונים שנמחקו בעבר לא יובאו שוב:",
+    "deletedBefore_other": "{{count}} אימונים שנמחקו בעבר לא יובאו שוב:",
+    "importAnyway": "לייבא אותו בכל זאת"
   },
   "units": {
     "m": "מ׳",
@@ -135,12 +154,12 @@
     "toImport": "לייבוא מהשעון",
     "monthCount_one": "אימון אחד",
     "monthCount_two": "2 אימונים",
-    "monthCount_many": "{{count}} אימונים",
-    "monthCount_other": "{{count}} אימונים",
+    "monthCount_many": "{{count, number}} אימונים",
+    "monthCount_other": "{{count, number}} אימונים",
     "lengths_one": "בריכה אחת",
     "lengths_two": "2 בריכות",
-    "lengths_many": "{{count}} בריכות",
-    "lengths_other": "{{count}} בריכות",
+    "lengths_many": "{{count, number}} בריכות",
+    "lengths_other": "{{count, number}} בריכות",
     "kcal": "{{value}} קק״ל"
   },
   "workout": {
@@ -149,8 +168,8 @@
     "next": "האימון הבא",
     "sets_one": "סט אחד",
     "sets_two": "2 סטים",
-    "sets_many": "{{count}} סטים",
-    "sets_other": "{{count}} סטים",
+    "sets_many": "{{count, number}} סטים",
+    "sets_other": "{{count, number}} סטים",
     "strokes": "סגנונות",
     "tabs": {
       "all": "הכול",
@@ -266,5 +285,41 @@
       "length": "בריכה",
       "strokes": "תנועות"
     }
+  },
+  "delete": {
+    "button": "מחיקת האימון",
+    "needsConnection": "המחיקה צריכה חיבור לאינטרנט.",
+    "failed": "לא ניתן היה למחוק את האימון. כדאי לבדוק את החיבור ולנסות שוב.",
+    "title": "למחוק את האימון מ־{{date}}, {{time}}?",
+    "body": "האימון, הסטים והבריכות שלו יימחקו מהחשבון ומכל המכשירים. אי אפשר לבטל את המחיקה.",
+    "notBack": "ייבוא חוזר של תיקיית השעון לא יחזיר אותו. אפשר להחזיר אותו מדוח הייבוא.",
+    "cancel": "ביטול",
+    "confirm": "מחיקה",
+    "deleting": "מוחקים את האימון…",
+    "done": "האימון מ־{{date}} נמחק."
+  },
+  "csv": {
+    "date": "תאריך",
+    "time": "שעה",
+    "watch": "שעון",
+    "distance": "מרחק ({{unit}})",
+    "lengths": "בריכות",
+    "sets": "סטים",
+    "pool": "אורך בריכה ({{unit}})",
+    "totalS": "זמן כולל (ש')",
+    "restS": "מנוחה (ש')",
+    "swimS": "זמן שחייה (ש')",
+    "pace": "קצב ל־100 {{unit}} (ש')",
+    "spl": "תנועות לבריכה",
+    "dps": "מרחק לתנועה ({{unit}})",
+    "swolf": "SWOLF",
+    "calories": "קלוריות",
+    "set": "סט",
+    "stroke": "סגנון",
+    "timeS": "זמן (ש')",
+    "restAfterS": "מנוחה אחרי (ש')",
+    "length": "בריכה",
+    "strokes": "תנועות",
+    "mixed": "מעורב"
   }
 }
