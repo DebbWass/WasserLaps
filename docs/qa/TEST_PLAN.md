@@ -49,7 +49,7 @@ It is skipped where they do not exist (personal data is never committed).
 | AC-001 import counts, no duplicates | e2e with synthetic files and the real folders (INC-3, done) | TC-001 | ENV-1, ENV-2 |
 | AC-002 workout of 2019-09-09 values | golden test (INC-1); screen values on the owner's data and e2e (INC-4, done) | TC-002 | ENV-1, ENV-2 |
 | AC-003 per-stroke stats add up | golden test + metric tests (INC-1); per tab on all 15 workouts (INC-4, done: distance, lengths and calories exactly; swim time per stroke is the watch's own split, within 1%) | TC-003 | ENV-1, ENV-2 |
-| AC-004 medley order in the chart | e2e (INC-5) | TC-004 | ENV-1, ENV-2 |
+| AC-004 medley order in the chart | unit test on the owner's workout + e2e synthetic and after the real import (INC-5, done) | TC-004 | ENV-1, ENV-2 |
 | AC-005 yards, survives sign-in | unit + e2e (INC-6) | TC-005 | ENV-1, ENV-3 |
 | AC-006 language follows the device, switch | unit + e2e smoke (stage 3, done for the shell) | TC-006 | ENV-1, ENV-3 |
 | AC-007 another user sees nothing | rules tests (stage 3, done) | TC-007 | ENV-1, ENV-2 |
@@ -70,7 +70,7 @@ Written in full when the feature exists; listed now so coverage is visible.
 | TC-001 | Import `watchFiles/watch2`, then `watch1`, then `watch2` again | +6, +9, then 0 new and 6 "already imported" |
 | TC-002 | Open the workout of 2019-09-09 06:55 | 1240 m, 62 lengths, 17 sets, 298 kcal, total 36:21, rest 13:30 |
 | TC-003 | For three workouts, compare each stroke tab with the All tab | distances and times add up |
-| TC-004 | Open the workout of 2019-10-15, chart by distance | six medley sets coloured fly, back, breast, free |
+| TC-004 | Open the workout of 2019-10-15, chart by distance; open set 11 | six medley sets (11 to 16) coloured fly, back, breast, free from left to right, in Hebrew too; set 11's lengths in the same order |
 | TC-005 | Switch to yards, sign out and in, open a workout | all distances, paces and distance per stroke in yards |
 | TC-006 | Phone in Hebrew, open the app; switch to English and back | Hebrew RTL at start; both switches work |
 | TC-007 | Sign in with a second test account on the real project | no workouts visible; direct reads refused |

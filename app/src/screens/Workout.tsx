@@ -4,15 +4,24 @@ import { Link, useParams, useSearchParams } from 'react-router'
 import { usePrefs } from '../prefs/PrefsContext'
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronEnd, ChevronStart, Equal, Info } from '../ui/icons'
 import { duration, MIN_EARLIER, minSec, neighbours, pace, shortId, STROKES, swolfVerdict, swum, tabStats, type Saved, type Tab } from '../workouts/stats'
+import { MEASURES, type Measure } from '../workouts/progress'
+import { AXES, type Axis } from '../workouts/sets'
 import { useFormat } from '../workouts/useFormat'
 import { useWorkouts } from '../workouts/WorkoutsContext'
 import { OfflineBanner } from './Workouts'
+import { WorkoutSets } from './WorkoutSets'
 
 // SC-05 Workout (wireframe approved 2026-12-13, ADR-019): header with previous / next,
-// the stats of REQ-006, stroke tabs (REQ-007), SWOLF against the owner's own average.
-// The chart and the set list come with INC-5, delete with INC-6.
+// the stats of REQ-006, stroke tabs (REQ-007), SWOLF against the owner's own average; the
+// set chart and set list (INC-5, ADR-021) in WorkoutSets. Delete comes with INC-6.
+// The address keeps the tab, measure (m), axis (x) and open set; previous / next keep all
+// but the set.
 
 const TABS: Tab[] = ['all', ...STROKES]
+
+function pick<T extends string>(value: string | null, options: readonly T[], fallback: T): T {
+  return options.includes(value as T) ? (value as T) : fallback
+}
 
 function Metric({ label, value, sub, className }: { label: string; value: ReactNode; sub?: ReactNode; className?: string }) {
   return (
@@ -90,7 +99,22 @@ export function Workout() {
   const tab: Tab = asked && TABS.includes(asked) && swum(w, asked) ? asked : 'all'
   const st = tabStats(w, tab)
   const { older, newer } = neighbours(w.key, workouts)
-  const keepTab = tab === 'all' ? '' : `?tab=${tab}`
+  const measure = pick<Measure>(params.get('m'), MEASURES, 'pace')
+  const axis = pick<Axis>(params.get('x'), AXES, 'distance')
+  const openSet = Number(params.get('set')) || null
+  // Only what differs from the defaults goes in the address.
+  const address = (o: { tab: Tab; m: Measure; x: Axis; set: number | null }) => {
+    const q: Record<string, string> = {}
+    if (o.tab !== 'all') q.tab = o.tab
+    if (o.m !== 'pace') q.m = o.m
+    if (o.x !== 'distance') q.x = o.x
+    if (o.set !== null) q.set = String(o.set)
+    return q
+  }
+  const now = { tab, m: measure, x: axis, set: openSet }
+  const change = (c: Partial<typeof now>) => setParams(address({ ...now, ...c }), { replace: true })
+  const kept = new URLSearchParams(address({ ...now, set: null })).toString()
+  const keepTab = kept ? `?${kept}` : ''
   const watch = watchNames[w.deviceId] || t('settings.watchUnnamed', { id: shortId(w.deviceId) })
   const p = pace(st, f.units)
   const dec = (v: number) => f.num(v, 1)
@@ -142,7 +166,7 @@ export function Workout() {
               disabled={!can}
               title={can ? undefined : t('workout.notSwum')}
               className={k === 'all' ? undefined : `stroke-${k}`}
-              onClick={() => setParams(k === 'all' ? {} : { tab: k }, { replace: true })}
+              onClick={() => change({ tab: k, set: null })}
             >
               {t(`workout.tabs.${k}`)}
             </button>
@@ -172,7 +196,7 @@ export function Workout() {
         <Metric label={t('workout.stat.calories')} value={f.num(st.calories)} sub={t('workout.kcalUnit')} />
       </div>
 
-      <p className="card later muted">{t('workout.later')}</p>
+      <WorkoutSets w={w} tab={tab} measure={measure} axis={axis} open={openSet} onChange={change} />
     </>
   )
 }

@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-13
+Last update: 2026-12-14
 
 ## Where we are
 
@@ -20,10 +20,15 @@ Last update: 2026-12-13
   INC-7 done 2026-12-14: Progress screen (ADR-020): pace, SWOLF, distance per stroke and
   strokes per length over time, one point per workout, against the period's average;
   volume per month or week; period, stroke and pool pickers.
+  INC-5 done 2026-12-14: set chart and set list on the workout screen (ADR-021): a bar
+  per set coloured by stroke, a medley split into its strokes in order (AC-004), measure
+  and axis pickers, the set's lengths opened in place. Progress charts now run left to
+  right in Hebrew too, as ADR-011 says.
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** INC-5, chart per set and set list, starting with its
-  wireframe. No rule change in INC-7, so nothing to deploy.
+- **Next approved action:** INC-6 (yards, CSV export, delete a workout, install to the
+  home screen, offline viewing), starting with its wireframes. No rule change in INC-5,
+  so nothing to deploy.
 
 ## Stages and gates
 
@@ -32,7 +37,7 @@ Last update: 2026-12-13
 | 1. Discovery and requirements | approved 2026-12-08 (ADR-008) |
 | 2. Product and technical design | approved 2026-12-08 (ADR-013) |
 | 3. Implementation plan and foundation | approved 2026-12-13 (ADR-015) |
-| 4. Delivery in increments | in progress: INC-1..4 and INC-7 done; next INC-5 |
+| 4. Delivery in increments | in progress: INC-1..5 and INC-7 done; next INC-6 |
 | 5. Integrated QA and acceptance | not started |
 | 6. Release and handover | not started |
 | 7. Maintenance | not started |
@@ -83,6 +88,9 @@ Last update: 2026-12-13
 | INC-4: typecheck, lint, build, rules; screens by eye with the owner's 15 real workouts, Hebrew, PC and phone | as above; Playwright screenshots | passed; rules 14 of 14 | 2026-12-13 |
 | INC-7: periods, pools, strokes (100 m rule), measures, verdicts, volume per month and week; AC-013 on the owner's 15 workouts (every point equals the workout's own screen; volume adds up to 29,020 m, 15 workouts) | `npm run test` in `app/` with `SWIMWATCH_WATCH_DIR` | passed, 82 of 82 (57 of 57 and 8 skipped without watch data) | 2026-12-14 |
 | INC-7: e2e Progress (empty, four measures and volume, choosing a point, opening its workout, stroke with too few or no workouts, empty period, pickers kept, two pool lengths, Hebrew) | `npm run test:e2e` in `app/` | passed, 63 of 63, four runs in a row | 2026-12-14 |
+| INC-5: sets split by stroke, rest after each set, a stroke's part on its tab, measures, ticks; AC-004 on the owner's workout of 15.10.2019 (sets 11 to 16: butterfly, backstroke, breaststroke, freestyle); every workout's bars add up to its distance, lengths and swim time | `npm run test` in `app/` with `SWIMWATCH_WATCH_DIR` | passed, 90 of 90 (62 of 62 and 11 skipped without watch data) | 2026-12-14 |
+| INC-5: e2e sets (medley order left to right, list, lengths opened by bar, row and arrows, SWOLF on the time axis, backstroke tab, previous keeps the pickers, old set address, sets not readable, Hebrew); AC-004 after importing the owner's real folders | `npm run test:e2e`, `npm run test:e2e:real` in `app/` | passed, 71 of 71 in four of five full runs; one run lost 3 import tests together when the local Firestore emulator dropped its connection (import code unchanged); real import passed | 2026-12-14 |
+| INC-5: typecheck, lint, build, rules; screen by eye with the owner's real workouts, Hebrew and English, PC and phone | as above; Playwright screenshots | passed; rules 14 of 14 (fixed on the way: the set list on the phone took 5 lines per set, now 3) | 2026-12-14 |
 | INC-7: typecheck, lint, build, rules; screen by eye with the owner's 15 real workouts, Hebrew and English, PC and phone | as above; Playwright screenshots | passed; rules 14 of 14 (fixed on the way: in Hebrew the axis moved to the right and the edge dates no longer overlap) | 2026-12-14 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 

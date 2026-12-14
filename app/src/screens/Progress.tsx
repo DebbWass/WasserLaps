@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { BarElement, CategoryScale, Chart, LinearScale, LineElement, PointElement, Tooltip, type ChartOptions } from 'chart.js'
 import { Bar, Line } from 'react-chartjs-2'
 import { distanceIn } from '../decoder/metrics'
-import { ArrowDown, ArrowUp, ChevronEnd, ChevronStart, Equal } from '../ui/icons'
+import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Equal } from '../ui/icons'
 import {
   average,
   inPeriod,
@@ -73,7 +73,7 @@ function Choice<T extends string>(props: { label: string; options: readonly T[];
 }
 
 function MeasureCard({ measure, points, format, colours }: { measure: Measure; points: Point[]; format: (v: number) => string; colours: Colours }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const f = useFormat()
   const [selected, setSelected] = useState(points.length - 1)
   const latest = points[points.length - 1]!
@@ -87,7 +87,7 @@ function MeasureCard({ measure, points, format, colours }: { measure: Measure; p
     responsive: true,
     maintainAspectRatio: false,
     animation: false,
-    layout: { padding: colours.rtl ? { left: 28 } : { right: 28 } },
+    layout: { padding: { right: 28 } },
     interaction: { mode: 'nearest', axis: 'x', intersect: false },
     onClick: (_e, els) => {
       const el = els.find((e) => e.datasetIndex === 0)
@@ -95,10 +95,9 @@ function MeasureCard({ measure, points, format, colours }: { measure: Measure; p
     },
     plugins: { legend: { display: false }, tooltip: { enabled: false } },
     scales: {
-      x: { reverse: colours.rtl, grid: { display: false }, ticks: { color: colours.muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 4, autoSkipPadding: 16 } },
+      x: { grid: { display: false }, ticks: { color: colours.muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 4, autoSkipPadding: 16 } },
       y: {
-        position: colours.rtl ? 'right' : 'left',
-        grid: { color: colours.grid },
+                grid: { color: colours.grid },
         ticks: {
           color: colours.muted,
           maxTicksLimit: 5,
@@ -161,12 +160,14 @@ function MeasureCard({ measure, points, format, colours }: { measure: Measure; p
       </div>
       <div className="point-pick">
         <button type="button" className="icon-button" aria-label={t('progress.earlier')} title={t('progress.earlier')} disabled={selected <= 0} onClick={() => setSelected(selected - 1)}>
-          <ChevronStart size={20} />
+          <ChevronLeft size={20} />
         </button>
-        <span className="point" aria-live="polite">
+        <span className="point" aria-live="polite" dir={i18n.dir()}>
           <bdi>{f.date(chosen.start)}</bdi> · <strong>{format(chosen.value)}</strong>
         </span>
-        <Link to={`/workouts/${chosen.key}`}>{t('progress.openWorkout')}</Link>
+        <Link to={`/workouts/${chosen.key}`} dir={i18n.dir()}>
+          {t('progress.openWorkout')}
+        </Link>
         <button
           type="button"
           className="icon-button"
@@ -175,7 +176,7 @@ function MeasureCard({ measure, points, format, colours }: { measure: Measure; p
           disabled={selected >= points.length - 1}
           onClick={() => setSelected(selected + 1)}
         >
-          <ChevronEnd size={20} />
+          <ChevronRight size={20} />
         </button>
       </div>
     </section>
@@ -191,7 +192,7 @@ function VolumeCard(props: { by: Bucketing; onBy: (b: Bucketing) => void; bucket
     responsive: true,
     maintainAspectRatio: false,
     animation: false,
-    layout: { padding: colours.rtl ? { left: 28 } : { right: 28 } },
+    layout: { padding: { right: 28 } },
     plugins: {
       legend: { display: false },
       tooltip: {
@@ -209,8 +210,8 @@ function VolumeCard(props: { by: Bucketing; onBy: (b: Bucketing) => void; bucket
       },
     },
     scales: {
-      x: { reverse: colours.rtl, grid: { display: false }, ticks: { color: colours.muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 6, autoSkipPadding: 16 } },
-      y: { position: colours.rtl ? 'right' : 'left', beginAtZero: true, grid: { color: colours.grid }, ticks: { color: colours.muted, maxTicksLimit: 5, callback: (value) => f.num(Number(value)) } },
+      x: { grid: { display: false }, ticks: { color: colours.muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 6, autoSkipPadding: 16 } },
+      y: { beginAtZero: true, grid: { color: colours.grid }, ticks: { color: colours.muted, maxTicksLimit: 5, callback: (value) => f.num(Number(value)) } },
     },
   }
   const data = {
