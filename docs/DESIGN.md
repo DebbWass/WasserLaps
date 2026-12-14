@@ -154,7 +154,7 @@ common metric length (25, 33.33, 50) or 20.
 | SC-04 | Import | instructions, choose folder, progress, report | wrong folder, partial failure, nothing new |
 | SC-05 | Workout detail | header with previous / next; stats (REQ-006); stroke tabs (REQ-007); chart with metric and axis pickers (REQ-008); set list (REQ-009); delete | loading, stroke not swum (tab disabled), sets loading or not loaded |
 | SC-06 | Set detail (ADR-021: opens in place in the SC-05 set list) | the set's lengths: time, strokes, SWOLF, stroke | |
-| SC-07 | Settings | language, units, theme (dark / light), watch names, data: export CSV as a ZIP of three files (REQ-015), install (REQ-014), sign out | export without a connection, install not offered, installed |
+| SC-07 | Settings | language, units, theme (dark / light), watch names, data: export CSV as a ZIP of three files (REQ-015), install (REQ-014), reset data with a typed confirmation (REQ-020), sign out | export without a connection, install not offered, installed; reset: confirming, deleting with progress, done, stopped (carries on), offline, nothing to delete |
 | SC-08 | Progress (CR-003, ADR-020) | period, stroke and pool pickers; pace, SWOLF, distance per stroke, strokes per length over time; volume per month or week | no workouts, nothing in the period, stroke not swum in the period |
 
 Navigation: bottom bar on the phone (Workouts, Progress, Import, Settings); same items in a side

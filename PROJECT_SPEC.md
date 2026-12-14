@@ -58,6 +58,7 @@ device, with the detail the old app had. **confirmed**
 | REQ-017 | Theme: dark by default (navy, like the logo), light as a setting; saved per user | must | confirmed (ADR-012) |
 | REQ-019 | Progress over time: a "Progress" screen shows, across workouts, pace per 100 (swim time), SWOLF, distance per stroke, average strokes per length, and training volume per week or month | must | confirmed (CR-003) |
 | REQ-018 | Debug copy: at import, keep a private copy of each new workout's `.WRK` and the import's `WORKOUTS.SUM`, `.REG`, `LOG.TXT` (not `.RAW`); delete each copy 3 months after its import date. Decoded data is never deleted by this | must | confirmed (CR-002) |
+| REQ-020 | Reset data: in Settings, delete every workout of the account (sets, lengths, debug copies, import records and the record of deleted workouts) after a typed confirmation; the account and its settings stay | should | confirmed (CR-004) |
 
 ### Metrics: definitions
 
@@ -101,6 +102,7 @@ device, with the detail the old app had. **confirmed**
 | AC-011 | After an import, each new workout has a debug copy of its `.WRK` and the import has its `WORKOUTS.SUM`, `.REG` and `LOG.TXT`; no `.RAW` is stored. A copy whose import date is more than 3 months ago is deleted the next time the app opens, and the workout's data stays | REQ-018 |
 | AC-013 | The Progress screen shows one point per workout for pace per 100, SWOLF, distance per stroke and strokes per length, each equal to that workout's value on its own screen, and the distance and number of workouts per week or month add up to the workouts in it | REQ-019 |
 | AC-012 | From the sign-in screen, "forgot password" sends a reset email to the owner's address; following its link sets a new password, and the owner signs in with it. The app gives the same answer for an unknown address (it does not reveal which addresses exist) | REQ-012 |
+| AC-014 | Reset data deletes every workout, set, length, debug copy, import record and deleted-workout record of the account, and nothing else: the settings and watch names stay. The delete button works only after the confirmation word is typed. A reset stopped by a lost connection carries on from where it stopped; importing the watch folders afterwards brings all the workouts back | REQ-020 |
 
 ## 7. Constraints
 

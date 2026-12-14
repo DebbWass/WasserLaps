@@ -398,3 +398,36 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
 - **Consequences:** the preview channel, deleting the QA account's data on the real project
   and removing the preview channel early are each done only after the owner's yes at that
   moment. Stage 6 (the permanent site) still needs its own approval.
+
+## CR-004: Reset data
+
+- **Date:** 2026-12-14 · **Status:** approved (owner: "מאשרת, לבנות", on the wireframe)
+- **Request:** the owner asked, before the stage 5 preview was published, for a way in
+  Settings to delete all the data in the account.
+- **Change:** new requirement REQ-020 and acceptance criterion AC-014 (`PROJECT_SPEC.md`),
+  built as INC-8 before the stage 5 release candidate.
+- **Affected:** SC-07 (`docs/DESIGN.md` §6), `docs/qa/TEST_PLAN.md` (new TC-020; the
+  stage 5 end step E2 becomes a reset of the QA account in the app), stage 5 schedule.
+  No rule change: the rules already let the owner delete each of these documents.
+
+## ADR-024: Reset data wireframe approved (INC-8)
+
+- **Date:** 2026-12-14 · **Status:** approved (owner: "מאשרת, לבנות")
+- **Decision:** as in the wireframe, with the recommendations.
+  - **What is deleted:** every workout with its sets and lengths and its debug copy, the
+    import records (`imports/`) and the record of deleted workouts (`deleted/`), so that
+    importing the watch folders afterwards brings every workout back.
+  - **What stays:** the account and `users/{uid}` with the settings (language, units,
+    theme) and watch names.
+  - **Where:** a "Reset data" card in Settings above Account, with the counts.
+  - **Confirmation:** a dialog with the counts, that it cannot be undone, a link to
+    Export to CSV to keep a copy first, and a word to type: "מחיקה" in Hebrew, DELETE in
+    English. The delete button works only once the word is typed.
+  - **While deleting:** progress in the dialog (workouts deleted of the total); the dialog
+    cannot be closed. Order: workouts first (each with its sets, lengths and debug copy in
+    one batch, so a remaining workout stays whole), then import records, then deleted
+    records.
+  - **Stopped:** a lost connection stops it with what was deleted; "Continue deleting"
+    carries on from there. Needs a connection to start; with nothing to delete, no button.
+  - **Done:** "All data was deleted. Settings were kept."; the list shows its empty state
+    on every device.
