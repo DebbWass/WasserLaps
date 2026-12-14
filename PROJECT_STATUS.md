@@ -24,11 +24,17 @@ Last update: 2026-12-14
   per set coloured by stroke, a medley split into its strokes in order (AC-004), measure
   and axis pickers, the set's lengths opened in place. Progress charts now run left to
   right in Hebrew too, as ADR-011 says.
+  INC-6 done 2026-12-14 (ADR-022): delete a workout with a confirmation; a deleted
+  workout is not imported again unless the import report is asked to; CSV export as one
+  ZIP of three files (workouts, sets, lengths) in the chosen units; install from Settings
+  when the browser offers it; every workout's sets kept on the device for offline viewing;
+  sign-out deletes the device's copy. New rule for `users/{uid}/deleted/{key}`: tested on
+  the emulator, **not yet deployed** to `wasserlaps`.
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** INC-6 (yards, CSV export, delete a workout, install to the
-  home screen, offline viewing), starting with its wireframes. No rule change in INC-5,
-  so nothing to deploy.
+- **Next approved action:** deploy the INC-6 rules to `wasserlaps`, only with the owner's
+  go-ahead (until then, deleting a workout on the real project is refused). Then stage 5,
+  QA on the owner's PC and phone.
 
 ## Stages and gates
 
@@ -37,7 +43,7 @@ Last update: 2026-12-14
 | 1. Discovery and requirements | approved 2026-12-08 (ADR-008) |
 | 2. Product and technical design | approved 2026-12-08 (ADR-013) |
 | 3. Implementation plan and foundation | approved 2026-12-13 (ADR-015) |
-| 4. Delivery in increments | in progress: INC-1..5 and INC-7 done; next INC-6 |
+| 4. Delivery in increments | INC-1..7 done; INC-6 rules waiting to be deployed |
 | 5. Integrated QA and acceptance | not started |
 | 6. Release and handover | not started |
 | 7. Maintenance | not started |
@@ -91,6 +97,10 @@ Last update: 2026-12-14
 | INC-5: sets split by stroke, rest after each set, a stroke's part on its tab, measures, ticks; AC-004 on the owner's workout of 15.10.2019 (sets 11 to 16: butterfly, backstroke, breaststroke, freestyle); every workout's bars add up to its distance, lengths and swim time | `npm run test` in `app/` with `SWIMWATCH_WATCH_DIR` | passed, 90 of 90 (62 of 62 and 11 skipped without watch data) | 2026-12-14 |
 | INC-5: e2e sets (medley order left to right, list, lengths opened by bar, row and arrows, SWOLF on the time axis, backstroke tab, previous keeps the pickers, old set address, sets not readable, Hebrew); AC-004 after importing the owner's real folders | `npm run test:e2e`, `npm run test:e2e:real` in `app/` | passed, 71 of 71 in four of five full runs; one run lost 3 import tests together when the local Firestore emulator dropped its connection (import code unchanged); real import passed | 2026-12-14 |
 | INC-5: typecheck, lint, build, rules; screen by eye with the owner's real workouts, Hebrew and English, PC and phone | as above; Playwright screenshots | passed; rules 14 of 14 (fixed on the way: the set list on the phone took 5 lines per set, now 3) | 2026-12-14 |
+| INC-6: CSV (headers in Hebrew and English, units, byte-order mark, quoting), ZIP (CRC-32, read back); the owner's 15 workouts give 15, 371 and 1,451 rows and 15.10.2019 matches its screen; the real ZIP opens in Python and in Windows | `npm run test` in `app/` with `SWIMWATCH_WATCH_DIR` | passed, 95 of 95 (66 of 66 and 12 skipped without watch data) | 2026-12-14 |
+| INC-6: rules for deleted workouts (owner only, exact fields) | `npm run test:rules` in `app/` | passed, 16 of 16 | 2026-12-14 |
+| INC-6: e2e delete (cancel, confirm, gone from the account, remembered), re-import skips it and imports it when asked, export ZIP in yards, yards on the set chart and list, offline every workout with its sets, delete and export wait for a connection, sign-out empties the device's copy, install, Hebrew | `npm run test:e2e`, `npm run test:e2e:real` in `app/` | passed, 86 of 86 in three of three runs after a fix (one earlier run failed a sign-out test: the page reloads after sign-out now, the tests wait for it); real import passed | 2026-12-14 |
+| INC-6: typecheck, lint, build; screens by eye with the owner's real workouts, Hebrew and English, PC and phone | as above; Playwright screenshots | passed (fixed on the way: counts in Settings showed 1451, now 1,451) | 2026-12-14 |
 | INC-7: typecheck, lint, build, rules; screen by eye with the owner's 15 real workouts, Hebrew and English, PC and phone | as above; Playwright screenshots | passed; rules 14 of 14 (fixed on the way: in Hebrew the axis moved to the right and the edge dates no longer overlap) | 2026-12-14 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 

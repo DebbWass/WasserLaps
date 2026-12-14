@@ -115,6 +115,31 @@ test.describe('on the PC', () => {
     await expect(page.getByLabel(`Name for watch …${DEVICE_ID.slice(-4)}`)).toHaveValue('Pool watch')
   })
 
+  test('a deleted workout is not imported again, unless asked for (ADR-022)', async ({ page, request }, info) => {
+    const { uid } = await start(page, request, info)
+    const dir = watchFolder('again', { '00000001.WRK': wrkFile(simpleWorkout()) })
+    await pick(page, dir)
+    await expect(page.getByRole('heading', { name: 'Import finished' })).toBeVisible()
+    const key = `${DEVICE_ID}_1568012152`
+    await page.goto(`/workouts/${key}`)
+    await page.getByRole('button', { name: 'Delete workout' }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(page.getByRole('status')).toContainText('was deleted')
+
+    await page.getByRole('navigation').getByRole('link', { name: 'Import' }).click()
+    await pick(page, dir)
+    await expect(page.getByRole('heading', { name: 'No new workouts' })).toBeVisible()
+    await expect(page.getByText('1 workout deleted earlier was not imported again:')).toBeVisible()
+    await expect(page.locator('.deleted-before')).toContainText('09/09/2019 · 06:55')
+    expect(await list(request, `users/${uid}/workouts`)).toHaveLength(0)
+
+    await page.getByRole('button', { name: 'Import it anyway' }).click()
+    await expect(page.getByRole('heading', { name: 'Import finished' })).toBeVisible()
+    await expect(page.locator('.stat').nth(0)).toContainText('1')
+    expect(await list(request, `users/${uid}/workouts`)).toHaveLength(1)
+    expect(await list(request, `users/${uid}/deleted`)).toHaveLength(0)
+  })
+
   test('debug copies older than 3 months are deleted when the app opens; workouts stay', async ({ page, request }, info) => {
     const { uid } = await start(page, request, info)
     await pick(page, watchFolder('old', { '00000001.WRK': wrkFile(simpleWorkout()) }))

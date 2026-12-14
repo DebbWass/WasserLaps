@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createAndSignIn, createUser, PASSWORD, resetCode, signIn, uniqueEmail, useResetCode } from './helpers'
+import { createAndSignIn, createUser, PASSWORD, resetCode, signIn, signOut, uniqueEmail, useResetCode } from './helpers'
 
 // INC-2: sign in, forgot password, sign out (REQ-012, AC-007 app side, AC-012), on the
 // Auth emulator. Screens as in the wireframes approved on 2026-12-13.
@@ -59,8 +59,7 @@ test.describe('English', () => {
     await page.reload()
     await expect(page.getByRole('navigation')).toBeVisible()
     await page.getByRole('navigation').getByRole('link', { name: 'Settings' }).click()
-    await page.getByRole('button', { name: 'Sign out' }).click()
-    await expect(page).toHaveURL(/\/sign-in$/)
+    await signOut(page)
     await page.goto('/')
     await expect(page).toHaveURL(/\/sign-in$/)
   })

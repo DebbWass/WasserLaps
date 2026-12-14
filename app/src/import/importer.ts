@@ -2,6 +2,7 @@
 // Reads only the files the decoder needs (never the large .RAW files), decodes in the
 // browser, skips workouts already in the account, and saves each new one in one batch with
 // its debug copy. One import also keeps WORKOUTS.SUM, .REG and LOG.TXT for 3 months.
+// Workouts the owner deleted are skipped and listed, unless asked for again (ADR-022).
 import {
   Bytes,
   collection,
@@ -30,6 +31,8 @@ export interface ImportReport {
   alreadyImported: number
   failed: { file: string; kind: FailureKind; detail: string }[]
   warnings: { key: string; start: string; kind: 'setsRebuilt' | 'unusualPool' }[]
+  /** Deleted by the owner earlier, so not imported again ("Import it anyway", ADR-022). */
+  deletedBefore: { key: string; start: string; distanceM: number }[]
   /** True when this watch had not been seen before (shown in settings, "Watches"). */
   newWatch: boolean
 }
@@ -62,6 +65,8 @@ export async function runImport(
   files: PickedFile[],
   onProgress: (p: Progress) => void = () => {},
   now = Date.now(),
+  /** Deleted workouts to import all the same; their deletion is forgotten. */
+  restore: readonly string[] = [],
 ): Promise<ImportReport> {
   onProgress({ phase: 'reading' })
   const { workouts: picked, log } = filesToRead(files)
@@ -81,15 +86,21 @@ export async function runImport(
   const existing = await getDocsFromServer(workoutsRef)
   const knownKeys = new Set(existing.docs.map((d) => d.id))
   const knownDevices = new Set(existing.docs.map((d) => d.get('deviceId') as string))
+  const deleted = new Set((await getDocsFromServer(collection(db, 'users', uid, 'deleted'))).docs.map((d) => d.id))
+  const skipped = (key: string) => deleted.has(key) && !restore.includes(key)
 
-  const fresh = decoded.workouts.filter((w) => !knownKeys.has(w.key))
+  const notSaved = decoded.workouts.filter((w) => !knownKeys.has(w.key))
+  const fresh = notSaved.filter((w) => !skipped(w.key))
   const report: ImportReport = {
     deviceId: decoded.deviceId,
     found: decoded.workouts.length + decoded.failures.length,
     added: [],
-    alreadyImported: decoded.workouts.length - fresh.length,
+    alreadyImported: decoded.workouts.length - notSaved.length,
     failed: decoded.failures.map((f) => ({ file: f.file, kind: failureKind(f.reason), detail: f.reason })),
     warnings: [],
+    deletedBefore: notSaved
+      .filter((w) => skipped(w.key))
+      .map((w) => ({ key: w.key, start: w.summary.start, distanceM: w.summary.distanceM })),
     newWatch: decoded.deviceId !== null && !knownDevices.has(decoded.deviceId),
   }
 
@@ -105,6 +116,7 @@ export async function runImport(
     batch.set(ref, summary)
     batch.set(doc(ref, 'detail', 'data'), detail)
     batch.set(doc(ref, 'debug', 'wrk'), { name: w.fileName, bytes: Bytes.fromUint8Array(wrk.bytes), importedAt: now })
+    if (deleted.has(w.key)) batch.delete(doc(db, 'users', uid, 'deleted', w.key))
     try {
       await batch.commit()
     } catch (e) {

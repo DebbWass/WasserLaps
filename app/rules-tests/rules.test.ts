@@ -7,7 +7,7 @@ import {
   initializeTestEnvironment,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { Bytes, deleteDoc, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
+import { Bytes, deleteDoc, doc, getDoc, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 
 // AC-007: only the owner reaches her data, enforced by the database itself.
 // Runs against the emulators started by `npm run test:rules`.
@@ -159,5 +159,33 @@ describe('Imported workouts (INC-3)', () => {
   it('another user cannot save a workout into the owner\'s account', async () => {
     const db = env.authenticatedContext(OTHER).firestore()
     await assertFails(setDoc(doc(db, path), valid))
+  })
+})
+
+describe('Deleted workouts (INC-6, ADR-022)', () => {
+  const gone = `users/${OWNER}/deleted/05ddff3133394d4b51177808_1568012152`
+  const mark = { start: '2019-09-09T06:55:52', distanceM: 1240, deletedAt: 1765700000000 }
+
+  it('owner deletes a workout with its parts and remembers it in one batch', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    const batch = writeBatch(db)
+    batch.delete(doc(db, workout))
+    batch.delete(doc(db, `${workout}/detail/data`))
+    batch.delete(doc(db, `${workout}/debug/wrk`))
+    batch.set(doc(db, gone), mark)
+    await assertSucceeds(batch.commit())
+    await assertSucceeds(getDoc(doc(db, gone)))
+    await assertSucceeds(deleteDoc(doc(db, gone)))
+  })
+
+  it('other fields, a change, or another user are refused', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertFails(setDoc(doc(db, gone), { ...mark, note: 'x' }))
+    await assertFails(setDoc(doc(db, gone), { ...mark, deletedAt: 'today' }))
+    await assertSucceeds(setDoc(doc(db, gone), mark))
+    await assertFails(updateDoc(doc(db, gone), { distanceM: 1 }))
+    const other = env.authenticatedContext(OTHER).firestore()
+    await assertFails(getDoc(doc(other, gone)))
+    await assertFails(setDoc(doc(other, `users/${OWNER}/deleted/x`), mark))
   })
 })

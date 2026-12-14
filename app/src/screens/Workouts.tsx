@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { WifiOff } from '../ui/icons'
 import { byMonth, duration } from '../workouts/stats'
 import { useFormat } from '../workouts/useFormat'
@@ -15,6 +15,19 @@ export function OfflineBanner() {
   return (
     <p className="banner" role="status">
       <WifiOff size={18} /> {t('workouts.offline')}
+    </p>
+  )
+}
+
+/** After a deletion the workout screen comes back here and says which workout went (ADR-022). */
+function DeletedNote() {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const deleted = (useLocation().state as { deleted?: string } | null)?.deleted
+  if (!deleted) return null
+  return (
+    <p className="card ok-note" role="status">
+      {t('delete.done', { date: f.date(deleted) })}
     </p>
   )
 }
@@ -46,6 +59,7 @@ export function Workouts() {
       <>
         <h1>{t('screen.workouts')}</h1>
         <OfflineBanner />
+        <DeletedNote />
         <section className="card empty">
           <h2 className="card-title">{t('workouts.emptyTitle')}</h2>
           <p className="muted">{t('workouts.emptyBody')}</p>
@@ -61,6 +75,7 @@ export function Workouts() {
     <>
       <h1>{t('screen.workouts')}</h1>
       <OfflineBanner />
+        <DeletedNote />
       {byMonth(workouts).map((m) => (
         <section key={m.key} className="month" aria-labelledby={`month-${m.key}`}>
           <h2 id={`month-${m.key}`} className="month-head">

@@ -35,7 +35,21 @@
     "watches": "Watches",
     "watchesEmpty": "A watch is added here after its first import.",
     "watchName": "Name for watch …{{id}}",
-    "watchUnnamed": "Watch …{{id}}"
+    "watchUnnamed": "Watch …{{id}}",
+    "data": "Data",
+    "exportCounts": "Export everything: {{workouts}}, {{sets}}, {{lengths}}.",
+    "exportNone": "There are no workouts to export yet.",
+    "export": "Export to CSV",
+    "exporting": "Preparing the file…",
+    "exportHint": "One ZIP file with three CSV files (workouts, sets, lengths) that open in Excel. Values in the chosen units ({{units}}), times in seconds.",
+    "exportOffline": "Exporting needs an internet connection.",
+    "exportFailed": "The file could not be prepared. Check the connection and try again.",
+    "install": "Install",
+    "installWhat": "Open WasserLaps from an icon on the home screen or the desktop, like an app.",
+    "installButton": "Install WasserLaps",
+    "installed": "Installed on this device.",
+    "installUnavailable": "This browser does not offer installation right now. In Chrome or Edge, the browser's menu has \"Install app\" or \"Add to home screen\".",
+    "signOutClears": "Signing out deletes the copy of the workouts kept on this device."
   },
   "backHome": "Back to workouts",
   "auth": {
@@ -110,7 +124,10 @@
     "error": "The import stopped",
     "errorHint": "Check the internet connection and try again. Workouts already saved stay saved.",
     "phone": "Importing is done on a computer, in Chrome or Edge, with the watch connected by its cable.",
-    "phoneHint": "Workouts imported on the computer show up here within a few seconds."
+    "phoneHint": "Workouts imported on the computer show up here within a few seconds.",
+    "deletedBefore_one": "1 workout deleted earlier was not imported again:",
+    "deletedBefore_other": "{{count}} workouts deleted earlier were not imported again:",
+    "importAnyway": "Import it anyway"
   },
   "units": {
     "m": "m",
@@ -125,18 +142,18 @@
     "emptyTitle": "No workouts yet",
     "emptyBody": "Workouts come from the watch: connect it to a computer and import them there.",
     "toImport": "Import from the watch",
-    "monthCount_one": "{{count}} workout",
-    "monthCount_other": "{{count}} workouts",
-    "lengths_one": "{{count}} length",
-    "lengths_other": "{{count}} lengths",
+    "monthCount_one": "{{count, number}} workout",
+    "monthCount_other": "{{count, number}} workouts",
+    "lengths_one": "{{count, number}} length",
+    "lengths_other": "{{count, number}} lengths",
     "kcal": "{{value}} kcal"
   },
   "workout": {
     "notFound": "This workout was not found.",
     "previous": "Previous workout",
     "next": "Next workout",
-    "sets_one": "{{count}} set",
-    "sets_other": "{{count}} sets",
+    "sets_one": "{{count, number}} set",
+    "sets_other": "{{count, number}} sets",
     "strokes": "Strokes",
     "tabs": {
       "all": "All",
@@ -248,5 +265,41 @@
       "length": "Length",
       "strokes": "Strokes"
     }
+  },
+  "delete": {
+    "button": "Delete workout",
+    "needsConnection": "Deleting needs an internet connection.",
+    "failed": "The workout could not be deleted. Check the connection and try again.",
+    "title": "Delete the workout of {{date}}, {{time}}?",
+    "body": "The workout, its sets and its lengths are deleted from the account and from every device. This cannot be undone.",
+    "notBack": "Importing the watch folder again does not bring it back; the import report offers to import it anyway.",
+    "cancel": "Cancel",
+    "confirm": "Delete",
+    "deleting": "Deleting the workout…",
+    "done": "The workout of {{date}} was deleted."
+  },
+  "csv": {
+    "date": "Date",
+    "time": "Time",
+    "watch": "Watch",
+    "distance": "Distance ({{unit}})",
+    "lengths": "Lengths",
+    "sets": "Sets",
+    "pool": "Pool length ({{unit}})",
+    "totalS": "Total time (s)",
+    "restS": "Rest (s)",
+    "swimS": "Swim time (s)",
+    "pace": "Pace per 100 {{unit}} (s)",
+    "spl": "Strokes per length",
+    "dps": "Distance per stroke ({{unit}})",
+    "swolf": "SWOLF",
+    "calories": "Calories",
+    "set": "Set",
+    "stroke": "Stroke",
+    "timeS": "Time (s)",
+    "restAfterS": "Rest after (s)",
+    "length": "Length",
+    "strokes": "Strokes",
+    "mixed": "Mixed"
   }
 }

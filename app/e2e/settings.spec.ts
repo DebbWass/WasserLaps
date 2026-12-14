@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { createUser, PASSWORD, signIn, uniqueEmail } from './helpers'
+import { createUser, PASSWORD, signIn, signOut, uniqueEmail } from './helpers'
 
 // INC-2 part 2: settings saved per user (REQ-010, REQ-011, REQ-017; AC-005 and AC-010
 // "survives sign-out and sign-in"), screen as in the SC-07 wireframe (ADR-017).
@@ -44,9 +44,8 @@ test('choices survive signing out and in again', async ({ page, request }, info)
   await signIn(page, email)
   await page.getByRole('navigation').getByRole('link', { name: 'Settings' }).click()
   await page.getByRole('radio', { name: 'Yards' }).check()
-  await page.getByRole('button', { name: 'Sign out' }).click()
-  // Sign-out first saves what is still on its way; leaving the page before it ends would cut it.
-  await expect(page).toHaveURL(/\/sign-in$/)
+  // Sign-out first saves what is still on its way, then starts the app afresh.
+  await signOut(page)
   await page.evaluate(() => localStorage.clear())
   await signIn(page, email)
   await page.getByRole('navigation').getByRole('link', { name: 'Settings' }).click()

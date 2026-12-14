@@ -1,6 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
+import { firebase } from '../firebase/config'
+import { deleteWorkout } from '../workouts/deleteWorkout'
 import { usePrefs } from '../prefs/PrefsContext'
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronEnd, ChevronStart, Equal, Info } from '../ui/icons'
 import { duration, MIN_EARLIER, minSec, neighbours, pace, shortId, STROKES, swolfVerdict, swum, tabStats, type Saved, type Tab } from '../workouts/stats'
@@ -9,6 +12,7 @@ import { AXES, type Axis } from '../workouts/sets'
 import { useFormat } from '../workouts/useFormat'
 import { useWorkouts } from '../workouts/WorkoutsContext'
 import { OfflineBanner } from './Workouts'
+import { DeleteWorkout, type DeleteState } from './DeleteWorkout'
 import { WorkoutSets } from './WorkoutSets'
 
 // SC-05 Workout (wireframe approved 2026-12-13, ADR-019): header with previous / next,
@@ -69,9 +73,14 @@ export function Workout() {
   const { t } = useTranslation()
   const { key = '' } = useParams()
   const [params, setParams] = useSearchParams()
-  const { workouts, error } = useWorkouts()
+  const { workouts, error, online } = useWorkouts()
   const { watchNames } = usePrefs()
   const f = useFormat()
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  // Kept here, not in the delete button: the workout leaves the list as soon as the
+  // deletion is written, before the server confirms it.
+  const [deleting, setDeleting] = useState<{ key: string; state: DeleteState } | null>(null)
 
   if (!workouts) {
     return error ? (
@@ -86,6 +95,13 @@ export function Workout() {
   }
 
   const w = workouts.find((o) => o.key === key)
+  if (!w && deleting?.key === key && deleting.state === 'busy') {
+    return (
+      <p className="muted" aria-busy="true">
+        {t('delete.deleting')}
+      </p>
+    )
+  }
   if (!w) {
     return (
       <section className="card">
@@ -197,6 +213,21 @@ export function Workout() {
       </div>
 
       <WorkoutSets w={w} tab={tab} measure={measure} axis={axis} open={openSet} onChange={change} />
+
+      <DeleteWorkout
+        w={w}
+        online={online}
+        state={deleting?.key === w.key ? deleting.state : 'idle'}
+        onConfirm={() => {
+          if (!user) return
+          const gone = { key: w.key, start: w.start, distanceM: w.distanceM }
+          setDeleting({ key: gone.key, state: 'busy' })
+          deleteWorkout(firebase().db, user.uid, gone.key, gone).then(
+            () => void navigate('/', { state: { deleted: gone.start } }),
+            () => setDeleting({ key: gone.key, state: 'failed' }),
+          )
+        }}
+      />
     </>
   )
 }

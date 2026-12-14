@@ -65,6 +65,17 @@ service cloud.firestore {
         }
       }
 
+      // Workouts the owner deleted, so an import does not bring them back (ADR-022). Never
+      // changed: "Import it anyway" deletes the document.
+      match /deleted/{key} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['start', 'distanceM', 'deletedAt'])
+          && request.resource.data.start is string
+          && request.resource.data.distanceM is number
+          && request.resource.data.deletedAt is int;
+      }
+
       // One import's watch-level files (WORKOUTS.SUM, .REG, LOG.TXT), deleted after 3 months.
       match /imports/{importId} {
         allow read, delete: if isOwner(uid);
