@@ -15,12 +15,10 @@
     "workouts": "Workouts",
     "import": "Import from the watch",
     "workout": "Workout",
-    "set": "Set",
     "settings": "Settings",
     "notFound": "Page not found",
     "progress": "Progress"
   },
-  "placeholder": "This screen is built in a later step ({{increment}}).",
   "settings": {
     "language": "Language",
     "languageAuto": "Device language",
@@ -171,8 +169,7 @@
       "tooFew": "Not enough workouts to compare yet",
       "tooFewHint": "Compared after {{n}} earlier workouts in a {{pool}} pool",
       "explain": "SWOLF is the seconds plus the strokes for one length. Lower is better. It is compared only with your own earlier workouts in the same pool length and stroke."
-    },
-    "later": "The chart and the list of sets are added in the next step (INC-5)."
+    }
   },
   "progress": {
     "period": "Period",
@@ -210,5 +207,46 @@
     "weekOf": "Week of {{date}}",
     "volumeLabel": "Distance per {{by}} from {{from}} to {{to}}, {{total}} in all",
     "noPool": "No workout in this period in a {{pool}} pool."
+  },
+  "sets": {
+    "title": "Sets",
+    "titleStroke": "Sets · {{stroke}}",
+    "loading": "Loading the sets…",
+    "failed": "The sets of this workout could not be loaded. Check the connection and try again.",
+    "axis": "Axis",
+    "axes": {
+      "distance": "Distance",
+      "time": "Time"
+    },
+    "measure": "Measure",
+    "measures": {
+      "pace": "Pace per 100",
+      "swolf": "SWOLF",
+      "perStroke": "Distance per stroke",
+      "strokes": "Strokes per length"
+    },
+    "perStrokeUnit": "{{unit}} per stroke",
+    "chartLabel": "{{measure}} for each set: {{sets}}, workout value {{average}}",
+    "average": "Workout average",
+    "averageStroke": "{{stroke}} average",
+    "earlier": "Earlier set",
+    "later": "Later set",
+    "pickHint": "Choose a bar or a set to see its lengths",
+    "setN": "Set {{n}}",
+    "mixed": "Mixed: {{strokes}}",
+    "partOfMixed": "{{stroke}}, part of a mixed set ({{strokes}})",
+    "unknown": "Not recognised",
+    "withStroke_one": "{{count}} set with {{stroke}}",
+    "withStroke_other": "{{count}} sets with {{stroke}}",
+    "lengthsOf": "Lengths of set {{n}}",
+    "col": {
+      "stroke": "Stroke",
+      "lengths": "Lengths",
+      "distance": "Distance",
+      "time": "Time",
+      "rest": "Rest after",
+      "length": "Length",
+      "strokes": "Strokes"
+    }
   }
 }

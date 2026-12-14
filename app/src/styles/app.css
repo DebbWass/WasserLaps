@@ -950,6 +950,8 @@ button.metric {
 }
 
 .point-pick {
+  /* Earlier on the left, as on the chart above it (ADR-011); its texts carry their own dir. */
+  direction: ltr;
   display: flex;
   align-items: center;
   gap: 0.25rem;
@@ -969,4 +971,225 @@ button.metric {
 .point-pick .icon-button:disabled {
   opacity: 0.35;
   cursor: default;
+}
+
+/* SC-05 sets: chart and set list (INC-5, ADR-021). The chart runs left to right in both
+   languages (ADR-011); colour is never the only cue: every set names its stroke. */
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sets-card .measures {
+  margin-block: 0.5rem;
+}
+
+.set-chart {
+  position: relative;
+}
+
+.set-chart svg {
+  display: block;
+}
+
+.set-chart .grid {
+  stroke: var(--border);
+}
+
+.set-chart .tick {
+  fill: var(--text-muted);
+  font-size: 12px;
+}
+
+.set-chart .axis-name {
+  position: absolute;
+  inset-block-end: 4px;
+  inset-inline-end: 0;
+  margin: 0;
+}
+
+.set-chart .bar {
+  cursor: pointer;
+}
+
+.set-chart .bar.dim {
+  opacity: 0.35;
+}
+
+.set-chart .average line {
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.set-chart .average text {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+.bar.stroke-free,
+.swatch.stroke-free {
+  fill: var(--stroke-free);
+  background: var(--stroke-free);
+}
+
+.bar.stroke-back,
+.swatch.stroke-back {
+  fill: var(--stroke-back);
+  background: var(--stroke-back);
+}
+
+.bar.stroke-breast,
+.swatch.stroke-breast {
+  fill: var(--stroke-breast);
+  background: var(--stroke-breast);
+}
+
+.bar.stroke-fly,
+.swatch.stroke-fly {
+  fill: var(--stroke-fly);
+  background: var(--stroke-fly);
+}
+
+.bar.stroke-unknown,
+.swatch.stroke-unknown {
+  fill: var(--text-muted);
+  background: var(--text-muted);
+}
+
+.swatch {
+  display: inline-block;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 2px;
+  vertical-align: baseline;
+}
+
+.swatches {
+  display: inline-flex;
+  gap: 2px;
+  margin-inline-end: 0.35rem;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-block: 0.25rem 0.5rem;
+}
+
+.legend .dash {
+  display: inline-block;
+  inline-size: 18px;
+  border-block-start: 2px dashed var(--text);
+  vertical-align: middle;
+}
+
+.set-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.set-list li {
+  border-block-end: 1px solid var(--border);
+}
+
+.set-list li.open {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.set-row {
+  display: grid;
+  grid-template-columns: 2rem repeat(3, minmax(0, 1fr));
+  gap: 0.25rem 0.5rem;
+  align-items: baseline;
+  inline-size: 100%;
+  min-block-size: 44px; /* touch target (NFR-006) */
+  padding: 0.5rem 0.25rem;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.set-row .n {
+  grid-row: span 3;
+  align-self: start;
+  font-weight: 600;
+}
+
+.set-row .stroke {
+  grid-column: span 3;
+}
+
+.set-row .k {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+/* Phone: the rest takes the room left on the third line, so it stays on one line. */
+.set-row > span:last-child {
+  grid-column: span 2;
+}
+
+.set-head {
+  display: none;
+}
+
+@media (min-width: 700px) {
+  .set-row {
+    grid-template-columns: 2.5rem minmax(0, 3fr) repeat(5, minmax(0, 1fr));
+  }
+
+  .set-row .n {
+    grid-row: auto;
+  }
+
+  .set-row .stroke,
+  .set-row > span:last-child {
+    grid-column: auto;
+  }
+
+  .set-row .k {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .set-head {
+    display: grid;
+    cursor: default;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-block-end: 1px solid var(--border);
+  }
+}
+
+table.lengths {
+  margin: 0 0 0.75rem;
+  margin-inline-start: 2.5rem;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+table.lengths th,
+table.lengths td {
+  padding: 0.3rem 0.75rem 0.3rem 0;
+  padding-inline: 0 1rem;
+  text-align: start;
+  font-weight: 400;
+}
+
+table.lengths th {
+  color: var(--text-muted);
 }

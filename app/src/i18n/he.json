@@ -15,12 +15,10 @@
     "workouts": "אימונים",
     "import": "ייבוא מהשעון",
     "workout": "אימון",
-    "set": "סט",
     "settings": "הגדרות",
     "notFound": "הדף לא נמצא",
     "progress": "התקדמות"
   },
-  "placeholder": "המסך הזה ייבנה בשלב מאוחר יותר ({{increment}}).",
   "settings": {
     "language": "שפה",
     "languageAuto": "שפת המכשיר",
@@ -185,8 +183,7 @@
       "tooFew": "עוד אין מספיק אימונים להשוואה",
       "tooFewHint": "ההשוואה מתחילה אחרי {{n}} אימונים קודמים בבריכה של {{pool}}",
       "explain": "SWOLF הוא מספר השניות ועוד מספר התנועות לבריכה אחת. נמוך יותר זה טוב יותר. ההשוואה היא רק לאימונים הקודמים שלך, באותו אורך בריכה ובאותו סגנון."
-    },
-    "later": "הגרף ורשימת הסטים יתווספו בשלב הבא (INC-5)."
+    }
   },
   "progress": {
     "period": "תקופה",
@@ -226,5 +223,48 @@
     "weekOf": "השבוע של {{date}}",
     "volumeLabel": "מרחק לכל {{by}} מ־{{from}} עד {{to}}, סך הכול {{total}}",
     "noPool": "אין בתקופה הזו אימון בבריכה של {{pool}}."
+  },
+  "sets": {
+    "title": "סטים",
+    "titleStroke": "סטים · {{stroke}}",
+    "loading": "טוענים את הסטים…",
+    "failed": "לא ניתן היה לטעון את הסטים של האימון. כדאי לבדוק את החיבור ולנסות שוב.",
+    "axis": "ציר",
+    "axes": {
+      "distance": "מרחק",
+      "time": "זמן"
+    },
+    "measure": "מדד",
+    "measures": {
+      "pace": "קצב ל־100",
+      "swolf": "SWOLF",
+      "perStroke": "מרחק לתנועה",
+      "strokes": "תנועות לבריכה"
+    },
+    "perStrokeUnit": "{{unit}} לתנועה",
+    "chartLabel": "{{measure}} לכל סט: {{sets}}, הערך של האימון {{average}}",
+    "average": "ממוצע האימון",
+    "averageStroke": "ממוצע ה{{stroke}}",
+    "earlier": "הסט הקודם",
+    "later": "הסט הבא",
+    "pickHint": "בחירה בעמודה או בסט מציגה את הבריכות שלו",
+    "setN": "סט {{n}}",
+    "mixed": "מעורב: {{strokes}}",
+    "partOfMixed": "{{stroke}}, חלק מסט מעורב ({{strokes}})",
+    "unknown": "לא זוהה",
+    "withStroke_one": "סט אחד עם {{stroke}}",
+    "withStroke_two": "2 סטים עם {{stroke}}",
+    "withStroke_many": "{{count}} סטים עם {{stroke}}",
+    "withStroke_other": "{{count}} סטים עם {{stroke}}",
+    "lengthsOf": "הבריכות של סט {{n}}",
+    "col": {
+      "stroke": "סגנון",
+      "lengths": "בריכות",
+      "distance": "מרחק",
+      "time": "זמן",
+      "rest": "מנוחה אחרי",
+      "length": "בריכה",
+      "strokes": "תנועות"
+    }
   }
 }

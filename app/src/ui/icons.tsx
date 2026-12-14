@@ -32,6 +32,19 @@ export const CheckCircle2 = (p: IconProps) => (
   </Svg>
 )
 
+/** Left and right on a chart, which runs left to right in both languages (ADR-011): never flipped. */
+export const ChevronLeft = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m15 18-6-6 6-6" />
+  </Svg>
+)
+
+export const ChevronRight = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="m9 18 6-6-6-6" />
+  </Svg>
+)
+
 /** Points to the start of the line: left in English, right in Hebrew (class flip-rtl). */
 export const ChevronStart = (p: IconProps) => (
   <Svg {...p} className={`flip-rtl ${p.className ?? ''}`}>

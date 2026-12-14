@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { decodeWatch } from '../decoder/decoder'
-import { workoutDocs, type WorkoutDoc } from '../import/workoutDocs'
+import { workoutDocs, type DetailDoc, type WorkoutDoc } from '../import/workoutDocs'
 import type { Saved } from './stats'
 
 export const NONE = { distanceM: 0, swimS: 0, avgStrokesPerLength: 0, calories: 0 }
@@ -47,13 +47,16 @@ const repo = resolve(__dirname, '../../..')
 const watchDir = process.env.SWIMWATCH_WATCH_DIR ?? join(repo, 'watchFiles')
 export const watches = ['watch1', 'watch2'].filter((w) => existsSync(join(watchDir, w, 'WORKOUTS')))
 
-export function realWorkouts(): Saved[] {
+/** The owner's real workouts as saved: summary and detail (sets and lengths). */
+export function realWorkoutsWithDetail(): { summary: Saved; detail: DetailDoc }[] {
   return watches.flatMap((w) => {
     const dir = join(watchDir, w)
     const files = readdirSync(join(dir, 'WORKOUTS')).map((n) => ({ path: `${dir}/WORKOUTS/${n}`, bytes: new Uint8Array(readFileSync(join(dir, 'WORKOUTS', n))) }))
     return decodeWatch(files).workouts.map((x) => {
-      const s = workoutDocs(x, 0, false).summary
-      return { ...s, key: `${s.deviceId}_${s.startEpoch}` }
+      const { summary: s, detail } = workoutDocs(x, 0, false)
+      return { summary: { ...s, key: `${s.deviceId}_${s.startEpoch}` }, detail }
     })
   })
 }
+
+export const realWorkouts = (): Saved[] => realWorkoutsWithDetail().map((x) => x.summary)

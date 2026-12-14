@@ -57,3 +57,48 @@ export async function account(request: APIRequestContext, info: Parameters<typeo
   })
   return { email, uid: ((await r.json()) as { localId: string }).localId }
 }
+
+const length = (n: number, set: number, startS: number, durationS: number, strokes: number, stroke: string) => ({
+  n, set, startS, durationS, distanceM: 20, strokes, stroke, watchStrokeRateS: 0,
+})
+
+/**
+ * A short workout with a medley set (AC-004): set 1 freestyle 40 m, set 2 mixed 80 m in the
+ * order butterfly, backstroke, breaststroke, freestyle, set 3 backstroke 40 m. 20 m pool.
+ * Pace 1:54 (183 s for 160 m), SWOLF 30.6; set 2: 2:03, SWOLF 32.5.
+ */
+export const MEDLEY = {
+  start: '2019-10-15T16:37:57', startEpoch: 1571157477, distanceM: 160, lengths: 8, sets: 3, totalS: 345, restS: 162, swimS: 183,
+  calories: 40, avgStrokesPerLength: 7.75,
+  byStroke: {
+    free: { distanceM: 60, swimS: 61, avgStrokesPerLength: 8, calories: 15 },
+    back: { distanceM: 60, swimS: 69, avgStrokesPerLength: 7, calories: 15 },
+    breast: { distanceM: 20, swimS: 28, avgStrokesPerLength: 8, calories: 5 },
+    fly: { distanceM: 20, swimS: 25, avgStrokesPerLength: 9, calories: 5 },
+  },
+}
+
+export const MEDLEY_DETAIL = {
+  sets: [
+    { n: 1, startS: 10, durationS: 40, distanceM: 40, lengths: 2, strokesPerLength: 8, stroke: 'free' },
+    { n: 2, startS: 100, durationS: 98, distanceM: 80, lengths: 4, strokesPerLength: 8, stroke: 'mixed' },
+    { n: 3, startS: 300, durationS: 45, distanceM: 40, lengths: 2, strokesPerLength: 7, stroke: 'back' },
+  ],
+  lengths: [
+    length(1, 1, 10, 20, 8, 'free'),
+    length(2, 1, 30, 20, 8, 'free'),
+    length(3, 2, 100, 25, 9, 'fly'),
+    length(4, 2, 125, 24, 7, 'back'),
+    length(5, 2, 149, 28, 8, 'breast'),
+    length(6, 2, 177, 21, 8, 'free'),
+    length(7, 3, 300, 23, 7, 'back'),
+    length(8, 3, 323, 22, 7, 'back'),
+  ],
+}
+
+/** The sets and lengths of a seeded workout (users/{uid}/workouts/{key}/detail/data). */
+export async function seedDetail(request: APIRequestContext, uid: string, startEpoch: number, detail: { [k: string]: Value }) {
+  const fields = Object.fromEntries(Object.entries(detail).map(([k, v]) => [k, encode(v)]))
+  const r = await request.patch(`${FIRESTORE}/users/${uid}/workouts/${DEVICE}_${startEpoch}/detail/data`, { headers: OWNER, data: { fields } })
+  expect(r.ok(), await r.text()).toBe(true)
+}

@@ -156,6 +156,18 @@ test.describe('on the PC', () => {
     await page.getByText('Import another watch').click()
     await pick(page, join(real!, readdirSync(real!).sort()[0]!))
     await expect(page.getByText('No new workouts')).toBeVisible({ timeout: 60_000 })
+
+    // AC-004: the six medley sets of 15.10.2019 show butterfly, backstroke, breaststroke,
+    // freestyle in the chart (where the second watch's folder is here).
+    await page.goto('/')
+    await expect(page.locator('.workout-row')).toHaveCount(total)
+    const oct15 = page.locator('.workout-row', { hasText: '15/10/2019' })
+    if (await oct15.count()) {
+      await oct15.click()
+      await expect(page.locator('.set-list li')).toHaveCount(24)
+      const bars = await page.locator('.set-chart rect.bar').evaluateAll((els) => els.map((e) => [Number(e.getAttribute('data-set')), e.getAttribute('data-stroke')] as const))
+      for (let n = 11; n <= 16; n++) expect(bars.filter(([set]) => set === n).map(([, stroke]) => stroke), `set ${n}`).toEqual(['fly', 'back', 'breast', 'free'])
+    }
   })
 })
 
