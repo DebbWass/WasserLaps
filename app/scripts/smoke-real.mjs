@@ -1,13 +1,14 @@
-// TASK-027 smoke test against the real Firebase project, before the sign-in screen exists
-// (INC-2). The owner runs it herself and types her own password; it is never stored or
-// printed. It writes nothing: it signs in, reads her own user document (allowed) and
-// another user's (must be denied), then signs out.
-//   cd app; node scripts/smoke-real.mjs
+// Smoke test against the real Firebase project (TASK-027; AC-007 in stage 5, TC-007). The
+// owner runs it and types the password; it is never stored or printed. It writes nothing:
+// it signs in, reads the account's own user document (allowed) and another user's (must
+// be denied), and with a uid given also that user's workouts (must be denied), then signs
+// out.
+//   cd app; node scripts/smoke-real.mjs [another user's uid]
 import { readFileSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { initializeApp } from 'firebase/app'
 import { getAuth, signInWithEmailAndPassword, signOut } from 'firebase/auth'
-import { doc, getDoc, getFirestore, terminate } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, getFirestore, limit, query, terminate } from 'firebase/firestore'
 
 const env = Object.fromEntries(
   readFileSync(new URL('../.env.local', import.meta.url), 'utf8')
@@ -59,15 +60,22 @@ try {
   report(true, 'signed in')
   try {
     await getDoc(doc(db, 'users', user.uid))
-    report(true, 'reads her own data')
+    report(true, 'reads its own data')
   } catch (e) {
-    report(false, `cannot read her own data: ${e.code ?? e.message}`)
+    report(false, `cannot read its own data: ${e.code ?? e.message}`)
   }
+  const other = process.argv[2] || 'someone-else'
   try {
-    await getDoc(doc(db, 'users', 'someone-else'))
+    await getDoc(doc(db, 'users', other))
     report(false, "read another user's data: the rules are NOT protecting it")
   } catch (e) {
     report(e.code === 'permission-denied', `another user's data is denied (${e.code ?? e.message})`)
+  }
+  try {
+    await getDocs(query(collection(db, 'users', other, 'workouts'), limit(1)))
+    report(false, "read another user's workouts: the rules are NOT protecting them")
+  } catch (e) {
+    report(e.code === 'permission-denied', `another user's workouts are denied (${e.code ?? e.message})`)
   }
   await signOut(auth)
 } catch (e) {

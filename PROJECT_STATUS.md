@@ -4,7 +4,8 @@ Last update: 2026-12-14
 
 ## Where we are
 
-- **Stage:** 4, delivery in increments. Stage 3 approved on 2026-12-13 (ADR-015).
+- **Stage:** 5, integrated QA and acceptance; plan approved 2026-12-14 (ADR-023). Stage 4
+  done 2026-12-14 (INC-1..7).
 - **Last completed:** stage 3 (TASK-020..029): decoder `--json` reference; app skeleton in
   `app/`; owner-only Firestore rules, deployed to the owner's project `wasserlaps` (Spark
   plan, CR-002); owner's sign-in verified on the real project; setup guide; test plan.
@@ -32,8 +33,14 @@ Last update: 2026-12-14
   `wasserlaps` on 2026-12-14 with the owner's go-ahead.
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next:** stage 5, QA on the owner's PC and phone (`docs/qa/`). Hosting the app needs
-  the owner's separate go-ahead (stage 6).
+- **Stage 5:** plan approved (ADR-023); manual cases TC-001..TC-019 and the session order
+  in `docs/qa/TEST_PLAN.md` §5, §6; results record `docs/qa/RESULTS.md` (run QA-1, nothing
+  run yet). `app/scripts/smoke-real.mjs` can now try the owner's uid (TC-007); not yet
+  run against the real project.
+- **Next approved action:** ask the owner's go-ahead to publish the release candidate at a
+  Firebase Hosting preview channel of `wasserlaps` (TASK-033). Then the session: start
+  steps S1..S4 (owner), parts A, B, C, end steps E1..E4. The permanent site still needs
+  its own approval (stage 6).
 
 ## Stages and gates
 
@@ -43,7 +50,7 @@ Last update: 2026-12-14
 | 2. Product and technical design | approved 2026-12-08 (ADR-013) |
 | 3. Implementation plan and foundation | approved 2026-12-13 (ADR-015) |
 | 4. Delivery in increments | done: INC-1..7 (2026-12-14) |
-| 5. Integrated QA and acceptance | not started |
+| 5. Integrated QA and acceptance | in progress: plan approved 2026-12-14 (ADR-023) |
 | 6. Release and handover | not started |
 | 7. Maintenance | not started |
 
@@ -124,4 +131,5 @@ Last update: 2026-12-14
 - `tools/swimwatch.py` — reference decoder, CSV export, `--json` golden reference
 - `app/` — the web app; `firebase.json`, `firestore.rules` at the root
 - `docs/setup/firebase.md` — Firebase setup guide for the owner (Hebrew)
-- `docs/qa/TEST_PLAN.md` — test plan, environments, coverage by AC
+- `docs/qa/TEST_PLAN.md` — test plan, environments, coverage by AC, stage 5 session and cases
+- `docs/qa/RESULTS.md` — manual and real-project results per run

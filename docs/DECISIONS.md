@@ -360,3 +360,41 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
   - **Yards (REQ-010):** every screen, chart, list and the CSV follow the units setting.
 - **Consequences:** a rule for `deleted/{key}` (owner only; fixed keys), so the rules
   are deployed again to the owner's project, with the owner's go-ahead.
+
+## ADR-023: Stage 5 plan approved (integrated QA and acceptance)
+
+- **Date:** 2026-12-14 · **Status:** approved (owner: "מאשרת, לכתוב", after one revision:
+  sign-in steps grouped at the start and clean-up at the end)
+- **Context:** every requirement is covered by automated tests on the local emulators, but
+  nothing has been checked on the real project with the owner's devices: PC import then
+  phone (AC-008), install on Android, offline on a real phone, speed on mobile data
+  (NFR-004), a real password-reset email (AC-012), the CSV in Excel, delete on the real
+  project.
+- **Decision:** stage 5 as in `docs/qa/TEST_PLAN.md` §5 and §6, with five points.
+  1. **The phone reaches the app at a temporary address**, a Firebase Hosting preview
+     channel (HTTPS, expires after 7 days, free on Spark); the permanent site is not
+     opened. Publishing it needs the owner's separate go-ahead. The alternative, the PC's
+     dev server on the home network, has no HTTPS, so install and offline could not be
+     tested.
+  2. **The import from zero runs on a QA account** that the owner creates in the Firebase
+     Console, so AC-001's counts start from zero and the owner's own account is not
+     touched. A deleted workout does not come back on import (ADR-022), so emptying the
+     owner's account would not work. PC-to-phone (TC-008) runs on the owner's own account.
+     AC-007 is checked with `app/scripts/smoke-real.mjs`, now able to try the owner's uid.
+  3. **Order and roles.** First, the owner: creates the QA account and signs in once in the
+     built-in browser, in the PC browser and on the phone. Claude never receives the
+     password. Then Claude runs the viewing cases on the PC on the real data, with
+     screenshots, plus all automated checks on the release candidate, HTTPS and PWA
+     checks, records results and fixes defects; the owner chooses watch folders, runs the
+     phone cases, Excel and the reset email. Last, the owner signs out everywhere (which
+     also deletes the device's copy) and deletes the QA account and its data.
+  4. **Manual cases TC-001..TC-013 kept, TC-014..TC-019 added:** delete and re-import,
+     CSV in Excel, install on Android, offline on the phone, forgot password, debug copies
+     in the Console.
+  5. **Exit:** every "must" acceptance criterion passed in its environment; no open
+     high- or medium-severity defect; a low-severity defect deferred only with the owner's
+     approval and a condition to revisit; the owner's acceptance recorded as an ADR.
+     Results in `docs/qa/RESULTS.md`, defects in `docs/qa/BUGS.md`.
+- **Consequences:** the preview channel, deleting the QA account's data on the real project
+  and removing the preview channel early are each done only after the owner's yes at that
+  moment. Stage 6 (the permanent site) still needs its own approval.
