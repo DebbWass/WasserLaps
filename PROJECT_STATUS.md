@@ -33,7 +33,13 @@ Last update: 2026-12-14
   `wasserlaps` on 2026-12-14 with the owner's go-ahead.
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Stage 5:** plan approved (ADR-023); manual cases TC-001..TC-019 and the session order
+- **INC-8 done 2026-12-14** (CR-004, ADR-024), asked for by the owner before the stage 5
+  preview: Settings › Reset data deletes every workout of the account (sets, lengths,
+  debug copies, import records, deleted-workout records) after a typed confirmation; the
+  account, settings and watch names stay. No rule change. Fixed on the way: a workout
+  whose sets are missing could keep waiting instead of saying so, once the background
+  fetch of every workout's sets (INC-6) had learned they were missing.
+- **Stage 5:** plan approved (ADR-023); manual cases TC-001..TC-020 and the session order
   in `docs/qa/TEST_PLAN.md` §5, §6; results record `docs/qa/RESULTS.md` (run QA-1, nothing
   run yet). `app/scripts/smoke-real.mjs` can now try the owner's uid (TC-007); not yet
   run against the real project.
@@ -49,7 +55,7 @@ Last update: 2026-12-14
 | 1. Discovery and requirements | approved 2026-12-08 (ADR-008) |
 | 2. Product and technical design | approved 2026-12-08 (ADR-013) |
 | 3. Implementation plan and foundation | approved 2026-12-13 (ADR-015) |
-| 4. Delivery in increments | done: INC-1..7 (2026-12-14) |
+| 4. Delivery in increments | done: INC-1..8 (2026-12-14) |
 | 5. Integrated QA and acceptance | in progress: plan approved 2026-12-14 (ADR-023) |
 | 6. Release and handover | not started |
 | 7. Maintenance | not started |
@@ -108,6 +114,8 @@ Last update: 2026-12-14
 | INC-6: e2e delete (cancel, confirm, gone from the account, remembered), re-import skips it and imports it when asked, export ZIP in yards, yards on the set chart and list, offline every workout with its sets, delete and export wait for a connection, sign-out empties the device's copy, install, Hebrew | `npm run test:e2e`, `npm run test:e2e:real` in `app/` | passed, 86 of 86 in three of three runs after a fix (one earlier run failed a sign-out test: the page reloads after sign-out now, the tests wait for it); real import passed | 2026-12-14 |
 | INC-6 rules on the real project | `firebase deploy --only firestore:rules --project wasserlaps` (owner's go-ahead); signed-out REST read, create and delete of a deleted-workout mark, and read of a workout | deployed; all 403 | 2026-12-14 |
 | INC-6: typecheck, lint, build; screens by eye with the owner's real workouts, Hebrew and English, PC and phone | as above; Playwright screenshots | passed (fixed on the way: counts in Settings showed 1451, now 1,451) | 2026-12-14 |
+| INC-8: e2e reset data (typed word in English and Hebrew, Enter does not delete early, cancel keeps everything, the export link, everything deleted but the settings and watch names, stopped by a lost connection and continued, offline, nothing to delete) | `npm run test:e2e` in `app/` | passed, 24 of 24 in three runs; full suite 94 of 94 in four runs (fixed on the way: the missing-sets message could wait for ever after the INC-6 background fetch; the Data and Reset cards said "nothing" for a moment while loading) | 2026-12-14 |
+| INC-8: unit, rules, real import; screens by eye with the owner's real workouts, Hebrew and English, PC and phone | `npm run test`, `test:rules`, `test:e2e:real`; Playwright screenshots | passed: 95 of 95, 16 of 16, real import passed | 2026-12-14 |
 | INC-7: typecheck, lint, build, rules; screen by eye with the owner's 15 real workouts, Hebrew and English, PC and phone | as above; Playwright screenshots | passed; rules 14 of 14 (fixed on the way: in Hebrew the axis moved to the right and the edge dates no longer overlap) | 2026-12-14 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 

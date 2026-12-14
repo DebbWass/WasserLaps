@@ -301,5 +301,25 @@
     "length": "Length",
     "strokes": "Strokes",
     "mixed": "Mixed"
+  },
+  "reset": {
+    "title": "Reset data",
+    "what": "Deletes every workout in the account: {{counts}}, with the debug copies and import records. Settings and the account stay.",
+    "leftovers": "There are no workouts, but records of earlier imports and deletions are left. Resetting deletes them too.",
+    "none": "There is no data to delete.",
+    "button": "Reset data…",
+    "needsConnection": "Resetting needs an internet connection.",
+    "dialogTitle": "Delete all data in the account?",
+    "counts": "{{workouts}} · {{sets}} · {{lengths}}",
+    "body": "Everything is deleted from the account and from every device. This cannot be undone. Importing the watch folder afterwards brings the workouts back.",
+    "keepCopy": "Keep a copy first:",
+    "type": "To confirm, type {{word}}",
+    "word": "DELETE",
+    "cancel": "Cancel",
+    "confirm": "Delete everything",
+    "busy": "Deleting workouts… {{done}} of {{total}}",
+    "done": "All data was deleted. Settings were kept.",
+    "stopped": "Deleting stopped: {{done}} of {{total}} workouts deleted. Check the connection and try again; it carries on from there.",
+    "continue": "Continue deleting"
   }
 }

@@ -7,7 +7,7 @@ Status: stage 5 plan, 2026-12-14 (ADR-023); stage 3 baseline 2026-12-08. Impleme
 
 ## 1. Scope
 
-Everything in `PROJECT_SPEC.md` version 1: REQ-001..019, NFR-001..008, AC-001..013.
+Everything in `PROJECT_SPEC.md` version 1: REQ-001..020, NFR-001..008, AC-001..014.
 Out of scope: Bluetooth import, `.RAW` decoding (spec §8). Progress over time is in scope (CR-003).
 
 ## 2. Environments
@@ -64,6 +64,7 @@ It is skipped where they do not exist (personal data is never committed).
 | AC-011 debug copies deleted after 3 months | rules tests + e2e (INC-3, done) | TC-019 (copies exist on the real project) | ENV-1, ENV-2 |
 | AC-012 forgot password, reset, sign in | e2e on the emulator (INC-2, done) | TC-018 | ENV-1, ENV-2 |
 | AC-013 progress points equal each workout's own values; volume adds up | unit tests on the owner's 15 workouts + e2e (INC-7, done) | TC-013 | ENV-1, ENV-3 |
+| AC-014 reset data deletes all workout data and nothing else; stopped, it carries on | e2e: typed word, cancel, export link, stopped and continued, offline, nothing to delete, Hebrew (INC-8, done) | TC-020 | ENV-1, ENV-2 |
 | NFR-004 import under 10 s, list under 3 s | - | TC-011 | ENV-2, ENV-3 |
 | NFR-006 keyboard, touch targets | e2e checks per screen | TC-012 | ENV-1, ENV-3 |
 | REQ-014 install to the Android home screen | e2e with a simulated browser offer (INC-6, done) | TC-016 | ENV-1, ENV-3 |
@@ -88,7 +89,7 @@ owner's own account is used on the phone.
 | S4 | Open the preview address in Chrome on the phone and sign in with the owner's own account |
 
 **Part A, the owner on the PC (QA account):** TC-001, TC-009, TC-011 (import time),
-TC-019, TC-007, TC-015, TC-018.
+TC-019, TC-007, TC-015, TC-018. Last, TC-020 (reset data and import again).
 
 **Part B, Claude in the built-in browser (QA account), with screenshots:** TC-002, TC-003,
 TC-004, TC-005, TC-010, TC-012, TC-013, TC-014 (the owner chooses the folder for its
@@ -104,7 +105,7 @@ TC-017, TC-011 (list on mobile data).
 | Step | What |
 | --- | --- |
 | E1 | Sign out in the built-in browser, in the PC browser and on the phone (this also deletes each device's copy of the workouts) |
-| E2 | Delete the QA account's data: Claude runs `firebase firestore:delete --recursive users/<QA UID> --project wasserlaps` after the owner's yes at that moment |
+| E2 | Delete the QA account's data: Settings › Reset data on the QA account (CR-004), by the owner. Its user document with the settings stays; Claude deletes it with `firebase firestore:delete users/<QA UID> --project wasserlaps` after the owner's yes at that moment |
 | E3 | Firebase Console › Authentication: the owner deletes the QA account |
 | E4 | Remove the preview channel if it is not needed until it expires: Claude runs `firebase hosting:channel:delete <channel> --project wasserlaps` after the owner's yes |
 
@@ -240,6 +241,18 @@ AC-011, REQ-018 · ENV-2 · QA account · owner
    exists.
 2. `users/<QA UID>/imports`. Expected: one document per import, with the `WORKOUTS.SUM`,
    `.REG` and `LOG.TXT` copies; nothing from a `.RAW` file anywhere.
+
+### TC-020 Reset data
+AC-014 · REQ-020 · ENV-2 · QA account · owner (after the other PC cases)
+1. Settings › Reset data. Expected: the counts (15 workouts, 371 sets, 1,451 lengths).
+2. Reset data…; type a wrong word. Expected: "Delete everything" stays off. Cancel.
+3. Reset data…; type the word; Delete everything. Expected: progress, then "All data was
+   deleted. Settings were kept."; the list is empty; the units, theme and watch names are
+   as before.
+4. Firebase Console › Firestore › `users/<QA UID>`. Expected: no `workouts`, `imports` or
+   `deleted`; the user document with its settings is there.
+5. Import `watch2` and `watch1`. Expected: 6 and 9 new workouts, nothing listed as deleted
+   earlier. (E2 then resets the QA account again.)
 
 ## 7. Defects
 
