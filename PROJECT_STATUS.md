@@ -17,11 +17,13 @@ Last update: 2026-12-13
   INC-4 done 2026-12-13: workout list by month and workout screen with stroke tabs and
   SWOLF against the owner's own average (ADR-019); saved workouts stay on the device for
   offline viewing.
+  INC-7 done 2026-12-14: Progress screen (ADR-020): pace, SWOLF, distance per stroke and
+  strokes per length over time, one point per workout, against the period's average;
+  volume per month or week; period, stroke and pool pickers.
   TASK-026 done 2026-12-13 (project opened by the owner; D-1 decided as CR-002: free
   Spark plan, no Cloud Storage, 3-month debug copy of the small watch files in Firestore).
-- **Next approved action:** INC-7, progress over time (CR-003), starting with its
-  wireframe: still to agree there are the period and stroke pickers and how pool lengths
-  are kept apart. No rule change in INC-4, so nothing to deploy.
+- **Next approved action:** INC-5, chart per set and set list, starting with its
+  wireframe. No rule change in INC-7, so nothing to deploy.
 
 ## Stages and gates
 
@@ -30,7 +32,7 @@ Last update: 2026-12-13
 | 1. Discovery and requirements | approved 2026-12-08 (ADR-008) |
 | 2. Product and technical design | approved 2026-12-08 (ADR-013) |
 | 3. Implementation plan and foundation | approved 2026-12-13 (ADR-015) |
-| 4. Delivery in increments | in progress: INC-1..4 done; next INC-7 |
+| 4. Delivery in increments | in progress: INC-1..4 and INC-7 done; next INC-5 |
 | 5. Integrated QA and acceptance | not started |
 | 6. Release and handover | not started |
 | 7. Maintenance | not started |
@@ -79,11 +81,14 @@ Last update: 2026-12-13
 | INC-4: what the screens show, per tab; SWOLF verdicts; months; previous / next; AC-002 and AC-003 on the owner's 15 workouts | `npm run test` in `app/` with `SWIMWATCH_WATCH_DIR` | passed, 69 of 69 (48 of 48 and 4 skipped without watch data) | 2026-12-13 |
 | INC-4: e2e list and workout (empty, months, stats, tabs, previous / next, yards, offline, rebuilt sets, Hebrew) | `npm run test:e2e` in `app/` | passed, 55 of 55, four runs in a row (fixed on the way: tab row widened the phone page; with the on-device cache, a late echo of the app's own save could flip a setting back for a moment) | 2026-12-13 |
 | INC-4: typecheck, lint, build, rules; screens by eye with the owner's 15 real workouts, Hebrew, PC and phone | as above; Playwright screenshots | passed; rules 14 of 14 | 2026-12-13 |
+| INC-7: periods, pools, strokes (100 m rule), measures, verdicts, volume per month and week; AC-013 on the owner's 15 workouts (every point equals the workout's own screen; volume adds up to 29,020 m, 15 workouts) | `npm run test` in `app/` with `SWIMWATCH_WATCH_DIR` | passed, 82 of 82 (57 of 57 and 8 skipped without watch data) | 2026-12-14 |
+| INC-7: e2e Progress (empty, four measures and volume, choosing a point, opening its workout, stroke with too few or no workouts, empty period, pickers kept, two pool lengths, Hebrew) | `npm run test:e2e` in `app/` | passed, 63 of 63, four runs in a row | 2026-12-14 |
+| INC-7: typecheck, lint, build, rules; screen by eye with the owner's 15 real workouts, Hebrew and English, PC and phone | as above; Playwright screenshots | passed; rules 14 of 14 (fixed on the way: in Hebrew the axis moved to the right and the edge dates no longer overlap) | 2026-12-14 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
 
 ## Blockers and pending decisions
 
-- Decided: progress over time is part of version 1 (CR-003), built as INC-7.
+- Decided: progress over time is part of version 1 (CR-003), built as INC-7 (done).
 - Known, accepted for now: `npm audit` reports issues in build-time packages (glob and
   minimatch inside the PWA plugin's workbox-build) and in `@grpc/grpc-js`, which the
   Firebase SDK uses only under Node.js, not in the browser bundle. Re-checked at each

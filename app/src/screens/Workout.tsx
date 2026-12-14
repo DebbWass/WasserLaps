@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { usePrefs } from '../prefs/PrefsContext'
 import { AlertTriangle, ArrowDown, ArrowUp, ChevronEnd, ChevronStart, Equal, Info } from '../ui/icons'
-import { distanceIn } from '../decoder/metrics'
 import { duration, MIN_EARLIER, minSec, neighbours, pace, shortId, STROKES, swolfVerdict, swum, tabStats, type Saved, type Tab } from '../workouts/stats'
 import { useFormat } from '../workouts/useFormat'
 import { useWorkouts } from '../workouts/WorkoutsContext'
@@ -30,7 +29,7 @@ function SwolfMetric({ w, all, tab, value }: { w: Saved; all: Saved[]; tab: Tab;
   const f = useFormat()
   const [open, setOpen] = useState(false)
   const v = swolfVerdict(w, all, tab)
-  const pool = f.distance(w.poolM, Number.isInteger(distanceIn(w.poolM, f.units)) ? 0 : 1)
+  const pool = f.pool(w.poolM)
   return (
     <button type="button" className="metric swolf" aria-expanded={open} onClick={() => setOpen(!open)}>
       <span className="muted label">
@@ -95,7 +94,7 @@ export function Workout() {
   const watch = watchNames[w.deviceId] || t('settings.watchUnnamed', { id: shortId(w.deviceId) })
   const p = pace(st, f.units)
   const dec = (v: number) => f.num(v, 1)
-  const pool = f.distance(w.poolM, Number.isInteger(distanceIn(w.poolM, f.units)) ? 0 : 1)
+  const pool = f.pool(w.poolM)
 
   return (
     <>

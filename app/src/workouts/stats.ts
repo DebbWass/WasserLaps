@@ -84,7 +84,8 @@ export type SwolfVerdict =
   | { kind: 'tooFew'; have: number }
   | { kind: 'better' | 'usual' | 'worse'; average: number }
 
-const samePool = (a: number, b: number) => Math.abs(a - b) < 0.05
+/** Pool lengths within 5 cm are the same pool. */
+export const samePool = (a: number, b: number) => Math.abs(a - b) < 0.05
 
 /**
  * Compares a workout's SWOLF with the owner's own average, never with general tables: the
