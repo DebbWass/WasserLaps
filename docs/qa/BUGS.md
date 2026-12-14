@@ -32,4 +32,6 @@ workaround), low (cosmetic or a small accessibility gap).
   `WORKOUTS` folder. When `WORKOUTS` itself is chosen, the browser gives the app only the
   files inside it, so `LOG.TXT` cannot be read. Which folder the owner chose was not
   recorded; this is the only path in the code that leaves `LOG.TXT` out at this size.
+- **Confirmed:** the TC-011 import with the `watch2` folder itself chosen kept `LOG.TXT`
+  (12,305 bytes) in its import record.
 - **Evidence:** the import records read from the signed-in page (TC-019).
