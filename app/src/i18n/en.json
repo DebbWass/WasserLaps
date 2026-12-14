@@ -4,6 +4,7 @@
   },
   "nav": {
     "workouts": "Workouts",
+    "progress": "Progress",
     "import": "Import",
     "settings": "Settings",
     "label": "Main"
@@ -16,7 +17,8 @@
     "workout": "Workout",
     "set": "Set",
     "settings": "Settings",
-    "notFound": "Page not found"
+    "notFound": "Page not found",
+    "progress": "Progress"
   },
   "placeholder": "This screen is built in a later step ({{increment}}).",
   "settings": {
@@ -171,5 +173,42 @@
       "explain": "SWOLF is the seconds plus the strokes for one length. Lower is better. It is compared only with your own earlier workouts in the same pool length and stroke."
     },
     "later": "The chart and the list of sets are added in the next step (INC-5)."
+  },
+  "progress": {
+    "period": "Period",
+    "periods": {
+      "3m": "3 months",
+      "1y": "Year",
+      "all": "All"
+    },
+    "stroke": "Stroke",
+    "pool": "Pool length",
+    "summary_one": "1 workout · {{from}}",
+    "summary_other": "{{count}} workouts · {{from}} – {{to}}",
+    "inPool": "{{pool}} pool",
+    "emptyPeriod": "No workouts in this period. Latest workout: {{date}}.",
+    "noStroke": "No workout in this period has at least {{min}} of {{stroke}}.",
+    "measure": {
+      "pace": "Pace per 100, without rest",
+      "swolf": "SWOLF",
+      "perStroke": "Distance per stroke",
+      "strokes": "Strokes per length"
+    },
+    "lower": "Lower is better",
+    "higher": "Higher is better",
+    "latest": "Latest workout",
+    "average": "Average for the period: {{value}}",
+    "tooFew": "Compared after {{n}} earlier workouts on the chart",
+    "chartLabel": "{{measure}}: {{workouts}} from {{from}} to {{to}}, latest {{latest}}",
+    "openWorkout": "Open workout",
+    "earlier": "Earlier workout",
+    "later": "Later workout",
+    "volume": "Training volume, all strokes",
+    "byMonth": "Month",
+    "byWeek": "Week",
+    "bucketing": "Bars per",
+    "weekOf": "Week of {{date}}",
+    "volumeLabel": "Distance per {{by}} from {{from}} to {{to}}, {{total}} in all",
+    "noPool": "No workout in this period in a {{pool}} pool."
   }
 }

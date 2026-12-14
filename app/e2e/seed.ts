@@ -1,0 +1,59 @@
+import { expect, type APIRequestContext } from '@playwright/test'
+import { createUser, PASSWORD, uniqueEmail } from './helpers'
+
+// Workouts written straight into the emulator for the screens that show them; the import
+// that writes them is tested in import.spec.ts.
+
+export const FIRESTORE = 'http://127.0.0.1:8080/v1/projects/demo-wasserlaps/databases/(default)/documents'
+export const OWNER = { Authorization: 'Bearer owner' } // the emulator's admin token, rules bypassed
+export const DEVICE = 'a1b2c3d4e5f6a7b8c9d03344'
+
+export type Value = string | number | boolean | Value[] | { [k: string]: Value }
+
+export function encode(v: Value): Record<string, unknown> {
+  if (typeof v === 'string') return { stringValue: v }
+  if (typeof v === 'boolean') return { booleanValue: v }
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(encode) } }
+  return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, encode(x)])) } }
+}
+
+export const NONE = { distanceM: 0, swimS: 0, avgStrokesPerLength: 0, calories: 0 }
+
+/** The workout of AC-002 (2019-09-09 06:55): 1240 m, 62 lengths, 17 sets, SWOLF 29.4. */
+export const SEPT_9 = {
+  start: '2019-09-09T06:55:52', startEpoch: 1568012152, distanceM: 1240, lengths: 62, sets: 17, totalS: 2181, restS: 810, swimS: 1371,
+  calories: 298, avgStrokesPerLength: 7.258,
+  byStroke: {
+    free: { distanceM: 1060, swimS: 1160, avgStrokesPerLength: 7.2, calories: 250 },
+    back: { distanceM: 100, swimS: 120, avgStrokesPerLength: 8, calories: 25 },
+    breast: { distanceM: 80, swimS: 91, avgStrokesPerLength: 8.5, calories: 23 },
+    fly: NONE,
+  },
+}
+
+/** An August workout with SWOLF 31.1 (22.6 s + 8.5 strokes): Sept 9 is better than these. */
+export const august = (day: number) => ({
+  start: `2019-08-${String(day).padStart(2, '0')}T18:00:00`, startEpoch: 1564678800 + day * 86400, distanceM: 1240, lengths: 62, sets: 10,
+  totalS: 2000, restS: 600, swimS: 1400, calories: 300, avgStrokesPerLength: 8.5,
+  byStroke: { free: { distanceM: 1240, swimS: 1400, avgStrokesPerLength: 8.5, calories: 300 }, back: NONE, breast: NONE, fly: NONE },
+})
+
+export async function seed(request: APIRequestContext, uid: string, w: typeof SEPT_9, extra: Record<string, Value> = {}) {
+  const doc: Record<string, Value> = {
+    deviceId: DEVICE, watchWorkoutId: String(w.startEpoch), poolM: 20, watchStrokeRateAvgS: 0, setsRebuilt: false, warnings: [],
+    decoderVersion: 1, importedAt: Date.now(), debugCopy: false, ...w, ...extra,
+  }
+  const fields = Object.fromEntries(Object.entries(doc).map(([k, v]) => [k, encode(v)]))
+  const r = await request.patch(`${FIRESTORE}/users/${uid}/workouts/${DEVICE}_${w.startEpoch}`, { headers: OWNER, data: { fields } })
+  expect(r.ok(), await r.text()).toBe(true)
+}
+
+export async function account(request: APIRequestContext, info: Parameters<typeof uniqueEmail>[0]) {
+  const email = uniqueEmail(info)
+  await createUser(request, email)
+  const r = await request.post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-key', {
+    data: { email, password: PASSWORD, returnSecureToken: true },
+  })
+  return { email, uid: ((await r.json()) as { localId: string }).localId }
+}

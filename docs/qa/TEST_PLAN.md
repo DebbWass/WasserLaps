@@ -7,7 +7,7 @@ per run in `docs/qa/RESULTS.md` (created at the first manual run) and the latest
 ## 1. Scope
 
 Everything in `PROJECT_SPEC.md` version 1: REQ-001..017, NFR-001..008, AC-001..010.
-Out of scope: Bluetooth import, progress over time, `.RAW` decoding (spec §8).
+Out of scope: Bluetooth import, `.RAW` decoding (spec §8). Progress over time is in scope (CR-003).
 
 ## 2. Environments
 
@@ -57,6 +57,7 @@ It is skipped where they do not exist (personal data is never committed).
 | AC-009 damaged files; workout 9 rebuilt | synthetic decoder tests + golden (INC-1), e2e damaged file (INC-3, done) | TC-009 | ENV-1, ENV-2 |
 | AC-010 dark by default, light switch, contrast | unit (palette) + e2e smoke (stage 3, done for the shell) | TC-010 | ENV-1, ENV-3 |
 | AC-011 debug copies deleted after 3 months | rules tests + e2e (INC-3, done) | - | ENV-1 |
+| AC-013 progress points equal each workout's own values; volume adds up | unit tests on the owner's 15 workouts + e2e (INC-7, done) | TC-013 | ENV-1, ENV-3 |
 | NFR-004 import under 10 s, list under 3 s | - | TC-011 | ENV-2, ENV-3 |
 | NFR-006 keyboard, touch targets | e2e checks per screen | TC-012 | ENV-1, ENV-3 |
 
@@ -78,6 +79,7 @@ Written in full when the feature exists; listed now so coverage is visible.
 | TC-010 | First open on a new device; switch to light; sign out and in | dark first; light everywhere; choice kept |
 | TC-011 | Time the import of `watch2`; time the list on the phone on mobile data | under 10 s; under 3 s |
 | TC-012 | Use every screen with the keyboard only on the PC | everything reachable, focus visible |
+| TC-013 | Open Progress, freestyle, all; choose the latest point and open its workout; switch volume to weeks | the point's value is the workout's value on its own screen; month bars add up to 29,020 m and 15 workouts |
 
 ## 6. Defects
 

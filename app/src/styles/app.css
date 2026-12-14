@@ -825,3 +825,148 @@ button.metric {
   border-style: dashed;
   text-align: center;
 }
+
+/* ---------------------------------------------------------------- SC-08 Progress (ADR-020) */
+
+.pickers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-block-end: 0.75rem;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-inline-size: 0;
+}
+
+.choice > .muted {
+  flex: none;
+  min-inline-size: 4.5rem;
+  font-size: 0.9rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-inline-size: 0;
+}
+
+.chips button {
+  flex: none;
+  min-block-size: 44px; /* touch target (NFR-006) */
+  padding-inline: 0.9rem;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chips button[aria-pressed='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.summary {
+  margin-block: 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.progress-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 700px) {
+  .progress-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .progress-grid .wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-inline-size: 0;
+}
+
+.progress-card .card-title {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.progress-card p {
+  margin: 0;
+}
+
+.progress-card .small {
+  font-size: 0.8rem;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.card-head .choice > .muted {
+  min-inline-size: 0;
+}
+
+.headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.headline strong {
+  font-size: 1.5rem;
+}
+
+.chart {
+  position: relative;
+  block-size: 160px;
+  margin-block-start: 0.5rem;
+}
+
+.chart.tall {
+  block-size: 190px;
+}
+
+.point-pick {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.point-pick .point {
+  flex: 1;
+  text-align: center;
+}
+
+.point-pick a {
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.point-pick .icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

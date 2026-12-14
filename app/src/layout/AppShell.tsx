@@ -40,6 +40,7 @@ export function AppShell() {
         <NavLink to="/" end>
           {t('nav.workouts')}
         </NavLink>
+        <NavLink to="/progress">{t('nav.progress')}</NavLink>
         <NavLink to="/import">{t('nav.import')}</NavLink>
         <NavLink to="/settings">{t('nav.settings')}</NavLink>
       </nav>

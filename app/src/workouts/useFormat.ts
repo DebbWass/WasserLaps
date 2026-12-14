@@ -25,6 +25,13 @@ export function useFormat() {
     weekday: (start: string) => new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(new Date(start)),
     date: (start: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(start)),
     time: (start: string) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(start)),
+    /** A pool length: "20 m", "25 yd", "33.3 m". */
+    pool: (metres: number) => {
+      const v = distanceIn(metres, units)
+      return `${num(v, Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1)} ${unit}`
+    },
+    /** "9.2019" or "09/2019" from "2019-09". */
+    monthShort: (key: string) => new Intl.DateTimeFormat(locale, { month: 'numeric', year: 'numeric' }).format(new Date(`${key}-01T12:00:00`)),
     /** "September 2019" from "2019-09". */
     month: (key: string) => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(`${key}-01T12:00:00`)),
   }

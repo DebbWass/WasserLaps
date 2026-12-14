@@ -16,10 +16,12 @@
     "test:e2e:real": "firebase emulators:exec --project demo-wasserlaps --only auth,firestore --config ../firebase.json \"playwright test e2e/import.spec.ts -g real --project pc\""
   },
   "dependencies": {
+    "chart.js": "^4.6.3",
     "firebase": "^13.4.0",
     "i18next": "^27.2.11",
     "i18next-browser-languagedetector": "^8.3.1",
     "react": "^19.3.1",
+    "react-chartjs-2": "^6.0.0",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
     "react-router": "^8.5.3"

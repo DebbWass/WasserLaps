@@ -1,49 +1,9 @@
 // INC-4: what the workout list and workout screen show (REQ-004..007, AC-002, AC-003) and
 // the SWOLF comparison with the owner's own average (ADR-019). The owner's real workouts
 // are used only where the watch folders exist on this computer (as in the golden test).
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { decodeWatch } from '../decoder/decoder'
-import { workoutDocs, type WorkoutDoc } from '../import/workoutDocs'
-import { byMonth, duration, minSec, neighbours, pace, STROKES, swolfVerdict, swum, tabStats, type Saved } from './stats'
-
-const NONE = { distanceM: 0, swimS: 0, avgStrokesPerLength: 0, calories: 0 }
-
-/** A 20 m workout of freestyle and backstroke; SWOLF = 20 s + 8 strokes = 28 unless changed. */
-function make(startEpoch: number, over: Partial<WorkoutDoc> = {}): Saved {
-  const d = new Date(startEpoch * 1000)
-  const start = d.toISOString().slice(0, 19)
-  const w: WorkoutDoc = {
-    deviceId: 'abcdef0011223344',
-    watchWorkoutId: String(startEpoch),
-    startEpoch,
-    start,
-    distanceM: 400,
-    poolM: 20,
-    lengths: 20,
-    sets: 2,
-    totalS: 600,
-    restS: 200,
-    swimS: 400,
-    calories: 100,
-    avgStrokesPerLength: 8,
-    byStroke: {
-      free: { distanceM: 300, swimS: 285, avgStrokesPerLength: 7, calories: 70 },
-      back: { distanceM: 100, swimS: 115, avgStrokesPerLength: 11, calories: 30 },
-      breast: NONE,
-      fly: NONE,
-    },
-    watchStrokeRateAvgS: 0,
-    setsRebuilt: false,
-    warnings: [],
-    decoderVersion: 1,
-    importedAt: 0,
-    debugCopy: false,
-    ...over,
-  }
-  return { ...w, key: `${w.deviceId}_${startEpoch}` }
-}
+import { byMonth, duration, minSec, neighbours, pace, STROKES, swolfVerdict, swum, tabStats } from './stats'
+import { make, NONE, realWorkouts, watches } from './testWorkouts'
 
 describe('stats per tab (REQ-006, REQ-007)', () => {
   it('All: the ten stats', () => {
@@ -134,21 +94,6 @@ describe('the list (REQ-004, REQ-005)', () => {
 })
 
 // ---------------------------------------------------------------- the owner's real workouts
-
-const repo = resolve(__dirname, '../../..')
-const watchDir = process.env.SWIMWATCH_WATCH_DIR ?? join(repo, 'watchFiles')
-const watches = ['watch1', 'watch2'].filter((w) => existsSync(join(watchDir, w, 'WORKOUTS')))
-
-function realWorkouts(): Saved[] {
-  return watches.flatMap((w) => {
-    const dir = join(watchDir, w)
-    const files = readdirSync(join(dir, 'WORKOUTS')).map((n) => ({ path: `${dir}/WORKOUTS/${n}`, bytes: new Uint8Array(readFileSync(join(dir, 'WORKOUTS', n))) }))
-    return decodeWatch(files).workouts.map((x) => {
-      const s = workoutDocs(x, 0, false).summary
-      return { ...s, key: `${s.deviceId}_${s.startEpoch}` }
-    })
-  })
-}
 
 describe.skipIf(watches.length < 2)('the owner\'s workouts (AC-002, AC-003)', () => {
   const all = realWorkouts()
