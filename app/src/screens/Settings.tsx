@@ -10,10 +10,11 @@ import { install, installState, subscribeInstall } from '../app/install'
 import { download, exportCsv } from '../workouts/exportCsv'
 import { shortId } from '../workouts/stats'
 import { useWorkouts } from '../workouts/WorkoutsContext'
+import { ResetData } from './ResetData'
 
 // SC-07 Settings (wireframe approved 2026-12-13, ADR-017): language and theme, units,
 // account. Every change applies at once and is saved to the account. Watches (INC-3); data
-// (CSV export) and install (INC-6, ADR-022).
+// (CSV export) and install (INC-6, ADR-022); reset data (INC-8, ADR-024).
 
 interface Choice<K extends keyof Prefs> {
   value: Prefs[K]
@@ -86,8 +87,11 @@ function Data() {
   return (
     <section className="card">
       <h2 className="card-title">{t('settings.data')}</h2>
+      {/* Nothing yet while the list loads: "no workouts" would be wrong for a moment. */}
       <p className="muted">
-        {list.length
+        {workouts === null
+          ? '\u00a0'
+          : list.length
           ? t('settings.exportCounts', {
               workouts: t('workouts.monthCount', { count: list.length }),
               sets: t('workout.sets', { count: sets }),
@@ -95,7 +99,7 @@ function Data() {
             })
           : t('settings.exportNone')}
       </p>
-      <button type="button" className="button" disabled={!online || !list.length || state === 'busy'} aria-busy={state === 'busy'} onClick={() => void run()}>
+      <button id="export-csv" type="button" className="button" disabled={!online || !list.length || state === 'busy'} aria-busy={state === 'busy'} onClick={() => void run()}>
         {state === 'busy' ? t('settings.exporting') : t('settings.export')}
       </button>
       <p className="muted hint">{t('settings.exportHint', { units: t(prefs.units === 'm' ? 'settings.metres' : 'settings.yards') })}</p>
@@ -201,6 +205,7 @@ export function Settings() {
         <Watches />
         <Data />
         <Install />
+        <ResetData />
         <section className="card account">
           <h2>{t('settings.account')}</h2>
           <p className="muted">

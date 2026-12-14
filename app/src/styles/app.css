@@ -1262,3 +1262,35 @@ dialog.confirm .actions {
   gap: 0.5rem 1rem;
   padding-block: 0.25rem;
 }
+
+/* INC-8 (ADR-024): Settings › Reset data. */
+.reset-data {
+  border-color: var(--danger);
+}
+
+.reset-data .button {
+  inline-size: fit-content;
+}
+
+.reset-counts {
+  font-weight: 600;
+}
+
+dialog.confirm .field {
+  margin-block-start: 0.75rem;
+}
+
+dialog.confirm progress {
+  inline-size: 100%;
+  accent-color: var(--danger);
+}
+
+button.link {
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -28,6 +28,10 @@ function useDetail(key: string): { detail: DetailDoc | null; state: 'loading' | 
     if (!uid) return
     return onSnapshot(
       doc(firebase().db, 'users', uid, 'workouts', key, 'detail', 'data'),
+      // With metadata changes: when the device already knows the document is missing (the
+      // background fetch of every workout's sets, ADR-022), the server's answer changes
+      // nothing but "from cache", and would otherwise never arrive here.
+      { includeMetadataChanges: true },
       (snap) => {
         // Not on the device yet while online: wait for the server.
         if (!snap.exists() && snap.metadata.fromCache && navigator.onLine) return

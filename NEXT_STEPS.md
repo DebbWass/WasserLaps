@@ -81,6 +81,7 @@ Done is met. Screens are shown to the owner as wireframes before they are built
 | INC-5 | Chart per set with metric and axis pickers; set list and set detail | REQ-008, 009 | AC-004 | done 2026-12-14 (ADR-021; set detail opens in place; e2e 71 of 71) |
 | INC-7 | Progress over time (CR-003), built right after INC-4: "Progress" in the navigation; pace per 100, SWOLF, distance per stroke, strokes per length, volume per week or month | REQ-019 | AC-013 | done 2026-12-14 (ADR-020; SC-08; e2e 63 of 63) |
 | INC-6 | Yards, CSV export, delete workout, install to the home screen, offline viewing | REQ-010, 014..016 | AC-005, AC-008 | done 2026-12-14 (ADR-022; e2e 86 of 86); rules deployed to `wasserlaps` 2026-12-14 |
+| INC-8 | Reset data in Settings (CR-004), before the stage 5 release candidate | REQ-020 | AC-014 | done 2026-12-14 (ADR-024; no rule change) |
 
 ## Stage 5: integrated QA and acceptance (plan approved, ADR-023)
 
@@ -90,7 +91,7 @@ Claude never receives a password; every sign-in is the owner's.
 | ID | Task | Depends on | Evidence when done | State |
 | --- | --- | --- | --- | --- |
 | TASK-030 | Stage 5 plan | INC-1..7 | ADR-023 | done 2026-12-14 |
-| TASK-031 | Detailed manual cases TC-001..TC-019, session order, results record; smoke script can try the owner's uid | TASK-030 | `docs/qa/TEST_PLAN.md` §5, §6; `docs/qa/RESULTS.md` | done 2026-12-14 |
+| TASK-031 | Detailed manual cases TC-001..TC-020, session order, results record; smoke script can try the owner's uid | TASK-030 | `docs/qa/TEST_PLAN.md` §5, §6; `docs/qa/RESULTS.md` | done 2026-12-14 |
 | TASK-032 | Release candidate: every automated check (§3) on one commit | TASK-031 | results in RESULTS.md with the commit | todo |
 | TASK-033 | Publish the release candidate at a Firebase Hosting preview channel (7 days); HTTPS and PWA files checked | TASK-032, owner's go-ahead | preview address and commit in RESULTS.md | waiting (owner's go-ahead) |
 | TASK-034 | Start steps S1..S4 (owner): QA account, sign-ins on the built-in browser, PC browser and phone | TASK-033 | RESULTS.md | todo |
@@ -98,7 +99,7 @@ Claude never receives a password; every sign-in is the owner's.
 | TASK-036 | Part B, Claude in the built-in browser (QA account), screenshots | TASK-034 | RESULTS.md | todo |
 | TASK-037 | Part C, owner on the phone and PC (own account) | TASK-034 | RESULTS.md | todo |
 | TASK-038 | Defects fixed and retested (`docs/qa/BUGS.md`) | TASK-035..037 | BUGS.md, RESULTS.md | todo |
-| TASK-039 | End steps E1..E4: sign out everywhere; QA data and account deleted; preview channel removed or expired (each deletion after the owner's yes) | TASK-035..038 | RESULTS.md | todo |
+| TASK-039 | End steps E1..E4: sign out everywhere; QA account reset in the app, its user document and the account deleted; preview channel removed or expired (each deletion after the owner's yes) | TASK-035..038 | RESULTS.md | todo |
 | TASK-040 | Stage 5 gate: coverage, results, defects, deferrals; owner's acceptance | TASK-039 | ADR in `docs/DECISIONS.md` | todo |
 
 Then stage 6 (the permanent site on Firebase Hosting: needs the owner's separate

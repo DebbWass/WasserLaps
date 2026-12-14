@@ -21,7 +21,7 @@ evidence for the phone. Results: passed, failed, blocked, not run.
 | S3 signed in, PC browser (QA) | owner | not run | |
 | S4 signed in, phone (own account) | owner | not run | |
 | E1 signed out everywhere | owner | not run | |
-| E2 QA account's data deleted | Claude, after the owner's yes | not run | |
+| E2 QA account's data reset in the app; its user document deleted | owner; Claude after the owner's yes | not run | |
 | E3 QA account deleted | owner | not run | |
 | E4 preview channel removed or expired | Claude, after the owner's yes | not run | |
 
@@ -50,3 +50,4 @@ evidence for the phone. Results: passed, failed, blocked, not run.
 | TC-017 offline on the phone | ADR-022 | ENV-3 | owner | not run | | | |
 | TC-018 forgot password | AC-012 | ENV-2 | owner | not run | | | |
 | TC-019 debug copies | AC-011 | ENV-2 | owner | not run | | | |
+| TC-020 reset data | AC-014 | ENV-2 | owner | not run | | | |

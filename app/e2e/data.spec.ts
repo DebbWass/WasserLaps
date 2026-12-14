@@ -75,7 +75,7 @@ test.describe('in English', () => {
   test('export: one ZIP with workouts, sets and lengths, in the chosen units', async ({ page, request }, info) => {
     await twoWorkouts(page, request, info, { units: 'yd' })
     await page.getByRole('navigation').getByRole('link', { name: 'Settings' }).click()
-    const card = page.locator('section', { has: page.getByRole('heading', { name: 'Data' }) })
+    const card = page.locator('section', { has: page.getByRole('heading', { name: 'Data', exact: true }) })
     await expect(card).toContainText('Export everything: 2 workouts, 6 sets, 16 lengths.')
     await expect(card).toContainText('Values in the chosen units (Yards)')
     const [file] = await Promise.all([page.waitForEvent('download'), card.getByRole('button', { name: 'Export to CSV' }).click()])
