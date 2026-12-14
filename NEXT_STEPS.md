@@ -92,8 +92,8 @@ Claude never receives a password; every sign-in is the owner's.
 | --- | --- | --- | --- | --- |
 | TASK-030 | Stage 5 plan | INC-1..7 | ADR-023 | done 2026-12-14 |
 | TASK-031 | Detailed manual cases TC-001..TC-020, session order, results record; smoke script can try the owner's uid | TASK-030 | `docs/qa/TEST_PLAN.md` §5, §6; `docs/qa/RESULTS.md` | done 2026-12-14 |
-| TASK-032 | Release candidate: every automated check (§3) on one commit | TASK-031 | results in RESULTS.md with the commit | todo |
-| TASK-033 | Publish the release candidate at a Firebase Hosting preview channel (7 days); HTTPS and PWA files checked | TASK-032, owner's go-ahead | preview address and commit in RESULTS.md | waiting (owner's go-ahead) |
+| TASK-032 | Release candidate: every automated check (§3) on one commit | TASK-031 | results in RESULTS.md with the commit | done 2026-12-14 (`c5c684b`, with INC-8) |
+| TASK-033 | Publish the release candidate at a Firebase Hosting preview channel (7 days); HTTPS and PWA files checked | TASK-032, owner's go-ahead | preview address and commit in RESULTS.md | done 2026-12-14 (expires 2026-12-21) |
 | TASK-034 | Start steps S1..S4 (owner): QA account, sign-ins on the built-in browser, PC browser and phone | TASK-033 | RESULTS.md | todo |
 | TASK-035 | Part A, owner on the PC (QA account) | TASK-034 | RESULTS.md | todo |
 | TASK-036 | Part B, Claude in the built-in browser (QA account), screenshots | TASK-034 | RESULTS.md | todo |

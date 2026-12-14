@@ -7,10 +7,11 @@ evidence for the phone. Results: passed, failed, blocked, not run.
 
 ## Run QA-1: stage 5 (ADR-023)
 
-- **Release candidate:** not chosen yet (commit recorded when the preview address is
-  published)
-- **Preview address:** not published yet (needs the owner's go-ahead)
-- **Date:** -
+- **Release candidate:** commit `c5c684b` (INC-1..8), built against `wasserlaps`
+- **Preview address:** https://wasserlaps--qa-p09ldca1.web.app (Firebase Hosting preview
+  channel `qa`, published 2026-12-14 with the owner's go-ahead; expires 2026-12-21 14:01).
+  The permanent site `wasserlaps.web.app` is not opened (404 "Site Not Found").
+- **Date:** started 2026-12-14
 
 ### Start and end
 
@@ -29,8 +30,8 @@ evidence for the phone. Results: passed, failed, blocked, not run.
 
 | Case | Requirement | Environment and device | Who | Result | Observed | Evidence | Defect |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Automated checks on the release candidate | §3 | ENV-1 | Claude | not run | | | |
-| HTTPS and PWA files at the preview address | NFR-002, REQ-014 | ENV-2 | Claude | not run | | | |
+| Automated checks on the release candidate | §3 | ENV-1 | Claude | passed | typecheck, lint; unit 95 of 95 (with the owner's watch data); rules 16 of 16; e2e 94 of 94 in four runs; real import passed; build | `PROJECT_STATUS.md` | |
+| HTTPS and PWA files at the preview address | NFR-002, REQ-014 | ENV-2; Edge for Windows (Playwright, no sign-in) | Claude | passed | `http://` answers 301 to `https://`; HSTS header; manifest (WasserLaps, standalone, icons 192 and 512 load); `sw.js` served with no-cache; deep addresses (`/settings`, old set address) serve the app; in Edge the service worker registers and fills its cache. The built-in browser of the Claude app refuses service workers on any site, so offline and install are tested on the phone (TC-016, TC-017) | curl; Edge check script | |
 | TC-001 import counts | AC-001 | ENV-2 | owner | not run | | | |
 | TC-002 workout of 09/09/2019 | AC-002 | ENV-2 | Claude | not run | | | |
 | TC-003 stroke tabs add up | AC-003 | ENV-2 | Claude | not run | | | |

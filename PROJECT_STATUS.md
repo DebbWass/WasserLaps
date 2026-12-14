@@ -43,10 +43,13 @@ Last update: 2026-12-14
   in `docs/qa/TEST_PLAN.md` §5, §6; results record `docs/qa/RESULTS.md` (run QA-1, nothing
   run yet). `app/scripts/smoke-real.mjs` can now try the owner's uid (TC-007); not yet
   run against the real project.
-- **Next approved action:** ask the owner's go-ahead to publish the release candidate at a
-  Firebase Hosting preview channel of `wasserlaps` (TASK-033). Then the session: start
-  steps S1..S4 (owner), parts A, B, C, end steps E1..E4. The permanent site still needs
-  its own approval (stage 6).
+- **Preview address:** https://wasserlaps--qa-p09ldca1.web.app, release candidate
+  `c5c684b`, published 2026-12-14 with the owner's go-ahead, expires 2026-12-21. HTTPS and
+  PWA files checked (`docs/qa/RESULTS.md`).
+- **Next approved action:** the stage 5 session (TASK-034): start steps S1..S4 by the owner
+  (QA account in the Console; sign-in in the built-in browser, the PC browser and the
+  phone), then parts A, B, C, then end steps E1..E4. The permanent site still needs its
+  own approval (stage 6).
 
 ## Stages and gates
 
