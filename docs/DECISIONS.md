@@ -272,3 +272,35 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
     SWOLF on a tap.
 - **Consequences:** built in INC-4. The chart and set list are INC-5; the Progress item in
   the navigation comes with INC-7; delete with INC-6.
+
+## ADR-020: Progress screen wireframe approved
+
+- **Date:** 2026-12-14 · **Status:** approved (owner: "מאשרת את ההמלצות")
+- **Decision:** SC-08 Progress as in the wireframe, with the recommendations that settle the
+  points CR-003 left open. "Progress" is the second navigation item (Workouts, Progress,
+  Import, Settings).
+  - **Cards:** one per measure: pace per 100 (swim time, without rest), SWOLF, distance
+    per stroke, average strokes per length, and training volume. Distance per stroke and
+    strokes per length stay two cards, although in one pool they move together. Each of
+    the first four shows the latest workout's value against the average of the workouts
+    on its chart, with the ADR-019 verdict: within 3% "as usual", better green, less good
+    orange; fewer than 3 earlier workouts on the chart gives no verdict. Each card says
+    which way is better (pace, SWOLF and strokes per length: lower; distance per stroke:
+    higher).
+  - **Charts:** one point per workout, evenly spaced in date order, not on a time scale
+    (long breaks would squeeze the points together); a dashed line marks the average.
+    Selecting a point shows its date and value and opens the workout.
+  - **Period:** 3 months, a year, or everything, counted back from today; everything by
+    default. A period with no workouts says so and gives the date of the latest workout.
+  - **Stroke:** All, Freestyle, Backstroke, Breaststroke, Butterfly; Freestyle by default.
+    A workout joins a stroke's charts only with at least 100 m of that stroke; on All every
+    workout joins.
+  - **Pool length:** SWOLF and strokes per length depend on it, so the four measures use
+    one pool length at a time. The pool picker appears only when workouts exist in more
+    than one pool length, and defaults to the one with the most distance. Volume counts
+    every pool.
+  - **Volume:** bars per month or per week, all strokes, with the period's total distance
+    and number of workouts; a bucket without workouts is a thin grey bar. Under
+    everything, the bars run from the first workout to the latest one.
+- **Consequences:** built in INC-7 with Chart.js (ADR-010). The pickers are kept in the
+  address, so going to a workout and back keeps them.

@@ -149,8 +149,9 @@ common metric length (25, 33.33, 50) or 20.
 | SC-05 | Workout detail | header with previous / next; stats (REQ-006); stroke tabs (REQ-007); chart with metric and axis pickers (REQ-008); set list (REQ-009); delete | loading, stroke not swum (tab disabled) |
 | SC-06 | Set detail | the set's lengths: time, strokes, SWOLF, stroke | |
 | SC-07 | Settings | language, units, theme (dark / light), watch names, import, export CSV (REQ-015), sign out | |
+| SC-08 | Progress (CR-003, ADR-020) | period, stroke and pool pickers; pace, SWOLF, distance per stroke, strokes per length over time; volume per month or week | no workouts, nothing in the period, stroke not swum in the period |
 
-Navigation: bottom bar on the phone (Workouts, Import, Settings); same items in a side
+Navigation: bottom bar on the phone (Workouts, Progress, Import, Settings); same items in a side
 column on the PC. Wireframes are made at the start of stage 4 for each screen and shown to
 the owner before the screen is built.
 
