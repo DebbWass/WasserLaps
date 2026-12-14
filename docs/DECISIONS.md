@@ -304,3 +304,32 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
     everything, the bars run from the first workout to the latest one.
 - **Consequences:** built in INC-7 with Chart.js (ADR-010). The pickers are kept in the
   address, so going to a workout and back keeps them.
+
+## ADR-021: Set chart and set list wireframe approved (INC-5)
+
+- **Date:** 2026-12-14 · **Status:** approved (owner: "מאשרת, לבנות")
+- **Decision:** the chart and set list of SC-05 as in the wireframe, with the five
+  recommendations.
+  - **Chart (REQ-008):** a bar per set, coloured by stroke, with a dashed line for the
+    workout's average: the same value as in the stats above it. Measures as on Progress
+    (pace per 100, SWOLF, distance per stroke, strokes per length); pace by default. A
+    mixed set is split into its strokes in the order swum, so a medley set shows
+    butterfly, backstroke, breaststroke, freestyle (AC-004). Each card says which way is
+    better.
+  - **Axis:** distance by default (each length gets the same width); time as a switch,
+    where the rest shows as gaps between the bars. The y axis starts at zero.
+  - **Stroke tab:** the chart shows only that stroke's parts, in their place in the
+    workout, and the dashed line is that stroke's average; the list shows only the sets
+    with that stroke, each with that stroke's part.
+  - **Set list (REQ-009):** per set its number, stroke (a mixed set names its strokes in
+    order), lengths, distance, time, the chosen measure and the rest after it. Selecting a
+    bar or a row opens the set's lengths in place under its row (time, strokes, SWOLF,
+    stroke); SC-06 is not a separate screen. Earlier / later buttons move between sets
+    without a mouse.
+  - The measure, the axis and the open set are kept in the address; previous / next
+    keep the measure and the axis.
+- **Consequences:** built in INC-5. The set chart is drawn as SVG, not with Chart.js
+  (ADR-010): its bars have different widths (the set's distance or time), which Chart.js
+  bars do not offer, and the workout screen stays free of the chart library. Fixed with
+  it: the Progress charts ran right to left in Hebrew, against ADR-011; they now run left
+  to right in both languages.
