@@ -431,3 +431,52 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
     carries on from there. Needs a connection to start; with nothing to delete, no button.
   - **Done:** "All data was deleted. Settings were kept."; the list shows its empty state
     on every device.
+
+## CR-005: Profile, weight tracking from the watch, and reminders
+
+- **Date:** 2026-12-15 · **Status:** approved (owner: "כן, לרשום"); built after the stage 5
+  gate and before Bluetooth import (ADR-005). Wireframes before building, as usual.
+- **Request:** the watch keeps personal settings that are set on the watch itself (sex,
+  age, weight, wrist) in `WCONFIG.BIN` (88 bytes, not yet decoded, `docs/FORMAT.md`). The
+  owner wants to follow their weight over time, a profile screen, and reminders to keep
+  the watch's settings up to date, since the watch uses them for its calories.
+- **Profile screen:** name, photo or avatar, birth date (entered in the app); age worked
+  out from the birth date; sex, wrist and current weight from the watch, shown only (not
+  editable). Photo: built-in avatars, or the owner's own picture made small in the browser
+  (about 15 KB) and kept in the user document (no Cloud Storage, CR-002); by default a
+  circle with the name's first letter. Opened from the top of Settings; the navigation
+  keeps its four items.
+- **Weight only from the watch:** no weight entry or editing in the app. At each import
+  the app reads `WCONFIG.BIN` on the device; only the decoded values are saved, never the
+  file. A point is saved in the weight tracking when weight, age or sex differ from the
+  saved values (saved at once, and the current values updated), or when a month has
+  passed since the last point with nothing changed (so a steady weight still draws a
+  line). Otherwise nothing is saved. A point is dated by its import, since the watch does
+  not say when its weight was set. Tracking starts at the first import after the build;
+  past workouts have no weight.
+- **Trend:** a weight chart over time on the Progress screen; a flat line is expected
+  when the weight is kept.
+- **Two watches:** the values of the watch imported last are the current ones; if the
+  other watch holds different values, a reminder to update it too.
+- **Folder:** `WCONFIG.BIN` sits beside `WORKOUTS`, like `LOG.TXT`. When `WORKOUTS` itself
+  is chosen the browser cannot read it, so the import report says the watch settings were
+  not read and to choose the watch's drive (as BUG-002).
+- **Reminders:** shown inside the app when it opens; no push notifications, no server,
+  the project stays on the Spark plan. Each stays until marked done or "later":
+  - age: at import, when the age worked out from the birth date differs from the watch's;
+  - birthday: on the first opening on or after the birthday: happy birthday, "הופ הופ
+    טרללה, גדלנו בשנה", update the age on the watch;
+  - weight: once a month, "Has your weight changed? If so, update it on the watch; it is
+    picked up at the next import";
+  - the two watches disagree (above).
+  Each kind can be switched off in Settings. Hebrew and English, gender-neutral wording.
+- **Data and privacy:** profile and weight tracking under `users/{uid}`, readable and
+  writable by the owner only (a rule change, deployed after the owner's go-ahead). Weight
+  tracking is in the CSV export and is deleted by Reset data; name, photo and birth date
+  stay, as the settings do.
+- **Before building:** decode `WCONFIG.BIN` by a short experiment: the owner changes the
+  weight and the age on the watch and copies the file over USB after each change; the
+  files are compared (this also tells whether the weight is kept in kg or lb). The old
+  app's APK may confirm the layout; reading it needs a tool download, after the owner's
+  yes.
+- **Unchanged:** changing the watch's settings from the app stays excluded (spec §8).

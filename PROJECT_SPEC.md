@@ -118,6 +118,8 @@ device, with the detail the old app had. **confirmed**
   Moved into version 1 by CR-003 (2026-12-13): REQ-019.
 - Decoding the `.RAW` motion-sensor files — **deferred**.
 - Changing watch settings (`WCONFIG.BIN`), pairing, device management — **excluded**.
+  Reading the watch's settings (weight, age, sex, wrist) is planned after version 1 by
+  CR-005 (§10); changing them stays excluded.
 - Social features, sharing, support pages — **excluded**.
 
 ## 9. Questions answered at the stage 1 gate (2026-12-08)
@@ -129,3 +131,15 @@ device, with the detail the old app had. **confirmed**
 | Q3 | Keep a copy of the raw watch files in the cloud too? | Yes, private: allows re-decoding later (stroke rate, RAW sensor data) without the watch. About 17 MB for the current six workouts, mostly `.RAW`. **Superseded by CR-002 (2026-12-13):** only a 3-month debug copy of the small files, in Firestore |
 | Q4 | Delete a workout from the app (REQ-016)? | Yes, with confirmation |
 | Q5 | Show the watch's "stroke rate (s)" in version 1 while its meaning is only probable? | Not shown until confirmed; it stays in the data |
+
+## 10. After version 1: profile, weight and reminders (CR-005)
+
+Approved 2026-12-15; built after the stage 5 gate, before Bluetooth import. Acceptance
+criteria are written with the wireframes.
+
+| ID | Requirement | Priority | Status |
+| --- | --- | --- | --- |
+| REQ-021 | Read the watch's settings at import from `WCONFIG.BIN` (weight, age, sex, wrist); save only the decoded values, never the file; if the file cannot be read (the `WORKOUTS` folder itself chosen), say so in the import report | should | approved (CR-005) |
+| REQ-022 | Profile screen, opened from Settings: name, photo or avatar (picture made small, kept in the user document) and birth date entered in the app; age from the birth date; sex, wrist and current weight from the watch, not editable | should | approved (CR-005) |
+| REQ-023 | Weight tracking from the watch only: a point at an import when weight, age or sex changed, or when a month passed since the last point; a weight trend chart on Progress; in the CSV export; deleted by Reset data | should | approved (CR-005) |
+| REQ-024 | Reminders inside the app on opening (no push): age differs from the watch's, birthday, monthly weight question, the two watches disagree; each kind can be switched off | should | approved (CR-005) |

@@ -105,6 +105,16 @@ Claude never receives a password; every sign-in is the owner's.
 Then stage 6 (the permanent site on Firebase Hosting: needs the owner's separate
 go-ahead).
 
+## After the stage 5 gate: profile, weight and reminders (CR-005)
+
+Approved 2026-12-15 (`docs/DECISIONS.md` CR-005, `PROJECT_SPEC.md` §10). Before Bluetooth.
+
+| ID | Task | Depends on | Evidence when done | State |
+| --- | --- | --- | --- | --- |
+| TASK-041 | Decode `WCONFIG.BIN`: the owner changes the weight and the age on the watch and copies the file after each change; fields and weight unit in `docs/FORMAT.md`, tested in the decoder | TASK-040 | `docs/FORMAT.md`; unit tests | todo |
+| TASK-042 | Wireframes: profile, weight chart on Progress, reminders, the import report's note; acceptance criteria | TASK-041 | owner's approval (ADR) | todo |
+| INC-9 | Build REQ-021..024; rule change deployed after the owner's go-ahead | TASK-042 | Definition of Done | todo |
+
 ## Definition of Done (every task and increment)
 
 - The behaviour works through the app's normal screens and meets its acceptance criteria.
@@ -131,7 +141,7 @@ Work goes on a branch per task group or increment and is committed at each check
 
 ## Deferred
 
-- Bluetooth import from the phone (ADR-005), version 2.
+- Bluetooth import from the phone (ADR-005), version 2; after CR-005.
 - Progress over time across workouts.
 - `.RAW` motion-sensor decoding; confirming event field 28 (stroke rate).
 - GitHub remote repository (owner will create it; ADR-006).

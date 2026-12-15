@@ -129,6 +129,9 @@ Last update: 2026-12-15
 ## Blockers and pending decisions
 
 - Decided: progress over time is part of version 1 (CR-003), built as INC-7 (done).
+- Decided 2026-12-15: CR-005 (profile, weight tracking from the watch, in-app reminders),
+  built after the stage 5 gate and before Bluetooth import; first `WCONFIG.BIN` is decoded
+  (TASK-041).
 - Known, accepted for now: `npm audit` reports issues in build-time packages (glob and
   minimatch inside the PWA plugin's workbox-build) and in `@grpc/grpc-js`, which the
   Firebase SDK uses only under Node.js, not in the browser bundle. Re-checked at each
