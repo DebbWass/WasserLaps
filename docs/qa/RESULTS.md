@@ -7,9 +7,12 @@ evidence for the phone. Results: passed, failed, blocked, not run.
 
 ## Run QA-1: stage 5 (ADR-023)
 
-- **Release candidate:** commit `c5c684b` (INC-1..8), built against `wasserlaps`
+- **Release candidate:** commit `c5c684b` (INC-1..8), built against `wasserlaps`; from
+  2026-12-15 commit `461f3ed` (`c5c684b` with the fixes of BUG-001, BUG-002, BUG-003). Parts
+  A and B ran on `c5c684b`; part C runs on `461f3ed`.
 - **Preview address:** https://wasserlaps--qa-p09ldca1.web.app (Firebase Hosting preview
-  channel `qa`, published 2026-12-14 with the owner's go-ahead; expires 2026-12-21 14:01).
+  channel `qa`, published 2026-12-14 with the owner's go-ahead; `461f3ed` published there
+  2026-12-15 with the owner's go-ahead; expires 2026-12-22 08:15).
   The permanent site `wasserlaps.web.app` is not opened (404 "Site Not Found").
 - **Date:** started 2026-12-14
 
@@ -31,6 +34,8 @@ evidence for the phone. Results: passed, failed, blocked, not run.
 | Case | Requirement | Environment and device | Who | Result | Observed | Evidence | Defect |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Automated checks on the release candidate | §3 | ENV-1 | Claude | passed | typecheck, lint; unit 95 of 95 (with the owner's watch data); rules 16 of 16; e2e 94 of 94 in four runs; real import passed; build | `PROJECT_STATUS.md` | |
+| Automated checks on `461f3ed` | §3 | ENV-1 | Claude | passed | typecheck, lint; unit 95 of 95 (with the owner's watch data); rules 16 of 16; e2e 97 of 97 (new: the phone's bar stays at the bottom while Settings scrolls, the PC's bar is a side column, the Progress link is 44 px, choosing `WORKOUTS` itself shows the note and keeps no `LOG.TXT`); real import passed; build against `wasserlaps` | test output | |
+| Fixes at the preview address (`461f3ed`) | BUG-001, BUG-003 | ENV-2; built-in browser at 375 × 812 | Claude | passed | The served script is the new build; on Progress the bar stays at 755-812 of 812 px at the top, middle and end of the page; the four "open workout" links are 44 px tall; `http://` still 301; the permanent site still 404 | page script; screenshot | |
 | HTTPS and PWA files at the preview address | NFR-002, REQ-014 | ENV-2; Edge for Windows (Playwright, no sign-in) | Claude | passed | `http://` answers 301 to `https://`; HSTS header; manifest (WasserLaps, standalone, icons 192 and 512 load); `sw.js` served with no-cache; deep addresses (`/settings`, old set address) serve the app; in Edge the service worker registers and fills its cache. The built-in browser of the Claude app refuses service workers on any site, so offline and install are tested on the phone (TC-016, TC-017) | curl; Edge check script | |
 | TC-001 import counts | AC-001 | ENV-2; Edge or Chrome on the PC | owner | passed | Order differed from the plan: `watch1` first (9 new), then `watch2` (6 new), then `watch2` again (0 new, 6 already imported). The built-in browser then listed 15 workouts by month (Mar 2021 1, Jun 2020 1, Dec 2019 1, Oct 2019 1, Sep 2019 3, Aug 2019 8), adding up to 29,020 m | owner's report; list read by Claude | |
 | TC-002 workout of 09/09/2019 | AC-002 | ENV-2; built-in browser of the Claude app (Chromium), phone-width layout, Hebrew, preview address | Claude | passed | 1,240 m, 62 lengths, 17 sets, 298 kcal, total 36:21, rest 13:30; previous 19.8.2019, next 18.9.2019 | page text | |

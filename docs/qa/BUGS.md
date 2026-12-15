@@ -6,7 +6,7 @@ workaround), low (cosmetic or a small accessibility gap).
 
 ## BUG-001: Progress "open workout" link is a small touch target
 
-- **Severity:** low · **State:** open · **Found:** 2026-12-14, run QA-1, TC-012
+- **Severity:** low · **State:** fixed in `461f3ed`, retested on the preview (link 44 px) · **Found:** 2026-12-14, run QA-1, TC-012
 - **Build and environment:** `c5c684b`, preview address, built-in browser of the Claude
   app, phone-width layout, Hebrew, QA account.
 - **Steps:** Progress › any measure card › the link "לפתיחת האימון" (Open workout) under
@@ -18,7 +18,7 @@ workaround), low (cosmetic or a small accessibility gap).
 
 ## BUG-002: LOG.TXT is not kept when the WORKOUTS folder itself is chosen
 
-- **Severity:** low · **State:** open · **Found:** 2026-12-14, run QA-1, TC-019
+- **Severity:** low · **State:** fixed in `461f3ed` (the browser cannot give the app a file outside the chosen folder, so the report now says LOG.TXT was not kept and to choose the watch's drive; e2e test) · **Found:** 2026-12-14, run QA-1, TC-019
 - **Build and environment:** `c5c684b`, preview address, QA account; imports by the owner
   in a PC browser.
 - **Steps:** Import › choose the `WORKOUTS` folder inside the watch's folder (instead of
@@ -38,7 +38,7 @@ workaround), low (cosmetic or a small accessibility gap).
 
 ## BUG-003: the phone's menu bar scrolls away
 
-- **Severity:** medium · **State:** open · **Found:** 2026-12-15, run QA-1, part C (owner,
+- **Severity:** medium · **State:** fixed in `461f3ed`; retest on the owner's phone in part C · **Found:** 2026-12-15, run QA-1, part C (owner,
   own phone)
 - **Build and environment:** `c5c684b`, preview address, the owner's Android phone.
 - **Steps:** open any screen longer than the phone's screen (the list, a workout,
