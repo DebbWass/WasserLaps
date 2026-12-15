@@ -88,6 +88,10 @@ Done is met. Screens are shown to the owner as wireframes before they are built
 Session order, roles and cases: `docs/qa/TEST_PLAN.md` §5, §6. Results: `docs/qa/RESULTS.md`.
 Claude never receives a password; every sign-in is the owner's.
 
+**Order (ADR-026, 2026-12-15):** development comes first. What is left here for the owner
+(TC-018, BUG-002 retest, E1..E4, the gate) runs at the end of development, on one release
+candidate with everything in it.
+
 | ID | Task | Depends on | Evidence when done | State |
 | --- | --- | --- | --- | --- |
 | TASK-030 | Stage 5 plan | INC-1..7 | ADR-023 | done 2026-12-14 |
@@ -105,9 +109,10 @@ Claude never receives a password; every sign-in is the owner's.
 Then stage 6 (the permanent site on Firebase Hosting: needs the owner's separate
 go-ahead).
 
-## After the stage 5 gate: profile, weight and reminders (CR-005)
+## Profile, weight and reminders (CR-005)
 
 Approved 2026-12-15 (`docs/DECISIONS.md` CR-005, `PROJECT_SPEC.md` §10). Before Bluetooth.
+Built now, before the stage 5 gate (ADR-026): the owner's manual tests come at the end.
 
 | ID | Task | Depends on | Evidence when done | State |
 | --- | --- | --- | --- | --- |

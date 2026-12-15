@@ -55,10 +55,12 @@ Last update: 2026-12-15
   `38c987b` from branch `feat/inc-9-profile` (merged into `main` 2026-12-15), published 2026-12-15 with the owner's go-ahead,
   expires 2026-12-22 21:17. Its rules are deployed to `wasserlaps`; they only add fields, so
   the release candidate keeps working.
-- **Next approved action (owner, 2026-12-15: close stage 5 before Bluetooth):** TC-018 by the
-  owner, then end steps E1..E4, then the stage 5 gate (TASK-040). Bluetooth
-  import from the phone (ADR-005, version 2) starts after the gate. The permanent site
-  still needs its own approval (stage 6).
+- **Next approved action (owner, 2026-12-15, ADR-026: development first, the owner's manual
+  tests at the end):** INC-9 part 2 (TASK-041 decoding, TASK-042 wireframe for the owner's
+  approval, then the build), then Bluetooth import (ADR-005, version 2). Claude runs every
+  check that needs no owner. At the end: TC-018, BUG-002 retest, the new increments'
+  manual cases, E1..E4, the stage 5 gate. The permanent site still needs its own approval
+  (stage 6).
 
 ## Stages and gates
 

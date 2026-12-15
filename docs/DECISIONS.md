@@ -501,3 +501,22 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
     watch with a warning when it differs, sex, wrist, which import and watch), the weight
     chart on Progress (its own wireframe), the reminders for an age that differs and for
     two watches that disagree, and their switch.
+
+## ADR-026: Development first, the owner's manual tests at the end
+
+- **Date:** 2026-12-15 · **Status:** approved (owner: "אני רוצה לסיים לפתח הכל ובסוף
+  בדיקות ידניות שלי. תבצע עד סוף הפיתוח את הבדיקות שאתה יכול לעשות בלעדיי, ומה שתלוי בי
+  אני אבדוק אחרי שנסיים הכל")
+- **Decision:** replaces the order in CR-005 ("built after the stage 5 gate"). Development
+  goes on now: INC-9 part 2 (CR-005), then Bluetooth import (ADR-005, version 2). Stage 5
+  stays open; its gate (TASK-040) moves to the end of development.
+- **Claude, during development:** every automated check of each increment (unit, rules,
+  e2e, build), screens by eye in both languages and themes, and any manual case that needs
+  no sign-in, password, watch or phone of the owner's.
+- **The owner, at the end:** the manual cases still open (TC-018, BUG-002 retest), the
+  manual cases of the new increments, end steps E1..E4, then the stage 5 gate on one
+  release candidate with everything in it. Wireframe approvals and go-aheads to deploy
+  or publish stay as before: they are decisions, not tests.
+- **Consequences:** the `qa` preview channel expires on 2026-12-22 and is not renewed; the
+  final release candidate gets a new preview channel. The QA account stays until the end
+  steps.
