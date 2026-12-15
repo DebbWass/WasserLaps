@@ -3,7 +3,8 @@ import { PASSWORD, signIn } from './helpers'
 import { account, DEVICE, encode, FIRESTORE, MEDLEY, MEDLEY_DETAIL, OWNER, seed, seedDetail, type Value } from './seed'
 
 // INC-8 (REQ-020, AC-014, ADR-024): Settings › Reset data deletes every workout, set,
-// length, debug copy, import record and deleted-workout record, and nothing else.
+// length, debug copy, import record, deleted-workout record and weight point (ADR-027), and
+// nothing else.
 
 const SETTINGS = { language: 'auto', theme: 'light', units: 'yd', watchNames: { [DEVICE]: 'Pool watch' } }
 
@@ -29,6 +30,7 @@ async function full(page: Page, request: APIRequestContext, info: Parameters<typ
   }
   await put(request, `users/${uid}/imports/imp1`, { importedAt: Date.now() })
   await put(request, `users/${uid}/deleted/${DEVICE}_1`, { start: '2019-01-01T10:00:00', distanceM: 100, deletedAt: Date.now() })
+  await put(request, `users/${uid}/weights/1765800000000`, { at: 1765800000000, weight: 72, weightUnit: 'kg', weightKg: 72, age: 43, sex: 'female', deviceId: DEVICE })
   await signIn(page, email, PASSWORD, hebrew ? /^כניסה$/ : undefined)
   await expect(page.locator('.workout-row')).toHaveCount(n)
   await page.getByRole('navigation').getByRole('link', { name: hebrew ? 'הגדרות' : 'Settings' }).click()
@@ -36,7 +38,7 @@ async function full(page: Page, request: APIRequestContext, info: Parameters<typ
 }
 
 async function nothingLeft(request: APIRequestContext, uid: string) {
-  for (const p of ['workouts', 'imports', 'deleted']) expect(await count(request, `users/${uid}/${p}`), p).toBe(0)
+  for (const p of ['workouts', 'imports', 'deleted', 'weights']) expect(await count(request, `users/${uid}/${p}`), p).toBe(0)
   const key = `${DEVICE}_${MEDLEY.startEpoch}`
   for (const p of ['detail/data', 'debug/wrk']) expect((await request.get(`${FIRESTORE}/users/${uid}/workouts/${key}/${p}`, { headers: OWNER })).status()).toBe(404)
   // The settings and watch names stay.

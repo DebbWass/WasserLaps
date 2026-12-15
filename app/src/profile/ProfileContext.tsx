@@ -14,24 +14,29 @@ import {
   type ReminderState,
   type ReminderSwitches,
 } from './profile'
+import { parseWatchValues, type WatchValues } from './watch'
 
 interface ProfileValue {
   /** null until the account's document has been read (from the device or the server). */
   profile: Profile | null
   reminders: ReminderState
   switches: ReminderSwitches
+  /** The watch's settings as read at imports, per watch (ADR-027). */
+  watches: Record<string, WatchValues>
   setProfile: (p: Partial<Profile>) => void
   answerReminders: (r: ReminderState) => void
   setSwitch: (kind: keyof ReminderSwitches, on: boolean) => void
 }
 
 const ProfileContext = createContext<ProfileValue | null>(null)
+const NO_WATCHES: Record<string, WatchValues> = {}
 
 interface Loaded {
   uid: string
   profile: Profile
   reminders: ReminderState
   switches: ReminderSwitches
+  watches: Record<string, WatchValues>
 }
 
 /**
@@ -59,6 +64,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
           profile: parseProfile(snap.get('profile')),
           reminders,
           switches: parseSwitches(snap.get('settings.reminders')),
+          watches: parseWatchValues(snap.get('watchValues')),
         })
         // The monthly weight question starts counting at the first opening. Only when the
         // server says it has not started: an empty device copy must not restart it.
@@ -80,6 +86,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
       profile: mine?.profile ?? null,
       reminders: mine?.reminders ?? {},
       switches: mine?.switches ?? DEFAULT_SWITCHES,
+      watches: mine?.watches ?? NO_WATCHES,
       setProfile: (p) => {
         const data: { profile: Partial<Profile>; reminders?: ReminderState } = { profile: p }
         // A birthday already past when the date is given is not greeted (ADR-025).

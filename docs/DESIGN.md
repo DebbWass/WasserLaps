@@ -56,10 +56,18 @@ All data sits under the owner's user id, so one rule protects everything.
 users/{uid}
   settings: { units: "m" | "yd", language: "auto" | "he" | "en", theme: "dark" | "light",
               watchNames: { [deviceId]: string },
-              reminders: { birthday: bool, weight: bool } }          ← INC-9; on unless false
+              reminders: { birthday, weight, age, watches: bool } }  ← INC-9; on unless false
   profile:   { name (≤ 60), birthDate "YYYY-MM-DD" | "",
                photo: "" | "avatar:<id>" | "data:image/jpeg;base64,…" (< 60,000 chars) }   ← INC-9
-  reminders: { birthdayDone: year, birthdayLater: "YYYY-MM-DD", weightMonth: "YYYY-MM" }  ← INC-9
+  reminders: { birthdayDone: year, birthdayLater: "YYYY-MM-DD", weightMonth: "YYYY-MM",
+               ageDone / watchesDone: readAt answered, ageLater / watchesLater: "YYYY-MM-DD" }  ← INC-9
+  watchValues: { [deviceId]: { weight, weightUnit "kg" | "lb", age, sex "male" | "female",
+                 wrist "left" | "right", readAt (ms) } }   ← INC-9 part 2; from WCONFIG.BIN at
+                 each import; the latest readAt is the current watch (ADR-027)
+
+users/{uid}/weights/{at}                     ← INC-9 part 2: the weight tracking, never changed
+  at (ms, the import), weight, weightUnit, weightKg, age, sex, deviceId
+  added when weight, unit, age or sex change, or a month after the last point (ADR-027)
 
 users/{uid}/workouts/{workoutKey}            ← one per workout, small: used by the list
   workoutKey   = "{deviceId}_{startEpoch}"    e.g. "05ddff3133394d4b51177808_1568012152"
@@ -161,6 +169,7 @@ common metric length (25, 33.33, 50) or 20.
 | SC-07 | Settings | language, units, theme (dark / light), watch names, data: export CSV as a ZIP of three files (REQ-015), install (REQ-014), reset data with a typed confirmation (REQ-020), sign out | export without a connection, install not offered, installed; reset: confirming, deleting with progress, done, stopped (carries on), offline, nothing to delete |
 | SC-08 | Progress (CR-003, ADR-020) | period, stroke and pool pickers; pace, SWOLF, distance per stroke, strokes per length over time; volume per month or week | no workouts, nothing in the period, stroke not swum in the period |
 | SC-09 | Profile (CR-005, ADR-025), opened from the top of SC-07 at `/settings/profile` | name, birth date and age; photo from the device (192 px JPEG in the user document), built-in avatar, or the name's first letter. SC-07 gains a Reminders card with a switch per kind; SC-03 shows due reminders at the top (birthday: Done / Later; monthly weight: Got it) | loading, picture not readable, birth date in the future, no birth date (no age, no birthday reminder) |
+| SC-09, part 2 | Profile › From the watch; Progress › Weight; import report lines; two more reminders (ADR-027) | weight, age on the watch, sex, wrist, which watch and import; a warning when the age differs from the birth date. Weight card following the period. Report: settings read and point added. Reminders: age differs (Done until the next import / Later), watches set differently (same) | no values read yet; WORKOUTS folder itself chosen; settings file unreadable; one weight point (no line); no point in the period |
 
 Navigation: bottom bar on the phone (Workouts, Progress, Import, Settings); same items in a side
 column on the PC. Wireframes are made at the start of stage 4 for each screen and shown to

@@ -42,7 +42,7 @@
     "exportNone": "There are no workouts to export yet.",
     "export": "Export to CSV",
     "exporting": "Preparing the file…",
-    "exportHint": "One ZIP file with three CSV files (workouts, sets, lengths) that open in Excel. Values in the chosen units ({{units}}), times in seconds.",
+    "exportHint": "One ZIP file with CSV files that open in Excel: workouts, sets, lengths, and the weight tracking when there is any. Values in the chosen units ({{units}}), times in seconds.",
     "exportOffline": "Exporting needs an internet connection.",
     "exportFailed": "The file could not be prepared. Check the connection and try again.",
     "install": "Install",
@@ -129,7 +129,12 @@
     "phoneHint": "Workouts imported on the computer show up here within a few seconds.",
     "deletedBefore_one": "1 workout deleted earlier was not imported again:",
     "deletedBefore_other": "{{count}} workouts deleted earlier were not imported again:",
-    "importAnyway": "Import it anyway"
+    "importAnyway": "Import it anyway",
+    "watchRead": "Watch settings read: {{weight}}, age {{age}}.",
+    "weightSaved": "The weight was added to the tracking.",
+    "watchOutsideChoice": "The WORKOUTS folder was chosen, so the watch's settings (weight and age) beside it were not read. Next time, choose the watch's drive itself.",
+    "bothOutsideChoice": "The WORKOUTS folder was chosen, so the watch's log (LOG.TXT) and settings (weight and age) beside it were not read. The workouts were saved as usual. Next time, choose the watch's drive itself.",
+    "watchUnreadable": "The watch's settings (WCONFIG.BIN) could not be read. The workouts were saved as usual."
   },
   "units": {
     "m": "m",
@@ -225,7 +230,17 @@
     "bucketing": "Bars per",
     "weekOf": "Week of {{date}}",
     "volumeLabel": "Distance per {{by}} from {{from}} to {{to}}, {{total}} in all",
-    "noPool": "No workout in this period in a {{pool}} pool."
+    "noPool": "No workout in this period in a {{pool}} pool.",
+    "weight": {
+      "title": "Weight",
+      "same": "No change since {{date}}",
+      "one": "One point so far. The line starts at the second point.",
+      "hint": "A point at every import where weight, age or sex changed, and at least once a month.",
+      "chartLabel": "Weight: {{count}} points from {{from}} to {{to}}, the latest {{latest}}",
+      "none": "No weight points in this period. The latest: {{date}}, {{latest}}.",
+      "down": "Down {{value}} since {{date}}",
+      "up": "Up {{value}} since {{date}}"
+    }
   },
   "sets": {
     "title": "Sets",
@@ -302,12 +317,17 @@
     "restAfterS": "Rest after (s)",
     "length": "Length",
     "strokes": "Strokes",
-    "mixed": "Mixed"
+    "mixed": "Mixed",
+    "weight": "Weight",
+    "weightUnit": "Unit",
+    "weightKg": "Weight (kg)",
+    "age": "Age",
+    "sex": "Sex"
   },
   "reset": {
     "title": "Reset data",
-    "what": "Deletes every workout in the account: {{counts}}, with the debug copies and import records. Settings, the profile and the account stay.",
-    "leftovers": "There are no workouts, but records of earlier imports and deletions are left. Resetting deletes them too.",
+    "what": "Deletes every workout in the account: {{counts}}, with the debug copies, import records and weight tracking. Settings, the profile and the account stay.",
+    "leftovers": "There are no workouts, but records of earlier imports and deletions, or weight tracking, are left. Resetting deletes them too.",
     "none": "There is no data to delete.",
     "button": "Reset data…",
     "needsConnection": "Resetting needs an internet connection.",
@@ -346,6 +366,20 @@
       "star": "Star",
       "sun": "Sun",
       "moon": "Moon"
+    },
+    "watch": {
+      "title": "From the watch",
+      "weight": "Weight",
+      "age": "Age on the watch",
+      "sex": "Sex",
+      "wrist": "Wrist",
+      "female": "Female",
+      "male": "Male",
+      "left": "Left",
+      "right": "Right",
+      "ageDiffers": "By the birth date the age is {{age}}. Update the age on the watch.",
+      "source": "From the watch \"{{watch}}\", imported {{date}}. The values are updated at every import; change them on the watch itself.",
+      "none": "Weight, sex and wrist show here after the next import, when the watch's drive itself is chosen."
     }
   },
   "reminders": {
@@ -356,9 +390,26 @@
     "birthdayTitle": "Happy birthday!",
     "birthdayBody": "Hip hip hooray, another year older. Update the age on the watch to {{age}}.",
     "weightTitle": "Has your weight changed?",
-    "weightBody": "If so, update it on the watch.",
+    "weightBody": "If so, update it on the watch. It's picked up at the next import.",
     "done": "Done",
     "later": "Later",
-    "gotIt": "Got it"
+    "gotIt": "Got it",
+    "switchAge": "Age on the watch differs from the birth date",
+    "switchWatches": "The two watches are set differently",
+    "ageTitle": "The age on the watch is out of date",
+    "ageBody": "The watch is set to age {{watchAge}}, and by the birth date it is {{age}}. Update the watch.",
+    "watchesTitle": "The watches are set differently",
+    "watchesBody": "The watch \"{{watch}}\" is set to {{other}}, and the watch imported last to {{current}}. Update it too.",
+    "field": {
+      "weight": "weight {{value}}",
+      "age": "age {{value}}",
+      "sex": "sex: {{value}}",
+      "wrist": "wrist: {{value}}"
+    },
+    "and": ", "
+  },
+  "weightUnit": {
+    "kg": "{{value}} kg",
+    "lb": "{{value}} lb"
   }
 }

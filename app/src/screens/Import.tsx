@@ -160,6 +160,23 @@ export function Import() {
         </div>
       </section>
     )
+    // The watch's settings (ADR-027), read at every import, also with nothing new.
+    const watchLines = (
+      <>
+        {r.watch && (
+          <p className="muted watch-read">
+            {t('import.watchRead', { weight: f.weight(r.watch.weight, r.watch.weightUnit), age: r.watch.age })}
+            {r.weightSaved && <> {t('import.weightSaved')}</>}
+          </p>
+        )}
+        {r.watchProblem === 'workoutsChosen' ? (
+          <p className="muted hint log-outside">{t(r.logOutsideChoice ? 'import.bothOutsideChoice' : 'import.watchOutsideChoice')}</p>
+        ) : (
+          r.logOutsideChoice && <p className="muted hint log-outside">{t('import.logOutsideChoice')}</p>
+        )}
+        {r.watchProblem === 'unreadable' && <p className="warn watch-unreadable">{t('import.watchUnreadable')}</p>}
+      </>
+    )
     if (!r.added.length && !r.failed.length) {
       return (
         <>
@@ -168,6 +185,7 @@ export function Import() {
             <h2 className="card-title">{t('import.nothingNew')}</h2>
             <p className="muted">{t('import.allImported', { count: r.alreadyImported })}</p>
           </section>
+          {watchLines}
           {deletedBefore}
           {picker(t('import.pickAgain'))}
         </>
@@ -218,7 +236,7 @@ export function Import() {
             <CheckCircle2 size={18} className="ok" /> {t('import.savedToAccount')}
           </p>
         )}
-        {r.logOutsideChoice && <p className="muted hint log-outside">{t('import.logOutsideChoice')}</p>}
+        {watchLines}
         <div className="actions">
           <Link to="/" className="button">
             {t('import.toWorkouts')}

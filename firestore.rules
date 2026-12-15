@@ -2,7 +2,8 @@ rules_version = '2';
 
 // Each user reads and writes only her own data under users/{uid}; everything else is
 // denied (NFR-002, AC-007). Tested by app/rules-tests. The user document's settings are
-// validated (INC-2), and so are imported workouts (INC-3) and the profile (INC-9).
+// validated (INC-2), and so are imported workouts (INC-3), the profile and the weight
+// tracking (INC-9).
 service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner(uid) {
@@ -19,9 +20,11 @@ service cloud.firestore {
         && (!('units' in s) || s.units in ['m', 'yd'])
         && (!('watchNames' in s) || s.watchNames is map)
         && (!('reminders' in s) || (s.reminders is map
-          && s.reminders.keys().hasOnly(['birthday', 'weight'])
+          && s.reminders.keys().hasOnly(['birthday', 'weight', 'age', 'watches'])
           && (!('birthday' in s.reminders) || s.reminders.birthday is bool)
-          && (!('weight' in s.reminders) || s.reminders.weight is bool)));
+          && (!('weight' in s.reminders) || s.reminders.weight is bool)
+          && (!('age' in s.reminders) || s.reminders.age is bool)
+          && (!('watches' in s.reminders) || s.reminders.watches is bool)));
     }
 
     // users/{uid}.profile (CR-005, ADR-025): name, birth date, and a photo that is either a
@@ -40,17 +43,46 @@ service cloud.firestore {
     // users/{uid}.reminders: when each reminder was last answered.
     function validReminders(r) {
       return r is map
-        && r.keys().hasOnly(['birthdayDone', 'birthdayLater', 'weightMonth'])
+        && r.keys().hasOnly(['birthdayDone', 'birthdayLater', 'weightMonth', 'ageDone', 'ageLater', 'watchesDone', 'watchesLater'])
         && (!('birthdayDone' in r) || r.birthdayDone is int)
-        && (!('birthdayLater' in r) || (r.birthdayLater is string && r.birthdayLater.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
-        && (!('weightMonth' in r) || (r.weightMonth is string && r.weightMonth.matches('[0-9]{4}-[0-9]{2}')));
+        && (!('birthdayLater' in r) || isDay(r.birthdayLater))
+        && (!('weightMonth' in r) || (r.weightMonth is string && r.weightMonth.matches('[0-9]{4}-[0-9]{2}')))
+        && (!('ageDone' in r) || r.ageDone is int)
+        && (!('ageLater' in r) || isDay(r.ageLater))
+        && (!('watchesDone' in r) || r.watchesDone is int)
+        && (!('watchesLater' in r) || isDay(r.watchesLater));
+    }
+
+    function isDay(v) {
+      return v is string && v.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}');
+    }
+
+    // The watch's settings as read at an import, one entry per watch (ADR-027). Rules cannot
+    // look inside every entry of a map, so the number of watches is limited; the app keeps
+    // only well-formed entries when it reads them.
+    function validWatchValues(m) {
+      return m is map && m.size() <= 10;
+    }
+
+    // One point of the weight tracking (ADR-027), never changed once saved.
+    function validWeight(at, w) {
+      return w.keys().hasOnly(['at', 'weight', 'weightUnit', 'weightKg', 'age', 'sex', 'deviceId'])
+        && w.keys().hasAll(['at', 'weight', 'weightUnit', 'weightKg', 'age', 'sex', 'deviceId'])
+        && w.at is int && at == string(w.at)
+        && w.weight is int && w.weight > 0 && w.weight < 1000
+        && w.weightUnit in ['kg', 'lb']
+        && w.weightKg is number && w.weightKg > 0 && w.weightKg < 500
+        && w.age is int && w.age >= 0 && w.age < 150
+        && w.sex in ['male', 'female']
+        && w.deviceId is string && w.deviceId.size() < 64;
     }
 
     function validUser(d) {
-      return d.keys().hasOnly(['settings', 'profile', 'reminders'])
+      return d.keys().hasOnly(['settings', 'profile', 'reminders', 'watchValues'])
         && (!('settings' in d) || validSettings(d.settings))
         && (!('profile' in d) || validProfile(d.profile))
-        && (!('reminders' in d) || validReminders(d.reminders));
+        && (!('reminders' in d) || validReminders(d.reminders))
+        && (!('watchValues' in d) || validWatchValues(d.watchValues));
     }
 
     function validWorkout(key, w) {
@@ -103,6 +135,12 @@ service cloud.firestore {
           && request.resource.data.start is string
           && request.resource.data.distanceM is number
           && request.resource.data.deletedAt is int;
+      }
+
+      // The weight tracking (ADR-027): points are added at imports and deleted by Reset data.
+      match /weights/{at} {
+        allow read, delete: if isOwner(uid);
+        allow create: if isOwner(uid) && validWeight(at, request.resource.data);
       }
 
       // One import's watch-level files (WORKOUTS.SUM, .REG, LOG.TXT), deleted after 3 months.

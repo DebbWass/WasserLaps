@@ -1,6 +1,9 @@
 // Profile and reminders (CR-005, ADR-025, INC-9 part 1). Kept in users/{uid}: `profile`
 // (name, birth date, photo), `reminders` (when each reminder was last answered) and
 // settings.reminders (which kinds are on). Dates are local calendar dates, "YYYY-MM-DD".
+// Part 2 (ADR-027) adds the reminders that compare the watch's values with the profile and
+// with each other.
+import { currentWatch, disagreeing, type Field, type WatchValues } from './watch'
 
 export const NAME_MAX = 60
 /** A data URL of a small JPEG (the photo is made small in the browser) stays well below this. */
@@ -27,14 +30,22 @@ export interface ReminderState {
   birthdayLater?: string
   /** "YYYY-MM": the month whose weight question was answered (or the month it started). */
   weightMonth?: string
+  /** The read (readAt) of the watch's values whose age reminder was marked done. */
+  ageDone?: number
+  ageLater?: string
+  /** The latest read of any watch when the two-watches reminder was marked done. */
+  watchesDone?: number
+  watchesLater?: string
 }
 
 export interface ReminderSwitches {
   birthday: boolean
   weight: boolean
+  age: boolean
+  watches: boolean
 }
 
-export const DEFAULT_SWITCHES: ReminderSwitches = { birthday: true, weight: true }
+export const DEFAULT_SWITCHES: ReminderSwitches = { birthday: true, weight: true, age: true, watches: true }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const MONTH = /^\d{4}-\d{2}$/
@@ -69,12 +80,16 @@ export function parseReminderState(raw: unknown): ReminderState {
   if (typeof r.birthdayDone === 'number' && Number.isInteger(r.birthdayDone)) out.birthdayDone = r.birthdayDone
   if (typeof r.birthdayLater === 'string' && isDate(r.birthdayLater)) out.birthdayLater = r.birthdayLater
   if (typeof r.weightMonth === 'string' && MONTH.test(r.weightMonth)) out.weightMonth = r.weightMonth
+  if (typeof r.ageDone === 'number' && Number.isInteger(r.ageDone)) out.ageDone = r.ageDone
+  if (typeof r.ageLater === 'string' && isDate(r.ageLater)) out.ageLater = r.ageLater
+  if (typeof r.watchesDone === 'number' && Number.isInteger(r.watchesDone)) out.watchesDone = r.watchesDone
+  if (typeof r.watchesLater === 'string' && isDate(r.watchesLater)) out.watchesLater = r.watchesLater
   return out
 }
 
 export function parseSwitches(raw: unknown): ReminderSwitches {
   const r = (typeof raw === 'object' && raw ? raw : {}) as Record<string, unknown>
-  return { birthday: r.birthday !== false, weight: r.weight !== false }
+  return { birthday: r.birthday !== false, weight: r.weight !== false, age: r.age !== false, watches: r.watches !== false }
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -107,14 +122,27 @@ export function lastBirthdayYear(birthDate: string, today: string): number {
   return birthdayIn(birthDate, ty) <= today ? ty : ty - 1
 }
 
-export type Reminder = { kind: 'birthday'; age: number; year: number } | { kind: 'weight'; month: string }
+export type Reminder =
+  | { kind: 'birthday'; age: number; year: number }
+  | { kind: 'weight'; month: string }
+  | { kind: 'age'; watchAge: number; age: number; readAt: number }
+  | { kind: 'watches'; deviceId: string; fields: Field[]; values: WatchValues; current: WatchValues; readAt: number }
 
 /**
- * The reminders to show when the app opens (ADR-025).
+ * The reminders to show when the app opens (ADR-025, ADR-027).
  * Birthday: from the birthday on, until marked done for that year; "Later" hides it for
  * the rest of the day. Weight: once a calendar month; the first month only starts the count.
+ * Age: the current watch's age differs from the birth date's; "Done" hides it until the
+ * next import, and it gives way to the birthday reminder, which says the same. Watches:
+ * another watch's values differ from the current watch's; "Done" until the next import.
  */
-export function dueReminders(profile: Profile, state: ReminderState, switches: ReminderSwitches, today: string): Reminder[] {
+export function dueReminders(
+  profile: Profile,
+  state: ReminderState,
+  switches: ReminderSwitches,
+  today: string,
+  watches: Record<string, WatchValues> = {},
+): Reminder[] {
   const out: Reminder[] = []
   if (switches.birthday && profile.birthDate && profile.birthDate <= today) {
     const year = lastBirthdayYear(profile.birthDate, today)
@@ -122,9 +150,30 @@ export function dueReminders(profile: Profile, state: ReminderState, switches: R
     const done = state.birthdayDone !== undefined ? state.birthdayDone >= year : year < Number(today.slice(0, 4))
     if (!done && state.birthdayLater !== today) out.push({ kind: 'birthday', age: ageOn(profile.birthDate, today), year })
   }
+  const current = currentWatch(watches)
+  if (switches.age && current && profile.birthDate && profile.birthDate <= today && !out.length) {
+    const age = ageOn(profile.birthDate, today)
+    const { readAt } = current.values
+    const done = state.ageDone !== undefined && state.ageDone >= readAt
+    if (current.values.age !== age && !done && state.ageLater !== today) out.push({ kind: 'age', watchAge: current.values.age, age, readAt })
+  }
+  const other = disagreeing(watches)[0]
+  if (switches.watches && current && other) {
+    const readAt = Math.max(...Object.values(watches).map((v) => v.readAt))
+    const done = state.watchesDone !== undefined && state.watchesDone >= readAt
+    if (!done && state.watchesLater !== today)
+      out.push({ kind: 'watches', deviceId: other.deviceId, fields: other.fields, values: other.values, current: current.values, readAt })
+  }
   const month = monthOf(today)
   if (switches.weight && state.weightMonth !== undefined && state.weightMonth < month) out.push({ kind: 'weight', month })
   return out
+}
+
+/** The age on the current watch differs from the age worked out from the birth date. */
+export function ageDiffers(profile: Profile, watch: WatchValues | null, today: string): number | null {
+  if (!watch || !profile.birthDate || profile.birthDate > today) return null
+  const age = ageOn(profile.birthDate, today)
+  return watch.age === age ? null : age
 }
 
 /**

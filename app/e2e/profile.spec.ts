@@ -1,7 +1,7 @@
 import { deflateSync } from 'node:zlib'
-import { expect, test, type APIRequestContext } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { signIn } from './helpers'
-import { account, encode, FIRESTORE, OWNER, type Value } from './seed'
+import { account, patchUser, userField } from './seed'
 
 // INC-9 part 1 (CR-005, ADR-025): the profile (name, photo or avatar, birth date, age) and
 // the reminders shown at the top of the workout list, with their switches in Settings.
@@ -18,30 +18,6 @@ const LAST_MONTH = day(new Date(now.getFullYear(), now.getMonth() - 1, 1)).slice
 /** Born on this day 43 years ago: today is the birthday. */
 const BIRTHDAY_TODAY = `${now.getFullYear() - 43}${TODAY.slice(4)}`
 
-/** Sets fields of users/{uid} without touching the others (rules bypassed, as the app would write them). */
-async function patchUser(request: APIRequestContext, uid: string, fields: Record<string, Value>) {
-  const paths = (o: Record<string, Value>, prefix = ''): string[] =>
-    Object.entries(o).flatMap(([k, v]) =>
-      typeof v === 'object' && !Array.isArray(v) ? paths(v as Record<string, Value>, `${prefix}${k}.`) : [`${prefix}${k}`],
-    )
-  const mask = paths(fields).map((p) => `updateMask.fieldPaths=${encodeURIComponent(p)}`).join('&')
-  const data = { fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, encode(v)])) }
-  const r = await request.patch(`${FIRESTORE}/users/${uid}?${mask}`, { headers: OWNER, data })
-  expect(r.ok(), await r.text()).toBe(true)
-}
-
-async function userField(request: APIRequestContext, uid: string, path: string[]): Promise<unknown> {
-  const r = await request.get(`${FIRESTORE}/users/${uid}`, { headers: OWNER })
-  if (!r.ok()) return undefined
-  let v: unknown = (await r.json()) as unknown
-  v = (v as { fields?: unknown }).fields
-  for (const p of path) {
-    const f = (v as Record<string, Record<string, unknown>> | undefined)?.[p]
-    if (!f) return undefined
-    v = f.mapValue ? (f.mapValue as { fields?: unknown }).fields : (f.stringValue ?? f.integerValue ?? f.booleanValue)
-  }
-  return v
-}
 
 /** A small PNG made here (24 × 16, three colour bands), so the test needs no picture file. */
 function png(width = 24, height = 16): Buffer {

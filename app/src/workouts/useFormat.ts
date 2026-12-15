@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { distanceIn } from '../decoder/metrics'
 import { usePrefs } from '../prefs/PrefsContext'
+import { shortId } from './stats'
 
 /**
  * Numbers, distances and dates as the screens show them, in the chosen language and units
@@ -9,7 +10,7 @@ import { usePrefs } from '../prefs/PrefsContext'
  */
 export function useFormat() {
   const { t, i18n } = useTranslation()
-  const { prefs } = usePrefs()
+  const { prefs, watchNames } = usePrefs()
   const units = prefs.units
   const locale = i18n.language === 'he' ? 'he-IL' : 'en-GB'
   const num = (v: number, digits = 0) => new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(v)
@@ -32,6 +33,10 @@ export function useFormat() {
     },
     /** "9.2019" or "09/2019" from "2019-09". */
     monthShort: (key: string) => new Intl.DateTimeFormat(locale, { month: 'numeric', year: 'numeric' }).format(new Date(`${key}-01T12:00:00`)),
+    /** A weight in its unit: "90 kg", "165 lb", "74.8 kg". */
+    weight: (value: number, unit: 'kg' | 'lb') => t(`weightUnit.${unit}`, { value: num(value, Number.isInteger(value) ? 0 : 1) }),
+    /** The name the owner gave a watch, or its short id. */
+    watch: (deviceId: string) => watchNames[deviceId] || t('settings.watchUnnamed', { id: shortId(deviceId) }),
     /** "September 2019" from "2019-09". */
     month: (key: string) => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(new Date(`${key}-01T12:00:00`)),
   }

@@ -1,7 +1,8 @@
 // Builds the CSV export (REQ-015, ADR-022) as one ZIP file and hands it to the browser.
-import { doc, getDocFromServer, type Firestore } from 'firebase/firestore'
+import { collection, doc, getDocFromServer, getDocsFromServer, type Firestore } from 'firebase/firestore'
 import type { Units } from '../decoder/metrics'
 import type { DetailDoc } from '../import/workoutDocs'
+import { parseWeightPoint, type WeightPoint } from '../profile/watch'
 import { csvFiles, type Translate } from './csv'
 import type { Saved } from './stats'
 import { zip } from './zip'
@@ -15,8 +16,11 @@ export async function exportCsv(db: Firestore, uid: string, workouts: readonly S
       if (snap.exists()) details.set(w.key, snap.data() as DetailDoc)
     }),
   )
+  const weights = (await getDocsFromServer(collection(db, 'users', uid, 'weights'))).docs
+    .map((d) => parseWeightPoint(d.data()))
+    .filter((p): p is WeightPoint => p !== null)
   const enc = new TextEncoder()
-  const files = csvFiles(workouts, details, units, t, watchName).map((f) => ({ name: f.name, bytes: enc.encode(f.text) }))
+  const files = csvFiles(workouts, details, units, t, watchName, weights).map((f) => ({ name: f.name, bytes: enc.encode(f.text) }))
   return new Blob([zip(files) as BlobPart], { type: 'application/zip' })
 }
 

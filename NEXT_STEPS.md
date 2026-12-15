@@ -117,9 +117,9 @@ Built now, before the stage 5 gate (ADR-026): the owner's manual tests come at t
 | ID | Task | Depends on | Evidence when done | State |
 | --- | --- | --- | --- | --- |
 | TASK-041 | Decode `WCONFIG.BIN`: fields and weight unit in `docs/FORMAT.md`, tested in the decoder | - | `docs/FORMAT.md`; unit tests | done 2026-12-15 on branch `feat/inc-9-part2`: read from the old app's settings parser (local Android SDK `dexdump`, no download) and checked on both watches' files; no experiment with the watch needed. `readConfig` in `app/src/decoder/config.ts` |
-| TASK-042 | Wireframes: profile, weight chart on Progress, reminders, the import report's note; acceptance criteria | TASK-041 | owner's approval (ADR) | profile and reminders approved 2026-12-15 (ADR-025); weight chart and the watch's values after TASK-041 |
+| TASK-042 | Wireframes: profile, weight chart on Progress, reminders, the import report's note; acceptance criteria | TASK-041 | owner's approval (ADR) | done 2026-12-15: part 1 (ADR-025), part 2 (ADR-027) |
 | INC-9 part 1 | Profile (name, photo or avatar, birth date, age), birthday and monthly weight reminders, their switches (REQ-022, REQ-024 in part); branch `feat/inc-9-profile` | ADR-025 | Definition of Done | done 2026-12-15, merged into `main` (`f352fae`) at the owner's request; rules deployed to `wasserlaps` and `38c987b` published at its own preview channel `profile` (https://wasserlaps--profile-tuvx6nf8.web.app, expires 2026-12-22 21:17) with the owner's go-ahead, 2026-12-15; the stage 5 channel `qa` is unchanged |
-| INC-9 part 2 | The watch's values at import, weight tracking and chart, age and two-watch reminders (REQ-021, REQ-023, REQ-024 rest) | TASK-041, TASK-042 | Definition of Done | todo |
+| INC-9 part 2 | The watch's values at import, weight tracking and chart, age and two-watch reminders (REQ-021, REQ-023, REQ-024 rest); branch `feat/inc-9-part2` | ADR-027 | Definition of Done | built 2026-12-15 on its branch: not merged; rules not deployed (needs the owner's go-ahead); the owner's manual check comes at the end (ADR-026) |
 
 ## Definition of Done (every task and increment)
 

@@ -58,7 +58,7 @@ describe('reading saved values', () => {
 
   it('reminder switches are on unless turned off', () => {
     expect(parseSwitches(undefined)).toEqual(DEFAULT_SWITCHES)
-    expect(parseSwitches({ weight: false })).toEqual({ birthday: true, weight: false })
+    expect(parseSwitches({ weight: false })).toEqual({ birthday: true, weight: false, age: true, watches: true })
   })
 
   it('reminder state keeps known fields only', () => {
