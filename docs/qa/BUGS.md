@@ -38,7 +38,7 @@ workaround), low (cosmetic or a small accessibility gap).
 
 ## BUG-003: the phone's menu bar scrolls away
 
-- **Severity:** medium · **State:** fixed in `461f3ed`; retest on the owner's phone in part C · **Found:** 2026-12-15, run QA-1, part C (owner,
+- **Severity:** medium · **State:** fixed in `461f3ed`; retested on the owner's phone 2026-12-15, passed (the bar stays at the bottom) · **Found:** 2026-12-15, run QA-1, part C (owner,
   own phone)
 - **Build and environment:** `c5c684b`, preview address, the owner's Android phone.
 - **Steps:** open any screen longer than the phone's screen (the list, a workout,
