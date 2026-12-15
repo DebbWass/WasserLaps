@@ -520,3 +520,38 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
 - **Consequences:** the `qa` preview channel expires on 2026-12-22 and is not renewed; the
   final release candidate gets a new preview channel. The QA account stays until the end
   steps.
+
+## ADR-027: Watch values, weight tracking and two more reminders, wireframe approved (INC-9, part 2)
+
+- **Date:** 2026-12-15 · **Status:** approved (owner: "כן, לבנות"), wireframe and the seven
+  recommendations given with it. `WCONFIG.BIN` decoded in TASK-041 (`docs/FORMAT.md`).
+- **Reading:** at every import, also with no new workout, the app reads `WCONFIG.BIN`
+  beside `WORKOUTS` on the device and keeps only the decoded values: weight and its unit,
+  age, sex, wrist, per watch, with the time of the read (`users/{uid}.watchValues`). The
+  watch imported last gives the current values.
+- **Weight tracking:** a point in `users/{uid}/weights` when weight, its unit, age or sex
+  differ from the last point, or when a calendar month has passed since it (same day of
+  the next month; the 31st becomes the month's last day). With two watches that disagree,
+  imports that switch watches add points until the watches agree.
+- **Profile:** a "From the watch" card: weight (in the watch's unit), age on the watch,
+  sex, wrist, which watch and which import; a warning when the age on the watch differs
+  from the age worked out from the birth date. Before the first read: a line saying the
+  values come with the next import from the watch's drive.
+- **Progress:** a "Weight" card after the volume card, following the period choice only;
+  the latest weight and the change since the period's first point, a line with a point
+  per saved point, no better or worse direction. One point: the value only, no line. In
+  the unit of the latest point; points in the other unit are converted.
+- **Import report:** "Watch settings read: 90 kg, age 38." and "The weight was added to the
+  tracking." when a point was saved. The `WORKOUTS` folder itself chosen: one note that the
+  watch's log and settings were not read (replacing the BUG-002 note when workouts were
+  added). A settings file that cannot be read: a note saying so; the workouts are saved.
+- **Reminders:** age on the watch differs from the birth date ("Done" hides it until the
+  next import, "Later" for the day; not shown on a day the birthday reminder shows); the
+  watches disagree on weight, its unit, age, sex or wrist (same buttons). Two switches in
+  Settings › Reminders. The monthly weight question again ends with "it is picked up at
+  the next import".
+- **Export and reset:** `weights.csv` in the CSV export; Reset data deletes the weight
+  tracking; the current watch values stay, as the profile does.
+- **Rules:** `watchValues` (a map), the new reminder keys and switches, and
+  `users/{uid}/weights/{at}` (created and deleted only, validated). Deployed after the
+  owner's go-ahead.
