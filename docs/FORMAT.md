@@ -1,8 +1,8 @@
 # Swim watch file format
 
-Worked out from the watch's own files only (no app code was read). Verified on six
-workouts: every total below cross-checks against the others and against `WORKOUTS.REG`
-(`python tools/swimwatch.py watchFiles --check`).
+Worked out from the watch's own files only (no app code was read; the one exception is
+`WCONFIG.BIN`, below). Verified on six workouts: every total below cross-checks against
+the others and against `WORKOUTS.REG` (`python tools/swimwatch.py watchFiles --check`).
 
 All numbers are little-endian. `f32` = IEEE float, `u16`/`u32` = unsigned integers.
 
@@ -11,7 +11,7 @@ All numbers are little-endian. `f32` = IEEE float, `u16`/`u32` = unsigned intege
 | file | what it is |
 | --- | --- |
 | `LOG.TXT` | plain-text event log (startup, swim start/stop, battery) |
-| `WCONFIG.BIN` | watch settings, 88 bytes, not decoded |
+| `WCONFIG.BIN` | watch settings, 88 bytes, in clear: weight, age, sex, wrist, pool (see below) |
 | `WORKOUTS/WORKOUTS.REG` | plain text: device id, firmware `v1.0.2.1`, one line per workout: `swim, <start>, <id>, <distance>m` |
 | `WORKOUTS/WORKOUTS.SUM` | one 140-byte summary per workout |
 | `WORKOUTS/<id>.WRK` | one workout: sets and pool lengths |
@@ -130,13 +130,39 @@ correlation does. An earlier version of this document guessed stroke length in y
 
 It is not SWOLF (that would be around 30).
 
+## WCONFIG.BIN (2026-12-15, TASK-041)
+
+88 bytes, not scrambled, no header. Worked out from the old app's settings parser
+(`DeviceSettings.settingsFromFinisByteArray` in the FINIS Live 2.0.0 APK, read with the
+Android SDK's `dexdump`; it reads the same fields, in the same order, from a Bluetooth
+packet) and checked on both watches' files: the two agree on every field below, and the
+pool length matches the pool of every workout (20 m). This is the only place the old
+app's code was read.
+
+| bytes | content | values |
+| --- | --- | --- |
+| 0-1 | weight, u16, whole units | in the unit of byte 2 |
+| 2 | weight unit | 0 = kg, otherwise lb (the old app: `kg`, `lbs`) |
+| 3 | pool length, u8 | in the unit of byte 4 |
+| 4 | pool unit, ASCII | `M` metres, `Y` yards |
+| 5 | age in years, u8 | |
+| 6 | sex, ASCII | `M` male, `F` female (the old app: `M` male, anything else female) |
+| 7 | wrist, ASCII | `L` left, `R` right (the old app: `L` left, anything else right) |
+| 8-83 | not decoded: watch screens and their data fields (the two watches differ here) | |
+| 84-85 | u16, differs between the watches (a check value?) | |
+| 86-87 | `cd ab`: end mark | |
+
+In the Bluetooth packet the weight is big-endian at bytes 3-4 and the other fields follow
+at 5-10; in the file it is little-endian from byte 0. The lb unit has not been seen on a
+watch: the owner's watches use kg.
+
 ## Still open
 
 - Confirm event field 28 as stroke rate, e.g. against a workout with a known screen
   from the old app.
 - Summary offset 56; event offset 24 (a small integer that differs by stroke:
   backstroke about 4, freestyle 5, breaststroke 6, butterfly 7).
-- `.RAW` sensor records and `WCONFIG.BIN`.
+- `.RAW` sensor records; `WCONFIG.BIN` bytes 8-83 (below).
 
 ## Second watch and irregularities (2026-12-08)
 
