@@ -223,3 +223,56 @@ describe('Deleted workouts (INC-6, ADR-022)', () => {
     await assertFails(setDoc(doc(other, `users/${OWNER}/deleted/x`), mark))
   })
 })
+
+describe('Watch values and weight tracking (INC-9 part 2, ADR-027)', () => {
+  const me = `users/${OWNER}`
+  const values = { weight: 72, weightUnit: 'kg', age: 43, sex: 'female', wrist: 'right', readAt: 1765800000000 }
+  const point = { at: 1765800000000, weight: 72, weightUnit: 'kg', weightKg: 72, age: 43, sex: 'female', deviceId: '0a0b0c0d1122334455667788' }
+  const pointPath = `${me}/weights/1765800000000`
+
+  it('owner saves watch values, the new reminder answers and switches', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertSucceeds(setDoc(doc(db, me), { watchValues: { '0a0b0c0d1122334455667788': values } }, { merge: true }))
+    await assertSucceeds(setDoc(doc(db, me), { reminders: { ageDone: 1765800000000, ageLater: '2026-12-15', watchesDone: 1, watchesLater: '2026-12-15' } }, { merge: true }))
+    await assertSucceeds(setDoc(doc(db, me), { settings: { reminders: { age: false, watches: true } } }, { merge: true }))
+  })
+
+  it('refuses watch values that are not a map, unknown reminder keys and bad days', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertFails(setDoc(doc(db, me), { watchValues: 'x' }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { reminders: { ageLater: '15.12.2026' } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { reminders: { other: 1 } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { settings: { reminders: { age: 'yes' } } }, { merge: true }))
+  })
+
+  it('owner adds and deletes a weight point; it cannot be changed', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertSucceeds(setDoc(doc(db, pointPath), point))
+    await assertSucceeds(getDoc(doc(db, pointPath)))
+    await assertFails(setDoc(doc(db, pointPath), { ...point, weight: 71 }))
+    await assertSucceeds(deleteDoc(doc(db, pointPath)))
+  })
+
+  it('refuses a weight point with a wrong key, a missing field or bad values', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertFails(setDoc(doc(db, `${me}/weights/1`), point))
+    const noDevice: Record<string, unknown> = { ...point }
+    delete noDevice.deviceId
+    await assertFails(setDoc(doc(db, pointPath), noDevice))
+    await assertFails(setDoc(doc(db, pointPath), { ...point, weightUnit: 'stone' }))
+    await assertFails(setDoc(doc(db, pointPath), { ...point, weight: 0 }))
+    await assertFails(setDoc(doc(db, pointPath), { ...point, sex: 'x' }))
+    await assertFails(setDoc(doc(db, pointPath), { ...point, extra: true }))
+  })
+
+  it('another user cannot read or write the weight tracking', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), pointPath), point)
+    })
+    const other = env.authenticatedContext(OTHER).firestore()
+    await assertFails(getDoc(doc(other, pointPath)))
+    await assertFails(setDoc(doc(other, `${me}/weights/1765800000001`), { ...point, at: 1765800000001 }))
+    await assertFails(deleteDoc(doc(other, pointPath)))
+    await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), pointPath)))
+  })
+})

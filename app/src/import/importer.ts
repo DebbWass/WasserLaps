@@ -3,16 +3,23 @@
 // browser, skips workouts already in the account, and saves each new one in one batch with
 // its debug copy. One import also keeps WORKOUTS.SUM, .REG and LOG.TXT for 3 months.
 // Workouts the owner deleted are skipped and listed, unless asked for again (ADR-022).
+// Every import also reads the watch's settings (WCONFIG.BIN) and keeps the decoded values
+// and the weight tracking (CR-005, ADR-027).
 import {
   Bytes,
   collection,
   doc,
   getDocsFromServer,
+  limit,
+  orderBy,
+  query,
   setDoc,
   writeBatch,
   type Firestore,
 } from 'firebase/firestore'
+import { readConfig } from '../decoder/config'
 import { DecodeError, decodeWatch, type WatchFile } from '../decoder/decoder'
+import { addsPoint, parseWeightPoint, pointOf, valuesOf, type WatchValues } from '../profile/watch'
 import { workoutDocs } from './workoutDocs'
 
 /** A file from the folder picker: its path inside the chosen folder and a way to read it. */
@@ -38,6 +45,13 @@ export interface ImportReport {
   /** The WORKOUTS folder itself was chosen, so LOG.TXT beside it could not be read and the
    *  import's debug copy has no log (BUG-002). */
   logOutsideChoice: boolean
+  /** The watch's settings as read now (ADR-027); null when not read. */
+  watch: WatchValues | null
+  /** A point was added to the weight tracking. */
+  weightSaved: boolean
+  /** Why the watch's settings were not read: the WORKOUTS folder itself was chosen, or the
+   *  file could not be read or saved. null when read, or when the folder has no such file. */
+  watchProblem: 'workoutsChosen' | 'unreadable' | null
 }
 
 export type Progress = { phase: 'reading' } | { phase: 'saving'; done: number; total: number; found: number; alreadyImported: number }
@@ -47,15 +61,24 @@ export class WrongFolderError extends Error {}
 const WANTED = /(^|[\\/])WORKOUTS[\\/][^\\/]+\.(WRK|SUM|REG)$/i
 const segments = (p: string) => p.split(/[\\/]/)
 
-/** The files to read: the WORKOUTS/ folder's .WRK, .SUM, .REG and the LOG.TXT beside it.
- *  `workoutsChosen`: the WORKOUTS folder itself was chosen and LOG.TXT is not among the
- *  files, because the browser only gives the chosen folder's files (BUG-002). */
-export function filesToRead(files: PickedFile[]): { workouts: PickedFile[]; log: PickedFile | undefined; workoutsChosen: boolean } {
+/** The files to read: the WORKOUTS/ folder's .WRK, .SUM, .REG and the LOG.TXT and
+ *  WCONFIG.BIN beside it. `workoutsChosen`: the WORKOUTS folder itself was chosen, so the
+ *  files beside it are not among the files: the browser only gives the chosen folder's
+ *  files (BUG-002). */
+export function filesToRead(files: PickedFile[]): {
+  workouts: PickedFile[]
+  log: PickedFile | undefined
+  config: PickedFile | undefined
+  workoutsChosen: boolean
+} {
   const workouts = files.filter((f) => WANTED.test(f.path))
   const dir = workouts[0] ? segments(workouts[0].path).slice(0, -2).join('/') : null
-  const log = dir === null ? undefined : files.find((f) => segments(f.path).slice(0, -1).join('/') === dir && /^LOG\.TXT$/i.test(segments(f.path).pop() ?? ''))
+  const beside = (name: RegExp) =>
+    dir === null ? undefined : files.find((f) => segments(f.path).slice(0, -1).join('/') === dir && name.test(segments(f.path).pop() ?? ''))
+  const log = beside(/^LOG\.TXT$/i)
+  const config = beside(/^WCONFIG\.BIN$/i)
   // dir is '' only when the paths start with WORKOUTS/, that is when that folder was chosen.
-  return { workouts, log, workoutsChosen: dir === '' && !log }
+  return { workouts, log, config, workoutsChosen: dir === '' && !log && !config }
 }
 
 export function failureKind(reason: string): FailureKind {
@@ -75,7 +98,7 @@ export async function runImport(
   restore: readonly string[] = [],
 ): Promise<ImportReport> {
   onProgress({ phase: 'reading' })
-  const { workouts: picked, log, workoutsChosen } = filesToRead(files)
+  const { workouts: picked, log, config, workoutsChosen } = filesToRead(files)
   if (!picked.length) throw new WrongFolderError()
   const watchFiles: WatchFile[] = await Promise.all(picked.map(async (f) => ({ path: f.path, bytes: new Uint8Array(await f.read()) })))
 
@@ -109,6 +132,9 @@ export async function runImport(
       .map((w) => ({ key: w.key, start: w.summary.start, distanceM: w.summary.distanceM })),
     newWatch: decoded.deviceId !== null && !knownDevices.has(decoded.deviceId),
     logOutsideChoice: false,
+    watch: null,
+    weightSaved: false,
+    watchProblem: workoutsChosen ? 'workoutsChosen' : null,
   }
 
   const progress = (done: number) =>
@@ -150,5 +176,27 @@ export async function runImport(
       files,
     }).catch(() => {}) // the debug copy is a convenience; the workouts are already saved
   }
+  if (config && decoded.deviceId) await readWatch(db, uid, decoded.deviceId, config, now, report)
   return report
+}
+
+/**
+ * Reads WCONFIG.BIN and keeps its values for this watch; adds a point to the weight
+ * tracking when the rule says so (ADR-027). The workouts are saved already: a problem here
+ * only shows a note in the report.
+ */
+async function readWatch(db: Firestore, uid: string, deviceId: string, config: PickedFile, now: number, report: ImportReport) {
+  try {
+    const values = valuesOf(readConfig(new Uint8Array(await config.read())), now)
+    await setDoc(doc(db, 'users', uid), { watchValues: { [deviceId]: values } }, { merge: true })
+    report.watch = values
+    const weights = collection(db, 'users', uid, 'weights')
+    const last = (await getDocsFromServer(query(weights, orderBy('at', 'desc'), limit(1)))).docs[0]
+    if (addsPoint(last ? parseWeightPoint(last.data()) : null, values, now)) {
+      await setDoc(doc(weights, String(now)), pointOf(values, deviceId, now))
+      report.weightSaved = true
+    }
+  } catch {
+    report.watchProblem = 'unreadable'
+  }
 }

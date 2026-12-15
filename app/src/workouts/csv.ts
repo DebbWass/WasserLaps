@@ -1,8 +1,11 @@
-// CSV export of all workouts, sets and lengths (REQ-015, ADR-022): three files, UTF-8 with
+// CSV export of all workouts, sets and lengths (REQ-015, ADR-022), and the weight tracking
+// (ADR-027, a fourth file when there is any): UTF-8 with
 // a byte-order mark so Excel reads Hebrew, headers in the app's language with the unit,
 // values in the chosen units, times in seconds as plain numbers. Pace, SWOLF and distance
 // per stroke come from the same code as the screens.
 import { distanceIn, type Units } from '../decoder/metrics'
+import { localIso } from './progress'
+import type { WeightPoint } from '../profile/watch'
 import type { DetailDoc } from '../import/workoutDocs'
 import { measureOf } from './progress'
 import { setRows, swimMeasure, type PartStroke } from './sets'
@@ -34,6 +37,7 @@ export function csvFiles(
   units: Units,
   t: Translate,
   watchName: (deviceId: string) => string,
+  weights: readonly WeightPoint[] = [],
 ): CsvFile[] {
   const u = t(`units.${units}`)
   const h = (key: string) => t(`csv.${key}`, { unit: u })
@@ -87,9 +91,18 @@ export function csvFiles(
       })
     }
   }
-  return [
+  const files = [
     { name: 'workouts.csv', text: table(ws) },
     { name: 'sets.csv', text: table(ss) },
     { name: 'lengths.csv', text: table(ls) },
   ]
+  if (weights.length) {
+    const wt: string[][] = [[h('date'), h('time'), h('watch'), h('weight'), h('weightUnit'), h('weightKg'), h('age'), h('sex')]]
+    for (const p of [...weights].sort((a, b) => a.at - b.at)) {
+      const at = localIso(new Date(p.at))
+      wt.push([at.slice(0, 10), at.slice(11, 16), watchName(p.deviceId), String(p.weight), p.weightUnit, num(p.weightKg, 1), String(p.age), t(`profile.watch.${p.sex}`)])
+    }
+    files.push({ name: 'weights.csv', text: table(wt) })
+  }
+  return files
 }

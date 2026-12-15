@@ -24,6 +24,7 @@ describe('filesToRead', () => {
       'watch1/WORKOUTS/WORKOUTS.REG',
     ])
     expect(r.log?.path).toBe('watch1/LOG.TXT')
+    expect(r.config?.path).toBe('watch1/WCONFIG.BIN')
     expect(r.workoutsChosen).toBe(false)
   })
 
@@ -36,6 +37,11 @@ describe('filesToRead', () => {
     const root = filesToRead([picked('LOG.TXT'), picked('WORKOUTS/00000002.WRK')])
     expect(root.log?.path).toBe('LOG.TXT')
     expect(root.workoutsChosen).toBe(false)
+    // A drive root with the watch's settings but no log is not taken for the WORKOUTS folder.
+    const noLog = filesToRead([picked('WCONFIG.BIN'), picked('WORKOUTS/00000002.WRK')])
+    expect(noLog.config?.path).toBe('WCONFIG.BIN')
+    expect(noLog.workoutsChosen).toBe(false)
+    expect(chosen.config).toBeUndefined()
     expect(filesToRead([picked('Photos/IMG_1.JPG'), picked('Photos/a.WRK')]).workouts).toHaveLength(0)
   })
 })

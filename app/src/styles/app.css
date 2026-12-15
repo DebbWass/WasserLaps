@@ -1478,3 +1478,34 @@ button.link {
 .photo-choices .link {
   min-block-size: 44px;
 }
+
+/* INC-9 part 2 (ADR-027): the watch's values on the profile, the weight card on Progress. */
+.watch-values dl {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+
+.watch-values dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem;
+  border-block-end: 1px solid var(--border);
+}
+
+.watch-values dt {
+  color: var(--text-muted);
+}
+
+.watch-values dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.watch-values .note.warn {
+  margin-block: 0.75rem 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+}

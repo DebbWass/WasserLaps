@@ -65,7 +65,7 @@ async function signOutSafely() {
   window.location.assign('/sign-in')
 }
 
-/** Settings › Data: all workouts, sets and lengths as one ZIP of three CSV files (REQ-015). */
+/** Settings › Data: all workouts, sets and lengths, and the weight tracking (ADR-027), as one ZIP of CSV files (REQ-015). */
 function Data() {
   const { t } = useTranslation()
   const { user } = useAuth()
@@ -168,6 +168,14 @@ function ReminderSwitches() {
       <label className="switch-row">
         <input type="checkbox" role="switch" checked={switches.weight} onChange={(e) => setSwitch('weight', e.target.checked)} />
         <span>{t('reminders.switchWeight')}</span>
+      </label>
+      <label className="switch-row">
+        <input type="checkbox" role="switch" checked={switches.age} onChange={(e) => setSwitch('age', e.target.checked)} />
+        <span>{t('reminders.switchAge')}</span>
+      </label>
+      <label className="switch-row">
+        <input type="checkbox" role="switch" checked={switches.watches} onChange={(e) => setSwitch('watches', e.target.checked)} />
+        <span>{t('reminders.switchWatches')}</span>
       </label>
       <p className="muted hint">{t('reminders.hint')}</p>
     </section>

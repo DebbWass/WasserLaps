@@ -93,7 +93,7 @@ test.describe('on the PC', () => {
     expect(await list(request, `users/${uid}/workouts`)).toHaveLength(3)
   })
 
-  test('choosing the WORKOUTS folder itself imports and says LOG.TXT was not kept (BUG-002)', async ({ page, request }, info) => {
+  test('choosing the WORKOUTS folder itself imports and says the log and settings were not read (BUG-002, ADR-027)', async ({ page, request }, info) => {
     const { uid } = await start(page, request, info)
     const a = simpleWorkout('00000001', 1568012152)
     const root = watchFolder('inner', { '00000001.WRK': wrkFile(a), 'WORKOUTS.SUM': sumFile([a]), 'LOG.TXT': new TextEncoder().encode('log\n') })
@@ -101,7 +101,7 @@ test.describe('on the PC', () => {
     await expect(page.getByRole('heading', { name: 'Import finished' })).toBeVisible()
     await expect(page.locator('.stat').nth(0)).toContainText('1')
     await expect(page.locator('.log-outside')).toHaveText(
-      "The WORKOUTS folder was chosen, so the watch's log (LOG.TXT) beside it was not kept for troubleshooting. The workouts were saved as usual. Next time, choose the watch's drive itself.",
+      "The WORKOUTS folder was chosen, so the watch's log (LOG.TXT) and settings (weight and age) beside it were not read. The workouts were saved as usual. Next time, choose the watch's drive itself.",
     )
     const imports = await list(request, `users/${uid}/imports`)
     expect(Object.keys((imports[0]!.fields.files as { mapValue: { fields: object } }).mapValue.fields)).toEqual(['WORKOUTS.SUM'])

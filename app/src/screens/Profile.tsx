@@ -3,13 +3,17 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { AvatarArt, ProfilePicture } from '../profile/Avatar'
 import { smallPhoto } from '../profile/photo'
-import { ageOn, AVATARS, isDate, localDate, NAME_MAX, type Profile as ProfileData } from '../profile/profile'
+import { ageDiffers, ageOn, AVATARS, isDate, localDate, NAME_MAX, type Profile as ProfileData } from '../profile/profile'
 import { useProfile } from '../profile/ProfileContext'
+import { localIso } from '../workouts/progress'
+import { currentWatch } from '../profile/watch'
+import { useFormat } from '../workouts/useFormat'
 import { ChevronStart } from '../ui/icons'
 
 // SC-09 Profile (CR-005, wireframe approved 2026-12-15, ADR-025): name, photo or avatar,
 // birth date and the age worked out from it. Everything is saved at once, no save button.
-// The values the watch keeps (weight, sex, wrist) come in part 2, after TASK-041.
+// Part 2 (ADR-027): the values the watch keeps (weight, age, sex, wrist), shown only: they
+// are changed on the watch and read at every import.
 
 function Photo({ profile }: { profile: ProfileData }) {
   const { t } = useTranslation()
@@ -147,6 +151,53 @@ function Details({ profile }: { profile: ProfileData }) {
   )
 }
 
+function FromWatch({ profile }: { profile: ProfileData }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const { watches } = useProfile()
+  const current = currentWatch(watches)
+  const today = localDate(new Date())
+  if (!current) {
+    return (
+      <section className="card watch-values" aria-labelledby="from-watch">
+        <h2 id="from-watch" className="card-title">
+          {t('profile.watch.title')}
+        </h2>
+        <p className="muted">{t('profile.watch.none')}</p>
+      </section>
+    )
+  }
+  const v = current.values
+  const age = ageDiffers(profile, v, today)
+  const rows: [string, string][] = [
+    [t('profile.watch.weight'), f.weight(v.weight, v.weightUnit)],
+    [t('profile.watch.age'), String(v.age)],
+    [t('profile.watch.sex'), t(`profile.watch.${v.sex}`)],
+    [t('profile.watch.wrist'), t(`profile.watch.${v.wrist}`)],
+  ]
+  return (
+    <section className="card watch-values" aria-labelledby="from-watch">
+      <h2 id="from-watch" className="card-title">
+        {t('profile.watch.title')}
+      </h2>
+      <dl>
+        {rows.map(([k, value]) => (
+          <div key={k}>
+            <dt>{k}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {age !== null && (
+        <p className="note warn" role="status">
+          {t('profile.watch.ageDiffers', { age })}
+        </p>
+      )}
+      <p className="muted hint">{t('profile.watch.source', { watch: f.watch(current.deviceId), date: f.date(localIso(new Date(v.readAt))) })}</p>
+    </section>
+  )
+}
+
 export function Profile() {
   const { t } = useTranslation()
   const { profile } = useProfile()
@@ -160,6 +211,7 @@ export function Profile() {
         <div className="profile">
           <Photo profile={profile} />
           <Details profile={profile} />
+          <FromWatch profile={profile} />
         </div>
       ) : (
         <p className="muted" aria-busy="true">

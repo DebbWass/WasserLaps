@@ -141,3 +141,31 @@ export function simpleWorkout(id = '00000001', startEpoch = 1568012152): FakeWor
 export function folder(files: Record<string, Uint8Array>, root = 'E:'): WatchFile[] {
   return Object.entries(files).map(([name, bytes]) => ({ path: `${root}/WORKOUTS/${name}`, bytes }))
 }
+
+export interface FakeConfig {
+  weight?: number
+  lb?: boolean
+  pool?: number
+  poolUnit?: string
+  age?: number
+  sex?: string
+  wrist?: string
+}
+
+/** A made-up WCONFIG.BIN (docs/FORMAT.md): 72 kg, 43, female, right wrist, 25 m by default. */
+export function configFile(f: FakeConfig = {}): Uint8Array {
+  const b = new Uint8Array(88)
+  const weight = f.weight ?? 72
+  b[0] = weight & 0xff
+  b[1] = weight >> 8
+  b[2] = f.lb ? 1 : 0
+  b[3] = f.pool ?? 25
+  b[4] = (f.poolUnit ?? 'M').charCodeAt(0)
+  b[5] = f.age ?? 43
+  b[6] = (f.sex ?? 'F').charCodeAt(0)
+  b[7] = (f.wrist ?? 'R').charCodeAt(0)
+  b[86] = 0xcd
+  b[87] = 0xab
+  return b
+}
+

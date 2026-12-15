@@ -17,7 +17,7 @@ function useLeftovers(uid: string | undefined): boolean {
   useEffect(() => {
     if (!uid) return
     const { db } = firebase()
-    const stops = ['imports', 'deleted'].map((name) =>
+    const stops = ['imports', 'deleted', 'weights'].map((name) =>
       onSnapshot(
         query(collection(db, 'users', uid, name), limit(1)),
         (snap) => setLeft((l) => ({ ...l, [name]: !snap.empty })),

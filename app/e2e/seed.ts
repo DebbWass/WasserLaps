@@ -102,3 +102,28 @@ export async function seedDetail(request: APIRequestContext, uid: string, startE
   const r = await request.patch(`${FIRESTORE}/users/${uid}/workouts/${DEVICE}_${startEpoch}/detail/data`, { headers: OWNER, data: { fields } })
   expect(r.ok(), await r.text()).toBe(true)
 }
+
+/** Sets fields of users/{uid} without touching the others (rules bypassed, as the app would write them). */
+export async function patchUser(request: APIRequestContext, uid: string, fields: Record<string, Value>) {
+  const paths = (o: Record<string, Value>, prefix = ''): string[] =>
+    Object.entries(o).flatMap(([k, v]) =>
+      typeof v === 'object' && !Array.isArray(v) ? paths(v as Record<string, Value>, `${prefix}${k}.`) : [`${prefix}${k}`],
+    )
+  const mask = paths(fields).map((p) => `updateMask.fieldPaths=${encodeURIComponent(p)}`).join('&')
+  const data = { fields: Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, encode(v)])) }
+  const r = await request.patch(`${FIRESTORE}/users/${uid}?${mask}`, { headers: OWNER, data })
+  expect(r.ok(), await r.text()).toBe(true)
+}
+
+export async function userField(request: APIRequestContext, uid: string, path: string[]): Promise<unknown> {
+  const r = await request.get(`${FIRESTORE}/users/${uid}`, { headers: OWNER })
+  if (!r.ok()) return undefined
+  let v: unknown = (await r.json()) as unknown
+  v = (v as { fields?: unknown }).fields
+  for (const p of path) {
+    const f = (v as Record<string, Record<string, unknown>> | undefined)?.[p]
+    if (!f) return undefined
+    v = f.mapValue ? (f.mapValue as { fields?: unknown }).fields : (f.stringValue ?? f.integerValue ?? f.booleanValue)
+  }
+  return v
+}

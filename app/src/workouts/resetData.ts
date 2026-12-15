@@ -1,6 +1,7 @@
 // Reset data (REQ-020, ADR-024): deletes every workout of the account with its sets,
-// lengths and debug copy, then the import records, then the record of deleted workouts.
-// The account and users/{uid} (settings, watch names) stay. Run again after a stop, it
+// lengths and debug copy, then the import records, the record of deleted workouts and the
+// weight tracking (ADR-027). The account and users/{uid} (settings, watch names, profile,
+// the watch's current values) stay. Run again after a stop, it
 // carries on with whatever is left.
 import { collection, doc, getDocsFromServer, writeBatch, type Firestore } from 'firebase/firestore'
 
@@ -70,7 +71,7 @@ export async function resetData(db: Firestore, uid: string, onProgress: (p: Rese
       progress.done = Math.min(i + PER_BATCH, workouts.length)
       onProgress({ ...progress })
     }
-    for (const name of ['imports', 'deleted']) {
+    for (const name of ['imports', 'deleted', 'weights']) {
       const refs = (await getDocsFromServer(collection(db, 'users', uid, name))).docs.map((d) => d.ref)
       for (let i = 0; i < refs.length; i += RECORDS_PER_BATCH) {
         const batch = writeBatch(db)

@@ -5,9 +5,13 @@ import { BarElement, CategoryScale, Chart, LinearScale, LineElement, PointElemen
 import { Bar, Line } from 'react-chartjs-2'
 import { distanceIn } from '../decoder/metrics'
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Equal } from '../ui/icons'
+import { useWeights } from '../profile/useWeights'
+import { weightIn, type WeightPoint } from '../profile/watch'
 import {
   average,
   inPeriod,
+  localIso,
+  periodStart,
   LOWER_IS_BETTER,
   MEASURES,
   MIN_STROKE_M,
@@ -27,7 +31,8 @@ import { OfflineBanner } from './Workouts'
 
 // SC-08 Progress (wireframe approved 2026-12-14, ADR-020; CR-003): period, stroke and pool
 // pickers kept in the address; pace, SWOLF, distance per stroke and strokes per length over
-// time, one point per workout; training volume per month or week.
+// time, one point per workout; training volume per month or week. Weight over time from
+// the watch's settings, following the period only (ADR-027).
 
 Chart.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Tooltip)
 
@@ -260,6 +265,74 @@ function VolumeCard(props: { by: Bucketing; onBy: (b: Bucketing) => void; bucket
   )
 }
 
+/** The weight tracking in the chosen period (ADR-027): no better or worse direction. */
+function WeightCard({ points, period, now, colours }: { points: WeightPoint[]; period: (typeof PERIODS)[number]; now: Date; colours: Colours }) {
+  const { t } = useTranslation()
+  const f = useFormat()
+  const latestAll = points[points.length - 1]!
+  const unit = latestAll.weightUnit
+  const from = periodStart(period, now)
+  const shown = points.filter((p) => from === null || localIso(new Date(p.at)) >= from)
+  const day = (p: WeightPoint) => f.date(localIso(new Date(p.at)))
+  const title = t('progress.weight.title')
+
+  if (!shown.length) {
+    return (
+      <section className="card progress-card weight-card" aria-label={title}>
+        <h2 className="card-title">{title}</h2>
+        <p className="muted">{t('progress.weight.none', { date: day(latestAll), latest: f.weight(weightIn(latestAll, unit), unit) })}</p>
+      </section>
+    )
+  }
+  const first = shown[0]!
+  const latest = shown[shown.length - 1]!
+  const value = (p: WeightPoint) => weightIn(p, unit)
+  const change = Math.round((value(latest) - value(first)) * 10) / 10
+  const options: ChartOptions<'line'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    layout: { padding: { right: 28 } },
+    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: colours.muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 4, autoSkipPadding: 16 } },
+      y: { grid: { color: colours.grid }, grace: 1, ticks: { color: colours.muted, maxTicksLimit: 5, callback: (v) => f.num(Number(v), Number.isInteger(Number(v)) ? 0 : 1) } },
+    },
+  }
+  const data = {
+    labels: shown.map(day),
+    datasets: [{ data: shown.map(value), borderColor: colours.line, backgroundColor: colours.line, borderWidth: 2, pointRadius: 3 }],
+  }
+  return (
+    <section className="card progress-card weight-card" aria-label={title}>
+      <h2 className="card-title">{title}</h2>
+      <p className="headline">
+        <strong>{f.weight(value(latest), unit)}</strong>
+      </p>
+      {shown.length === 1 ? (
+        <p className="muted small">{t('progress.weight.one')}</p>
+      ) : (
+        <>
+          <p className="muted small">
+            {change === 0
+              ? t('progress.weight.same', { date: day(first) })
+              : t(change > 0 ? 'progress.weight.up' : 'progress.weight.down', { value: f.weight(Math.abs(change), unit), date: day(first) })}
+          </p>
+          <div className="chart">
+            <Line
+              data={data}
+              options={options}
+              role="img"
+              aria-label={t('progress.weight.chartLabel', { count: shown.length, from: day(first), to: day(latest), latest: f.weight(value(latest), unit) })}
+            />
+          </div>
+        </>
+      )}
+      <p className="muted small">{t('progress.weight.hint')}</p>
+    </section>
+  )
+}
+
 export function Progress() {
   const { t, i18n } = useTranslation()
   const { workouts, error } = useWorkouts()
@@ -267,6 +340,7 @@ export function Progress() {
   const f = useFormat()
   const colours = useColours()
   const [now] = useState(() => new Date())
+  const weights = useWeights()
 
   if (!workouts) {
     return (
@@ -324,6 +398,7 @@ export function Progress() {
   const charts = MEASURES.map((m) => ({ m, points: series(list, m, tab, poolM, f.units) }))
   const strokeName = t(`workout.tabs.${tab}`).toLocaleLowerCase(i18n.language)
   const reset = `${period}|${tab}|${poolM}|${f.units}`
+  const weightCard = weights?.length ? <WeightCard points={weights} period={period} now={now} colours={colours} /> : null
 
   return (
     <>
@@ -344,7 +419,10 @@ export function Progress() {
       </div>
 
       {!list.length ? (
-        <p className="card">{t('progress.emptyPeriod', { date: f.date(newest.start) })}</p>
+        <>
+          <p className="card">{t('progress.emptyPeriod', { date: f.date(newest.start) })}</p>
+          {weightCard && <div className="progress-grid">{weightCard}</div>}
+        </>
       ) : (
         <>
           <p className="muted summary">
@@ -371,6 +449,7 @@ export function Progress() {
               count={list.length}
               colours={colours}
             />
+            {weightCard}
           </div>
         </>
       )}

@@ -77,3 +77,21 @@ describe.skipIf(watches.length < 2)("the owner's workouts", () => {
     expect(ls!).toContain('2019-10-15,16:37,11,1,פרפר,29.8,10,39.8')
   })
 })
+
+describe('weights.csv (ADR-027)', () => {
+  it('is added only when there is weight tracking, oldest first, in the watch\'s unit and in kg', () => {
+    const w = make(1568012152)
+    expect(csvFiles([w], new Map(), 'm', en, () => 'W').map((f) => f.name)).not.toContain('weights.csv')
+    const later = { at: new Date('2026-12-15T09:05:00').getTime(), weight: 165, weightUnit: 'lb' as const, weightKg: 74.8, age: 44, sex: 'male' as const, deviceId: 'B' }
+    const first = { at: new Date('2026-11-15T08:00:00').getTime(), weight: 72, weightUnit: 'kg' as const, weightKg: 72, age: 43, sex: 'female' as const, deviceId: 'A' }
+    const file = csvFiles([w], new Map(), 'm', en, (id) => `Watch ${id}`, [later, first]).find((f) => f.name === 'weights.csv')!
+    expect(lines(file.text)).toEqual([
+      'Date,Time,Watch,Weight,Unit,Weight (kg),Age,Sex',
+      '2026-11-15,08:00,Watch A,72,kg,72,43,Female',
+      '2026-12-15,09:05,Watch B,165,lb,74.8,44,Male',
+    ])
+    const hebrew = csvFiles([w], new Map(), 'm', he, () => 'ש', [first]).find((f) => f.name === 'weights.csv')!
+    expect(lines(hebrew.text)[1]).toBe('2026-11-15,08:00,ש,72,kg,72,43,נקבה')
+  })
+})
+
