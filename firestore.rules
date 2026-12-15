@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Each user reads and writes only her own data under users/{uid}; everything else is
 // denied (NFR-002, AC-007). Tested by app/rules-tests. The user document's settings are
-// validated (INC-2), and so are imported workouts (INC-3).
+// validated (INC-2), and so are imported workouts (INC-3) and the profile (INC-9).
 service cloud.firestore {
   match /databases/{database}/documents {
     function isOwner(uid) {
@@ -13,15 +13,44 @@ service cloud.firestore {
     // write cannot leave the app unable to open (INC-2).
     function validSettings(s) {
       return s is map
-        && s.keys().hasOnly(['language', 'theme', 'units', 'watchNames'])
+        && s.keys().hasOnly(['language', 'theme', 'units', 'watchNames', 'reminders'])
         && (!('language' in s) || s.language in ['auto', 'he', 'en'])
         && (!('theme' in s) || s.theme in ['dark', 'light'])
         && (!('units' in s) || s.units in ['m', 'yd'])
-        && (!('watchNames' in s) || s.watchNames is map);
+        && (!('watchNames' in s) || s.watchNames is map)
+        && (!('reminders' in s) || (s.reminders is map
+          && s.reminders.keys().hasOnly(['birthday', 'weight'])
+          && (!('birthday' in s.reminders) || s.reminders.birthday is bool)
+          && (!('weight' in s.reminders) || s.reminders.weight is bool)));
+    }
+
+    // users/{uid}.profile (CR-005, ADR-025): name, birth date, and a photo that is either a
+    // built-in avatar or a small JPEG made in the browser (no Cloud Storage, CR-002).
+    function validProfile(p) {
+      return p is map
+        && p.keys().hasOnly(['name', 'birthDate', 'photo'])
+        && (!('name' in p) || (p.name is string && p.name.size() <= 60))
+        && (!('birthDate' in p) || (p.birthDate is string
+          && (p.birthDate == '' || p.birthDate.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))))
+        && (!('photo' in p) || (p.photo is string && p.photo.size() < 60000
+          && (p.photo == '' || p.photo.matches('avatar:[a-z]+')
+            || p.photo.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'))));
+    }
+
+    // users/{uid}.reminders: when each reminder was last answered.
+    function validReminders(r) {
+      return r is map
+        && r.keys().hasOnly(['birthdayDone', 'birthdayLater', 'weightMonth'])
+        && (!('birthdayDone' in r) || r.birthdayDone is int)
+        && (!('birthdayLater' in r) || (r.birthdayLater is string && r.birthdayLater.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')))
+        && (!('weightMonth' in r) || (r.weightMonth is string && r.weightMonth.matches('[0-9]{4}-[0-9]{2}')));
     }
 
     function validUser(d) {
-      return d.keys().hasOnly(['settings']) && (!('settings' in d) || validSettings(d.settings));
+      return d.keys().hasOnly(['settings', 'profile', 'reminders'])
+        && (!('settings' in d) || validSettings(d.settings))
+        && (!('profile' in d) || validProfile(d.profile))
+        && (!('reminders' in d) || validReminders(d.reminders));
     }
 
     function validWorkout(key, w) {

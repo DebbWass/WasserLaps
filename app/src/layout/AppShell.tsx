@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/AuthContext'
 import { firebase } from '../firebase/config'
 import { cleanupDebugCopies } from '../import/cleanup'
+import { ProfileProvider } from '../profile/ProfileContext'
 import { WorkoutsProvider } from '../workouts/WorkoutsContext'
 
 export function Wordmark() {
@@ -32,9 +33,11 @@ export function AppShell() {
         <Wordmark />
       </header>
       <main>
-        <WorkoutsProvider>
-          <Outlet />
-        </WorkoutsProvider>
+        <ProfileProvider>
+          <WorkoutsProvider>
+            <Outlet />
+          </WorkoutsProvider>
+        </ProfileProvider>
       </main>
       <nav className="nav" aria-label={t('nav.label')}>
         <NavLink to="/" end>

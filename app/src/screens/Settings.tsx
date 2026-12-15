@@ -2,10 +2,14 @@ import { signOut } from 'firebase/auth'
 import { clearIndexedDbPersistence, terminate, waitForPendingWrites } from 'firebase/firestore'
 import { useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { firebase } from '../firebase/config'
 import { usePrefs } from '../prefs/PrefsContext'
 import type { Prefs } from '../prefs/prefs'
+import { ProfilePicture } from '../profile/Avatar'
+import { useProfile } from '../profile/ProfileContext'
+import { ChevronEnd } from '../ui/icons'
 import { install, installState, subscribeInstall } from '../app/install'
 import { download, exportCsv } from '../workouts/exportCsv'
 import { shortId } from '../workouts/stats'
@@ -14,7 +18,8 @@ import { ResetData } from './ResetData'
 
 // SC-07 Settings (wireframe approved 2026-12-13, ADR-017): language and theme, units,
 // account. Every change applies at once and is saved to the account. Watches (INC-3); data
-// (CSV export) and install (INC-6, ADR-022); reset data (INC-8, ADR-024).
+// (CSV export) and install (INC-6, ADR-022); reset data (INC-8, ADR-024); profile entry and
+// reminder switches (INC-9, ADR-025).
 
 interface Choice<K extends keyof Prefs> {
   value: Prefs[K]
@@ -132,6 +137,43 @@ function Install() {
   )
 }
 
+/** The way into the profile (ADR-025): picture, name, and what is there. */
+function ProfileEntry() {
+  const { t } = useTranslation()
+  const { profile } = useProfile()
+  const name = profile?.name ?? ''
+  return (
+    <Link to="/settings/profile" className="card profile-entry">
+      <ProfilePicture photo={profile?.photo ?? ''} name={name} size={48} />
+      <span className="profile-entry-text">
+        <strong>{name || t('screen.profile')}</strong>
+        <span className="muted">{name ? t('profile.entry') : t('profile.entryEmpty')}</span>
+      </span>
+      <ChevronEnd size={20} />
+    </Link>
+  )
+}
+
+/** Settings › Reminders: each kind can be turned off (ADR-025). */
+function ReminderSwitches() {
+  const { t } = useTranslation()
+  const { switches, setSwitch } = useProfile()
+  return (
+    <section className="card">
+      <h2 className="card-title">{t('reminders.title')}</h2>
+      <label className="switch-row">
+        <input type="checkbox" role="switch" checked={switches.birthday} onChange={(e) => setSwitch('birthday', e.target.checked)} />
+        <span>{t('reminders.switchBirthday')}</span>
+      </label>
+      <label className="switch-row">
+        <input type="checkbox" role="switch" checked={switches.weight} onChange={(e) => setSwitch('weight', e.target.checked)} />
+        <span>{t('reminders.switchWeight')}</span>
+      </label>
+      <p className="muted hint">{t('reminders.hint')}</p>
+    </section>
+  )
+}
+
 /** Watches seen in imports, each with a name the owner may give it (CR-001). */
 function Watches() {
   const { t } = useTranslation()
@@ -171,6 +213,7 @@ export function Settings() {
   return (
     <>
       <h1>{t('screen.settings')}</h1>
+      <ProfileEntry />
       <div className="settings-grid">
         <section className="card">
           <Choices
@@ -202,6 +245,7 @@ export function Settings() {
           />
           <p className="muted hint">{t('settings.unitsHint')}</p>
         </section>
+        <ReminderSwitches />
         <Watches />
         <Data />
         <Install />

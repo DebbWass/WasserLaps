@@ -17,7 +17,8 @@
     "workout": "Workout",
     "settings": "Settings",
     "notFound": "Page not found",
-    "progress": "Progress"
+    "progress": "Progress",
+    "profile": "Profile"
   },
   "settings": {
     "language": "Language",
@@ -305,7 +306,7 @@
   },
   "reset": {
     "title": "Reset data",
-    "what": "Deletes every workout in the account: {{counts}}, with the debug copies and import records. Settings and the account stay.",
+    "what": "Deletes every workout in the account: {{counts}}, with the debug copies and import records. Settings, the profile and the account stay.",
     "leftovers": "There are no workouts, but records of earlier imports and deletions are left. Resetting deletes them too.",
     "none": "There is no data to delete.",
     "button": "Reset data…",
@@ -322,5 +323,42 @@
     "done": "All data was deleted. Settings were kept.",
     "stopped": "Deleting stopped: {{done}} of {{total}} workouts deleted. Check the connection and try again; it carries on from there.",
     "continue": "Continue deleting"
+  },
+  "profile": {
+    "loading": "Loading the profile…",
+    "entry": "Profile",
+    "entryEmpty": "Add a name, a photo and a birth date",
+    "name": "Name",
+    "birthDate": "Birth date",
+    "birthFuture": "This date is in the future. Check it.",
+    "age": "Age:",
+    "private": "The name, date and photo are kept in the account only and shown only there.",
+    "changePhoto": "Change photo",
+    "photoFromDevice": "Choose a picture from the device",
+    "photoBusy": "Preparing the picture…",
+    "photoFailed": "The picture could not be read. Try another one.",
+    "orAvatar": "Or an avatar:",
+    "removePhoto": "Remove the photo",
+    "avatar": {
+      "wave": "Wave",
+      "drop": "Drop",
+      "fish": "Fish",
+      "star": "Star",
+      "sun": "Sun",
+      "moon": "Moon"
+    }
+  },
+  "reminders": {
+    "title": "Reminders",
+    "switchBirthday": "Birthday: update the age on the watch",
+    "switchWeight": "Monthly question about weight",
+    "hint": "Reminders show at the top of the workout list when the app opens.",
+    "birthdayTitle": "Happy birthday!",
+    "birthdayBody": "Hip hip hooray, another year older. Update the age on the watch to {{age}}.",
+    "weightTitle": "Has your weight changed?",
+    "weightBody": "If so, update it on the watch.",
+    "done": "Done",
+    "later": "Later",
+    "gotIt": "Got it"
   }
 }

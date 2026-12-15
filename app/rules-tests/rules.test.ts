@@ -116,6 +116,40 @@ describe('Settings document (INC-2)', () => {
   })
 })
 
+describe('Profile and reminders (INC-9, CR-005)', () => {
+  const me = `users/${OWNER}`
+  const jpeg = 'data:image/jpeg;base64,' + 'A'.repeat(20_000)
+
+  it('owner saves a profile, reminder switches and reminder answers', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertSucceeds(setDoc(doc(db, me), { profile: { name: 'Dana', birthDate: '1983-04-17', photo: jpeg } }, { merge: true }))
+    await assertSucceeds(setDoc(doc(db, me), { profile: { photo: 'avatar:fish' } }, { merge: true }))
+    await assertSucceeds(setDoc(doc(db, me), { profile: { name: '', birthDate: '', photo: '' } }, { merge: true }))
+    await assertSucceeds(setDoc(doc(db, me), { settings: { reminders: { birthday: false, weight: true } } }, { merge: true }))
+    await assertSucceeds(setDoc(doc(db, me), { reminders: { birthdayDone: 2026, birthdayLater: '2026-12-15', weightMonth: '2026-12' } }, { merge: true }))
+  })
+
+  it('wrong values, unknown fields and a large or foreign picture are refused', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertFails(setDoc(doc(db, me), { profile: { name: 'x'.repeat(61) } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { profile: { birthDate: '17.04.1983' } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { profile: { weight: 70 } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { profile: { photo: 'data:image/jpeg;base64,' + 'A'.repeat(60_000) } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { profile: { photo: 'data:image/svg+xml;base64,AAAA' } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { profile: { photo: 'https://example.com/me.jpg' } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { settings: { reminders: { birthday: 'yes' } } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { settings: { reminders: { push: true } } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { reminders: { weightMonth: 'December' } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { reminders: { birthdayDone: '2026' } }, { merge: true }))
+  })
+
+  it('another user can neither read nor change them', async () => {
+    const db = env.authenticatedContext(OTHER).firestore()
+    await assertFails(setDoc(doc(db, me), { profile: { name: 'Eve' } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { reminders: { weightMonth: '2026-12' } }, { merge: true }))
+  })
+})
+
 describe('Imported workouts (INC-3)', () => {
   const device = '05ddff3133394d4b51177808'
   const key = `${device}_1700000000`

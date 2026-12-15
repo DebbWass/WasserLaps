@@ -1304,3 +1304,177 @@ button.link {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* INC-9 (CR-005, ADR-025): profile entry in Settings, SC-09 Profile, reminder switches,
+   reminders at the top of the workout list. */
+.profile-picture {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #0a6c87; /* the logo's water colour; white on it passes AA in both themes */
+  color: #ffffff;
+  font-weight: 600;
+  line-height: 1;
+  object-fit: cover;
+}
+
+.profile-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 72px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.profile-entry-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.profile-entry-text strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-entry > svg {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-block-size: 44px;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.profile {
+  display: grid;
+  gap: 0 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 900px) {
+  .profile {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.profile-photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-block-end: 1rem;
+}
+
+.photo-choices {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.photo-choices p {
+  margin: 0;
+}
+
+.file-button:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.avatar-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.avatar-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 48px;
+  block-size: 48px;
+  background: var(--bg);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.avatar-choice[aria-pressed='true'] {
+  border: 2px solid var(--primary);
+}
+
+.profile .field + .field {
+  margin-block-start: 1rem;
+}
+
+.field input[type='date'] {
+  color-scheme: inherit;
+}
+
+[data-theme='dark'] .field input[type='date'] {
+  color-scheme: dark;
+}
+
+.profile-age {
+  margin: 1rem 0 0;
+}
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+
+.switch-row input {
+  flex: none;
+  inline-size: 22px;
+  block-size: 22px;
+  accent-color: var(--primary);
+}
+
+.reminder {
+  display: flex;
+  gap: 0.75rem;
+  border-color: var(--primary);
+}
+
+.reminder-icon {
+  flex: none;
+  color: var(--primary);
+}
+
+.reminder p {
+  margin: 0.25rem 0 0;
+}
+
+.reminder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.75rem;
+}
+
+/* A link-styled button still needs a 44 px touch target (NFR-006, as BUG-001). */
+.photo-choices .link {
+  min-block-size: 44px;
+}
