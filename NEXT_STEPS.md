@@ -93,12 +93,12 @@ Claude never receives a password; every sign-in is the owner's.
 | TASK-030 | Stage 5 plan | INC-1..7 | ADR-023 | done 2026-12-14 |
 | TASK-031 | Detailed manual cases TC-001..TC-020, session order, results record; smoke script can try the owner's uid | TASK-030 | `docs/qa/TEST_PLAN.md` §5, §6; `docs/qa/RESULTS.md` | done 2026-12-14 |
 | TASK-032 | Release candidate: every automated check (§3) on one commit | TASK-031 | results in RESULTS.md with the commit | done 2026-12-14 (`c5c684b`, with INC-8) |
-| TASK-033 | Publish the release candidate at a Firebase Hosting preview channel (7 days); HTTPS and PWA files checked | TASK-032, owner's go-ahead | preview address and commit in RESULTS.md | done 2026-12-14 (expires 2026-12-21) |
-| TASK-034 | Start steps S1..S4 (owner): QA account, sign-ins on the built-in browser, PC browser and phone | TASK-033 | RESULTS.md | todo |
-| TASK-035 | Part A, owner on the PC (QA account) | TASK-034 | RESULTS.md | todo |
-| TASK-036 | Part B, Claude in the built-in browser (QA account), screenshots | TASK-034 | RESULTS.md | todo |
-| TASK-037 | Part C, owner on the phone and PC (own account) | TASK-034 | RESULTS.md | todo |
-| TASK-038 | Defects fixed and retested (`docs/qa/BUGS.md`) | TASK-035..037 | BUGS.md, RESULTS.md | todo |
+| TASK-033 | Publish the release candidate at a Firebase Hosting preview channel (7 days); HTTPS and PWA files checked | TASK-032, owner's go-ahead | preview address and commit in RESULTS.md | done 2026-12-14; `461f3ed` published 2026-12-15 (expires 2026-12-22 08:15) |
+| TASK-034 | Start steps S1..S4 (owner): QA account, sign-ins on the built-in browser, PC browser and phone | TASK-033 | RESULTS.md | done 2026-12-14 (S1..S4 passed) |
+| TASK-035 | Part A, owner on the PC (QA account) | TASK-034 | RESULTS.md | in progress: TC-001, 007, 009, 011 step 1, 015 (contents), 020 passed; TC-019 failed (BUG-002, fixed); TC-018 not run |
+| TASK-036 | Part B, Claude in the built-in browser (QA account), screenshots | TASK-034 | RESULTS.md | done 2026-12-14: TC-002..005, 010, 013, 014 passed; TC-012 failed (BUG-001, fixed); HTTPS and PWA checked |
+| TASK-037 | Part C, owner on the phone and PC (own account) | TASK-034 | RESULTS.md | in progress: BUG-003 found 2026-12-15; TC-006, 008, 010 phone, 011 step 2, 016, 017 not run |
+| TASK-038 | Defects fixed and retested (`docs/qa/BUGS.md`) | TASK-035..037 | BUGS.md, RESULTS.md | in progress: BUG-001..003 fixed in `461f3ed` (preview 2026-12-15); BUG-003 retest on the phone |
 | TASK-039 | End steps E1..E4: sign out everywhere; QA account reset in the app, its user document and the account deleted; preview channel removed or expired (each deletion after the owner's yes) | TASK-035..038 | RESULTS.md | todo |
 | TASK-040 | Stage 5 gate: coverage, results, defects, deferrals; owner's acceptance | TASK-039 | ADR in `docs/DECISIONS.md` | todo |
 

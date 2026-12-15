@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 2026-12-14
+Last update: 2026-12-15
 
 ## Where we are
 
@@ -40,16 +40,20 @@ Last update: 2026-12-14
   whose sets are missing could keep waiting instead of saying so, once the background
   fetch of every workout's sets (INC-6) had learned they were missing.
 - **Stage 5:** plan approved (ADR-023); manual cases TC-001..TC-020 and the session order
-  in `docs/qa/TEST_PLAN.md` §5, §6; results record `docs/qa/RESULTS.md` (run QA-1, nothing
-  run yet). `app/scripts/smoke-real.mjs` can now try the owner's uid (TC-007); not yet
-  run against the real project.
+  in `docs/qa/TEST_PLAN.md` §5, §6; results in `docs/qa/RESULTS.md` (run QA-1). Start steps
+  S1..S4 passed. Parts A and B ran on `c5c684b`: 15 cases passed; TC-012 and TC-019 failed
+  (low), recorded as BUG-001 and BUG-002. Part C began on the owner's phone and found
+  BUG-003 (medium, menu bar scrolled away). All three fixed in `461f3ed`; BUG-001 and
+  BUG-003 retested at the preview address in the built-in browser. Still to run: TC-018
+  (part A), part C on the phone (TC-006, TC-008, TC-010 phone, TC-011 step 2, TC-016,
+  TC-017, BUG-003 retest), end steps E1..E4, then the stage 5 gate.
 - **Preview address:** https://wasserlaps--qa-p09ldca1.web.app, release candidate
-  `c5c684b`, published 2026-12-14 with the owner's go-ahead, expires 2026-12-21. HTTPS and
-  PWA files checked (`docs/qa/RESULTS.md`).
-- **Next approved action:** the stage 5 session (TASK-034): start steps S1..S4 by the owner
-  (QA account in the Console; sign-in in the built-in browser, the PC browser and the
-  phone), then parts A, B, C, then end steps E1..E4. The permanent site still needs its
-  own approval (stage 6).
+  `461f3ed` (`c5c684b` with the BUG-001..003 fixes), published 2026-12-15 with the owner's
+  go-ahead, expires 2026-12-22 08:15. HTTPS and PWA files checked (`docs/qa/RESULTS.md`).
+- **Next approved action (owner, 2026-12-15: close stage 5 before Bluetooth):** TC-018 and
+  part C by the owner, then end steps E1..E4, then the stage 5 gate (TASK-040). Bluetooth
+  import from the phone (ADR-005, version 2) starts after the gate. The permanent site
+  still needs its own approval (stage 6).
 
 ## Stages and gates
 
