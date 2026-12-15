@@ -97,8 +97,8 @@ Claude never receives a password; every sign-in is the owner's.
 | TASK-034 | Start steps S1..S4 (owner): QA account, sign-ins on the built-in browser, PC browser and phone | TASK-033 | RESULTS.md | done 2026-12-14 (S1..S4 passed) |
 | TASK-035 | Part A, owner on the PC (QA account) | TASK-034 | RESULTS.md | in progress: TC-001, 007, 009, 011 step 1, 015 (contents), 020 passed; TC-019 failed (BUG-002, fixed); TC-018 not run |
 | TASK-036 | Part B, Claude in the built-in browser (QA account), screenshots | TASK-034 | RESULTS.md | done 2026-12-14: TC-002..005, 010, 013, 014 passed; TC-012 failed (BUG-001, fixed); HTTPS and PWA checked |
-| TASK-037 | Part C, owner on the phone and PC (own account) | TASK-034 | RESULTS.md | in progress: BUG-003 found 2026-12-15; TC-006, 008, 010 phone, 011 step 2, 016, 017 not run |
-| TASK-038 | Defects fixed and retested (`docs/qa/BUGS.md`) | TASK-035..037 | BUGS.md, RESULTS.md | in progress: BUG-001..003 fixed in `461f3ed` (preview 2026-12-15); BUG-003 retest on the phone |
+| TASK-037 | Part C, owner on the phone and PC (own account) | TASK-034 | RESULTS.md | done 2026-12-15: BUG-003 found and fixed; TC-006, 008, 010 phone, 011 step 2, 016, 017 passed (owner's report) |
+| TASK-038 | Defects fixed and retested (`docs/qa/BUGS.md`) | TASK-035..037 | BUGS.md, RESULTS.md | in progress: BUG-001..003 fixed in `461f3ed`; BUG-001 and BUG-003 retested and passed; BUG-002 fix checked by e2e only, its retest on the PC (choose the `WORKOUTS` folder itself: the report says LOG.TXT was not kept) still to run |
 | TASK-039 | End steps E1..E4: sign out everywhere; QA account reset in the app, its user document and the account deleted; preview channel removed or expired (each deletion after the owner's yes) | TASK-035..038 | RESULTS.md | todo |
 | TASK-040 | Stage 5 gate: coverage, results, defects, deferrals; owner's acceptance | TASK-039 | ADR in `docs/DECISIONS.md` | todo |
 

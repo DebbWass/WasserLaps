@@ -44,9 +44,10 @@ Last update: 2026-12-15
   S1..S4 passed. Parts A and B ran on `c5c684b`: 15 cases passed; TC-012 and TC-019 failed
   (low), recorded as BUG-001 and BUG-002. Part C began on the owner's phone and found
   BUG-003 (medium, menu bar scrolled away). All three fixed in `461f3ed`; BUG-001 and
-  BUG-003 retested at the preview address in the built-in browser. Still to run: TC-018
-  (part A), part C on the phone (TC-006, TC-008, TC-010 phone, TC-011 step 2, TC-016,
-  TC-017, BUG-003 retest), end steps E1..E4, then the stage 5 gate.
+  BUG-003 retested at the preview address in the built-in browser. Part C passed on the
+  owner's phone (2026-12-15, owner's report): BUG-003 retest, TC-006, TC-008, TC-010,
+  TC-011 step 2, TC-016, TC-017. Still to run: TC-018 (part A), BUG-002 retest on the PC, end steps E1..E4, then the
+  stage 5 gate.
 - **Preview address:** https://wasserlaps--qa-p09ldca1.web.app, release candidate
   `461f3ed` (`c5c684b` with the BUG-001..003 fixes), published 2026-12-15 with the owner's
   go-ahead, expires 2026-12-22 08:15. HTTPS and PWA files checked (`docs/qa/RESULTS.md`).
@@ -54,8 +55,8 @@ Last update: 2026-12-15
   `38c987b` from branch `feat/inc-9-profile` (merged into `main` 2026-12-15), published 2026-12-15 with the owner's go-ahead,
   expires 2026-12-22 21:17. Its rules are deployed to `wasserlaps`; they only add fields, so
   the release candidate keeps working.
-- **Next approved action (owner, 2026-12-15: close stage 5 before Bluetooth):** TC-018 and
-  part C by the owner, then end steps E1..E4, then the stage 5 gate (TASK-040). Bluetooth
+- **Next approved action (owner, 2026-12-15: close stage 5 before Bluetooth):** TC-018 by the
+  owner, then end steps E1..E4, then the stage 5 gate (TASK-040). Bluetooth
   import from the phone (ADR-005, version 2) starts after the gate. The permanent site
   still needs its own approval (stage 6).
 
