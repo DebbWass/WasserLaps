@@ -90,6 +90,10 @@ main {
   background: var(--surface);
   border-block-start: 1px solid var(--border);
   padding-block-end: env(safe-area-inset-bottom);
+  /* Phone: always on screen, held to the bottom while the page scrolls (BUG-003). */
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 10;
 }
 
 .nav a {
@@ -121,6 +125,7 @@ main {
     justify-content: flex-start;
     border-block-start: none;
     border-inline-end: 1px solid var(--border);
+    position: static;
   }
 
   .nav a {
@@ -966,6 +971,11 @@ button.metric {
 .point-pick a {
   font-weight: 600;
   color: var(--primary);
+  /* A touch target of at least 44 px (NFR-006, BUG-001). */
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 0.5rem;
 }
 
 .point-pick .icon-button:disabled {

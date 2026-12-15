@@ -115,6 +115,7 @@
       "unusualPool": "Unusual pool length. If the watch was set to yards, check the distances."
     },
     "savedToAccount": "Saved to the account; the phone shows them within a few seconds.",
+    "logOutsideChoice": "The WORKOUTS folder was chosen, so the watch's log (LOG.TXT) beside it was not kept for troubleshooting. The workouts were saved as usual. Next time, choose the watch's drive itself.",
     "toWorkouts": "To the workout list",
     "nothingNew": "No new workouts",
     "allImported_one": "The workout on the watch was already imported.",

@@ -87,7 +87,9 @@ test.describe('in English', () => {
     // Open a workout from the chart and come back: the pickers are kept.
     await page.getByRole('group', { name: 'Period' }).getByRole('button', { name: 'All' }).click()
     await page.getByRole('group', { name: 'Stroke' }).getByRole('button', { name: 'Freestyle' }).click()
-    await page.getByRole('region', { name: 'SWOLF' }).getByRole('link', { name: 'Open workout' }).click()
+    const open = page.getByRole('region', { name: 'SWOLF' }).getByRole('link', { name: 'Open workout' })
+    expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(44) // NFR-006, BUG-001
+    await open.click()
     await expect(page).toHaveURL(/\/workouts\//)
     await expect(page.getByRole('heading', { level: 1 })).toContainText('09/09/2019')
     await page.goBack()

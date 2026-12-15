@@ -69,3 +69,40 @@ test.describe('English device', () => {
     expect((await request.get('http://127.0.0.1:8080/')).ok()).toBe(true)
   })
 })
+
+// BUG-003: on the phone the bottom bar stays on screen while a long page scrolls; on the PC
+// it is the side column.
+test.describe('navigation bar', () => {
+  test.use({ locale: 'en-US' })
+
+  test('stays at the bottom of the phone screen while the page scrolls', async ({ page, request, isMobile }, info) => {
+    test.skip(!isMobile, 'the bottom bar is the phone layout')
+    await createAndSignIn(page, request, info)
+    await page.getByRole('navigation').getByRole('link', { name: 'Settings' }).click()
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeAttached()
+    const nav = page.getByRole('navigation')
+    const viewport = page.viewportSize()!
+    const scrollable = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
+    expect(scrollable).toBeGreaterThan(200) // Settings is longer than the phone's screen
+    for (const y of [0, scrollable / 2, scrollable]) {
+      await page.evaluate((top) => window.scrollTo(0, top), y)
+      const box = (await nav.boundingBox())!
+      expect(Math.abs(box.y + box.height - viewport.height)).toBeLessThanOrEqual(1)
+    }
+    // At the end of the page nothing is hidden behind the bar.
+    const signOut = (await page.getByRole('button', { name: 'Sign out' }).boundingBox())!
+    expect(signOut.y + signOut.height).toBeLessThanOrEqual((await nav.boundingBox())!.y)
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2))
+    await nav.getByRole('link', { name: 'Progress' }).click()
+    await expect(page).toHaveURL(/\/progress$/)
+  })
+
+  test('is a side column on the PC', async ({ page, request, isMobile }, info) => {
+    test.skip(isMobile, 'the side column is the PC layout')
+    await createAndSignIn(page, request, info)
+    const nav = (await page.getByRole('navigation').boundingBox())!
+    const main = (await page.locator('main').boundingBox())!
+    expect(nav.x + nav.width).toBeLessThanOrEqual(main.x + 1)
+    expect(await page.getByRole('navigation').evaluate((e) => getComputedStyle(e).position)).toBe('static')
+  })
+})

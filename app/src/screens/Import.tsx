@@ -218,6 +218,7 @@ export function Import() {
             <CheckCircle2 size={18} className="ok" /> {t('import.savedToAccount')}
           </p>
         )}
+        {r.logOutsideChoice && <p className="muted hint log-outside">{t('import.logOutsideChoice')}</p>}
         <div className="actions">
           <Link to="/" className="button">
             {t('import.toWorkouts')}

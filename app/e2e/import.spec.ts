@@ -70,6 +70,7 @@ test.describe('on the PC', () => {
     const imports = await list(request, `users/${uid}/imports`)
     expect(imports).toHaveLength(1)
     expect(Object.keys((imports[0]!.fields.files as { mapValue: { fields: object } }).mapValue.fields).sort()).toEqual(['LOG.TXT', 'WORKOUTS.SUM'])
+    await expect(page.locator('.log-outside')).toHaveCount(0)
 
     // The same folder again: nothing new, nothing overwritten.
     await page.getByText('Import another watch').click()
@@ -90,6 +91,20 @@ test.describe('on the PC', () => {
     await expect(page.getByText('00000004.WRK')).toBeVisible()
     await expect(page.getByText('The other workouts were imported as usual.')).toBeVisible()
     expect(await list(request, `users/${uid}/workouts`)).toHaveLength(3)
+  })
+
+  test('choosing the WORKOUTS folder itself imports and says LOG.TXT was not kept (BUG-002)', async ({ page, request }, info) => {
+    const { uid } = await start(page, request, info)
+    const a = simpleWorkout('00000001', 1568012152)
+    const root = watchFolder('inner', { '00000001.WRK': wrkFile(a), 'WORKOUTS.SUM': sumFile([a]), 'LOG.TXT': new TextEncoder().encode('log\n') })
+    await pick(page, join(root, 'WORKOUTS'))
+    await expect(page.getByRole('heading', { name: 'Import finished' })).toBeVisible()
+    await expect(page.locator('.stat').nth(0)).toContainText('1')
+    await expect(page.locator('.log-outside')).toHaveText(
+      "The WORKOUTS folder was chosen, so the watch's log (LOG.TXT) beside it was not kept for troubleshooting. The workouts were saved as usual. Next time, choose the watch's drive itself.",
+    )
+    const imports = await list(request, `users/${uid}/imports`)
+    expect(Object.keys((imports[0]!.fields.files as { mapValue: { fields: object } }).mapValue.fields)).toEqual(['WORKOUTS.SUM'])
   })
 
   test('a folder that is not the watch is named as such', async ({ page, request }, info) => {

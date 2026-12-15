@@ -35,3 +35,17 @@ workaround), low (cosmetic or a small accessibility gap).
 - **Confirmed:** the TC-011 import with the `watch2` folder itself chosen kept `LOG.TXT`
   (12,305 bytes) in its import record.
 - **Evidence:** the import records read from the signed-in page (TC-019).
+
+## BUG-003: the phone's menu bar scrolls away
+
+- **Severity:** medium · **State:** open · **Found:** 2026-12-15, run QA-1, part C (owner,
+  own phone)
+- **Build and environment:** `c5c684b`, preview address, the owner's Android phone.
+- **Steps:** open any screen longer than the phone's screen (the list, a workout,
+  Progress, Settings).
+- **Expected:** the bottom bar (Workouts, Progress, Import, Settings) is always on screen,
+  as a phone's bottom bar is (`docs/DESIGN.md` §6, "bottom bar on the phone").
+- **Observed:** the bar is the last row of the page, so it is seen only after scrolling to
+  the end.
+- **Cause:** `.nav` is placed in the page grid (`app/src/styles/app.css`) and never held
+  to the bottom of the screen.

@@ -35,6 +35,9 @@ export interface ImportReport {
   deletedBefore: { key: string; start: string; distanceM: number }[]
   /** True when this watch had not been seen before (shown in settings, "Watches"). */
   newWatch: boolean
+  /** The WORKOUTS folder itself was chosen, so LOG.TXT beside it could not be read and the
+   *  import's debug copy has no log (BUG-002). */
+  logOutsideChoice: boolean
 }
 
 export type Progress = { phase: 'reading' } | { phase: 'saving'; done: number; total: number; found: number; alreadyImported: number }
@@ -44,12 +47,15 @@ export class WrongFolderError extends Error {}
 const WANTED = /(^|[\\/])WORKOUTS[\\/][^\\/]+\.(WRK|SUM|REG)$/i
 const segments = (p: string) => p.split(/[\\/]/)
 
-/** The files to read: the WORKOUTS/ folder's .WRK, .SUM, .REG and the LOG.TXT beside it. */
-export function filesToRead(files: PickedFile[]): { workouts: PickedFile[]; log: PickedFile | undefined } {
+/** The files to read: the WORKOUTS/ folder's .WRK, .SUM, .REG and the LOG.TXT beside it.
+ *  `workoutsChosen`: the WORKOUTS folder itself was chosen and LOG.TXT is not among the
+ *  files, because the browser only gives the chosen folder's files (BUG-002). */
+export function filesToRead(files: PickedFile[]): { workouts: PickedFile[]; log: PickedFile | undefined; workoutsChosen: boolean } {
   const workouts = files.filter((f) => WANTED.test(f.path))
   const dir = workouts[0] ? segments(workouts[0].path).slice(0, -2).join('/') : null
   const log = dir === null ? undefined : files.find((f) => segments(f.path).slice(0, -1).join('/') === dir && /^LOG\.TXT$/i.test(segments(f.path).pop() ?? ''))
-  return { workouts, log }
+  // dir is '' only when the paths start with WORKOUTS/, that is when that folder was chosen.
+  return { workouts, log, workoutsChosen: dir === '' && !log }
 }
 
 export function failureKind(reason: string): FailureKind {
@@ -69,7 +75,7 @@ export async function runImport(
   restore: readonly string[] = [],
 ): Promise<ImportReport> {
   onProgress({ phase: 'reading' })
-  const { workouts: picked, log } = filesToRead(files)
+  const { workouts: picked, log, workoutsChosen } = filesToRead(files)
   if (!picked.length) throw new WrongFolderError()
   const watchFiles: WatchFile[] = await Promise.all(picked.map(async (f) => ({ path: f.path, bytes: new Uint8Array(await f.read()) })))
 
@@ -102,6 +108,7 @@ export async function runImport(
       .filter((w) => skipped(w.key))
       .map((w) => ({ key: w.key, start: w.summary.start, distanceM: w.summary.distanceM })),
     newWatch: decoded.deviceId !== null && !knownDevices.has(decoded.deviceId),
+    logOutsideChoice: false,
   }
 
   const progress = (done: number) =>
@@ -129,6 +136,7 @@ export async function runImport(
     progress(i + 1)
   }
 
+  report.logOutsideChoice = report.added.length > 0 && workoutsChosen
   if (report.added.length && decoded.deviceId) {
     const files: Record<string, Bytes> = {}
     for (const f of watchFiles) {
