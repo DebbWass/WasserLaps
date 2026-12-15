@@ -158,6 +158,8 @@ test('birthday reminder: on the day, "Later" for today, "Done" for the year', as
 
   await card.getByRole('button', { name: 'Later' }).click()
   await expect(card).toHaveCount(0)
+  // Wait for the write to reach the server, or it could land after the patch below.
+  await expect.poll(() => userField(request, uid, ['reminders', 'birthdayLater'])).toBe(TODAY)
   await page.reload()
   await expect(page.getByRole('heading', { level: 1, name: 'Workouts' })).toBeVisible()
   await expect(card).toHaveCount(0)

@@ -51,7 +51,7 @@ Last update: 2026-12-15
   `461f3ed` (`c5c684b` with the BUG-001..003 fixes), published 2026-12-15 with the owner's
   go-ahead, expires 2026-12-22 08:15. HTTPS and PWA files checked (`docs/qa/RESULTS.md`).
 - **Profile preview (INC-9 part 1, not part of stage 5):** https://wasserlaps--profile-tuvx6nf8.web.app,
-  `38c987b` from branch `feat/inc-9-profile`, published 2026-12-15 with the owner's go-ahead,
+  `38c987b` from branch `feat/inc-9-profile` (merged into `main` 2026-12-15), published 2026-12-15 with the owner's go-ahead,
   expires 2026-12-22 21:17. Its rules are deployed to `wasserlaps`; they only add fields, so
   the release candidate keeps working.
 - **Next approved action (owner, 2026-12-15: close stage 5 before Bluetooth):** TC-018 and
@@ -131,6 +131,7 @@ Last update: 2026-12-15
 | INC-9 part 1: e2e profile (name and birth date saved at once and seen on another device, future date, photo made 192 px JPEG, unreadable picture, avatar, remove, first letter), birthday (on the day, Later, Done), birth date given after the birthday, monthly weight (starts counting, asks next month, Got it), switches, Hebrew | `npm run test:e2e` in `app/` | passed: full suite 111, 11 skipped by design (PC-only, phone-only, real watch data) | 2026-12-15 |
 | INC-9 part 1: typecheck, lint, build; screens by eye, Hebrew dark phone and English light PC | as above; Playwright screenshots | passed (fixed on the way: "Remove the photo" was under 44 px) | 2026-12-15 |
 | INC-9 part 1 rules on the real project; `38c987b` at preview channel `profile` | `firebase deploy --only firestore:rules --project wasserlaps` and `firebase hosting:channel:deploy profile --expires 7d` (owner's go-ahead); signed-out REST read of a user document and write of `profile`; curl and built-in browser | deployed; both 403; the channel serves the new build (sign-in screen, deep address `/settings/profile`, manifest, `sw.js`, `http://` 301); channel `qa` still serves `461f3ed`; permanent site still 404 | 2026-12-15 |
+| INC-9 part 1 merged into `main`: typecheck, lint, unit, rules, e2e | as above in `app/` | passed: unit 83 (12 skipped without watch data), rules 19 of 19, e2e 111 with 11 skipped by design; profile e2e 70 of 70 in five repeats (fixed on the way: the birthday test could overwrite "Later" before the app's own write reached the emulator; it now waits for that write) | 2026-12-15 |
 | INC-8: unit, rules, real import; screens by eye with the owner's real workouts, Hebrew and English, PC and phone | `npm run test`, `test:rules`, `test:e2e:real`; Playwright screenshots | passed: 95 of 95, 16 of 16, real import passed | 2026-12-14 |
 | INC-7: typecheck, lint, build, rules; screen by eye with the owner's 15 real workouts, Hebrew and English, PC and phone | as above; Playwright screenshots | passed; rules 14 of 14 (fixed on the way: in Hebrew the axis moved to the right and the edge dates no longer overlap) | 2026-12-14 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
