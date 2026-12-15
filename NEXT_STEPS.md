@@ -112,8 +112,9 @@ Approved 2026-12-15 (`docs/DECISIONS.md` CR-005, `PROJECT_SPEC.md` §10). Before
 | ID | Task | Depends on | Evidence when done | State |
 | --- | --- | --- | --- | --- |
 | TASK-041 | Decode `WCONFIG.BIN`: the owner changes the weight and the age on the watch and copies the file after each change; fields and weight unit in `docs/FORMAT.md`, tested in the decoder | TASK-040 | `docs/FORMAT.md`; unit tests | todo |
-| TASK-042 | Wireframes: profile, weight chart on Progress, reminders, the import report's note; acceptance criteria | TASK-041 | owner's approval (ADR) | todo |
-| INC-9 | Build REQ-021..024; rule change deployed after the owner's go-ahead | TASK-042 | Definition of Done | todo |
+| TASK-042 | Wireframes: profile, weight chart on Progress, reminders, the import report's note; acceptance criteria | TASK-041 | owner's approval (ADR) | profile and reminders approved 2026-12-15 (ADR-025); weight chart and the watch's values after TASK-041 |
+| INC-9 part 1 | Profile (name, photo or avatar, birth date, age), birthday and monthly weight reminders, their switches (REQ-022, REQ-024 in part); branch `feat/inc-9-profile` | ADR-025 | Definition of Done | built 2026-12-15, on its branch, not merged; rules deployed to `wasserlaps` and `38c987b` published at its own preview channel `profile` (https://wasserlaps--profile-tuvx6nf8.web.app, expires 2026-12-22 21:17) with the owner's go-ahead, 2026-12-15; the stage 5 channel `qa` is unchanged |
+| INC-9 part 2 | The watch's values at import, weight tracking and chart, age and two-watch reminders (REQ-021, REQ-023, REQ-024 rest) | TASK-041, TASK-042 | Definition of Done | todo |
 
 ## Definition of Done (every task and increment)
 

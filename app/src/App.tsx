@@ -6,6 +6,7 @@ import { AppShell } from './layout/AppShell'
 import { AuthLayout } from './layout/AuthLayout'
 import { ForgotPassword } from './screens/ForgotPassword'
 import { Import } from './screens/Import'
+import { Profile } from './screens/Profile'
 import { Settings } from './screens/Settings'
 import { Workout } from './screens/Workout'
 import { Workouts } from './screens/Workouts'
@@ -30,7 +31,8 @@ function NotFound() {
   )
 }
 
-// Screens SC-01..SC-08 (docs/DESIGN.md §6); SC-06 is part of SC-05 (ADR-021).
+// Screens SC-01..SC-09 (docs/DESIGN.md §6); SC-06 is part of SC-05 (ADR-021). SC-09 Profile
+// sits under Settings, so the navigation keeps its four items (ADR-025).
 const router = createBrowserRouter([
   {
     element: <AuthLayout />,
@@ -51,6 +53,7 @@ const router = createBrowserRouter([
           { path: 'workouts/:key', element: <Workout /> },
           { path: 'workouts/:key/sets/:n', element: <SetAddress /> },
           { path: 'settings', element: <Settings /> },
+          { path: 'settings/profile', element: <Profile /> },
           { path: '*', element: <NotFound /> },
         ],
       },

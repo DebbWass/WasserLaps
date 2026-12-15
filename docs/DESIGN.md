@@ -55,7 +55,11 @@ All data sits under the owner's user id, so one rule protects everything.
 ```
 users/{uid}
   settings: { units: "m" | "yd", language: "auto" | "he" | "en", theme: "dark" | "light",
-              watchNames: { [deviceId]: string } }
+              watchNames: { [deviceId]: string },
+              reminders: { birthday: bool, weight: bool } }          ← INC-9; on unless false
+  profile:   { name (≤ 60), birthDate "YYYY-MM-DD" | "",
+               photo: "" | "avatar:<id>" | "data:image/jpeg;base64,…" (< 60,000 chars) }   ← INC-9
+  reminders: { birthdayDone: year, birthdayLater: "YYYY-MM-DD", weightMonth: "YYYY-MM" }  ← INC-9
 
 users/{uid}/workouts/{workoutKey}            ← one per workout, small: used by the list
   workoutKey   = "{deviceId}_{startEpoch}"    e.g. "05ddff3133394d4b51177808_1568012152"
@@ -156,6 +160,7 @@ common metric length (25, 33.33, 50) or 20.
 | SC-06 | Set detail (ADR-021: opens in place in the SC-05 set list) | the set's lengths: time, strokes, SWOLF, stroke | |
 | SC-07 | Settings | language, units, theme (dark / light), watch names, data: export CSV as a ZIP of three files (REQ-015), install (REQ-014), reset data with a typed confirmation (REQ-020), sign out | export without a connection, install not offered, installed; reset: confirming, deleting with progress, done, stopped (carries on), offline, nothing to delete |
 | SC-08 | Progress (CR-003, ADR-020) | period, stroke and pool pickers; pace, SWOLF, distance per stroke, strokes per length over time; volume per month or week | no workouts, nothing in the period, stroke not swum in the period |
+| SC-09 | Profile (CR-005, ADR-025), opened from the top of SC-07 at `/settings/profile` | name, birth date and age; photo from the device (192 px JPEG in the user document), built-in avatar, or the name's first letter. SC-07 gains a Reminders card with a switch per kind; SC-03 shows due reminders at the top (birthday: Done / Later; monthly weight: Got it) | loading, picture not readable, birth date in the future, no birth date (no age, no birthday reminder) |
 
 Navigation: bottom bar on the phone (Workouts, Progress, Import, Settings); same items in a side
 column on the PC. Wireframes are made at the start of stage 4 for each screen and shown to

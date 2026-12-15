@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router'
+import { Reminders } from '../profile/Reminders'
 import { WifiOff } from '../ui/icons'
 import { byMonth, duration } from '../workouts/stats'
 import { useFormat } from '../workouts/useFormat'
@@ -7,6 +8,7 @@ import { useWorkouts } from '../workouts/WorkoutsContext'
 
 // SC-03 Workout list, the home screen (wireframe approved 2026-12-13, ADR-019):
 // months newest first; loading, empty (explains import) and offline (saved on the device).
+// Reminders at the top when they are due (ADR-025).
 
 export function OfflineBanner() {
   const { t } = useTranslation()
@@ -60,6 +62,7 @@ export function Workouts() {
         <h1>{t('screen.workouts')}</h1>
         <OfflineBanner />
         <DeletedNote />
+        <Reminders />
         <section className="card empty">
           <h2 className="card-title">{t('workouts.emptyTitle')}</h2>
           <p className="muted">{t('workouts.emptyBody')}</p>
@@ -75,7 +78,8 @@ export function Workouts() {
     <>
       <h1>{t('screen.workouts')}</h1>
       <OfflineBanner />
-        <DeletedNote />
+      <DeletedNote />
+      <Reminders />
       {byMonth(workouts).map((m) => (
         <section key={m.key} className="month" aria-labelledby={`month-${m.key}`}>
           <h2 id={`month-${m.key}`} className="month-head">
