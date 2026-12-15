@@ -480,3 +480,24 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
   app's APK may confirm the layout; reading it needs a tool download, after the owner's
   yes.
 - **Unchanged:** changing the watch's settings from the app stays excluded (spec §8).
+
+## ADR-025: Profile and reminders wireframe approved (INC-9, part 1)
+
+- **Date:** 2026-12-15 · **Status:** approved (owner: "מאשרת, לבנות")
+- **Decision:** as in the wireframe, with the recommendations. Built now, on its own
+  branch during stage 5, without touching the release candidate at the preview address;
+  the part that needs the watch's settings waits for TASK-041.
+  - **Entry:** a row at the top of Settings with the photo (or the name's first letter)
+    and the name; it opens the Profile screen. The navigation keeps its four items.
+  - **Profile:** name and birth date, saved at once (no save button); age worked out from
+    the birth date. "Change photo": a picture from the device, made small in the browser
+    and kept in the user document, or a built-in avatar; without one, the name's first
+    letter.
+  - **Reminders:** a card at the top of the workout list when the app opens: the
+    birthday (on or after the birthday, once a year; "Done" or "Later") and the monthly
+    weight question (once a calendar month; "Got it"). Switches in Settings turn each
+    kind off.
+  - **Later (part 2, after TASK-041):** the "From the watch" card (weight, age on the
+    watch with a warning when it differs, sex, wrist, which import and watch), the weight
+    chart on Progress (its own wireframe), the reminders for an age that differs and for
+    two watches that disagree, and their switch.
