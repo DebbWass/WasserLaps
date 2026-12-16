@@ -60,7 +60,7 @@ Last update: 2026-12-15
   go-ahead, expires 2026-12-23 10:25. Reads the watch with read commands only; saves and sends nothing.
 - **Next approved action (owner, 2026-12-15, ADR-026: development first, the owner's manual
   tests at the end):** INC-9 part 2 (TASK-041 decoding, TASK-042 wireframe for the owner's
-  approval, then the build), then Bluetooth import (ADR-028: INC-9 part 2 merged 2026-12-16; now waiting for the owner's probe result, TASK-044). Claude runs every
+  approval, then the build), then Bluetooth import (ADR-028, ADR-029: INC-9 part 2 merged 2026-12-16; INC-10 built 2026-12-16 on branch `feat/inc-10-bluetooth`, waiting for the owner's go-ahead to merge, deploy its rules and publish a preview). Claude runs every
   check that needs no owner. At the end: TC-018, BUG-002 retest, the new increments'
   manual cases, E1..E4, the stage 5 gate. The permanent site still needs its own approval
   (stage 6).

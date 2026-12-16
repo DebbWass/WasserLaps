@@ -7,9 +7,11 @@ import { runImport, WrongFolderError, type ImportReport, type PickedFile, type P
 import { usePrefs } from '../prefs/PrefsContext'
 import { AlertTriangle, CheckCircle2, Info, XCircle } from '../ui/icons'
 import { useFormat } from '../workouts/useFormat'
+import { BluetoothImport } from './BluetoothImport'
 
 // SC-04 Import from the watch (wireframe approved 2026-12-13, ADR-018): start, in progress,
 // report, wrong folder / nothing new. Picking a folder needs a PC browser (Chrome or Edge).
+// On the phone the screen is the Bluetooth import (ADR-029).
 
 type State =
   | { kind: 'idle' }
@@ -93,17 +95,8 @@ export function Import() {
     </>
   )
 
-  if (isPhone()) {
-    return (
-      <>
-        <h1>{t('screen.import')}</h1>
-        <section className="card">
-          <p>{t('import.phone')}</p>
-          <p className="muted hint">{t('import.phoneHint')}</p>
-        </section>
-      </>
-    )
-  }
+  // On the phone: import over Bluetooth (ADR-029).
+  if (isPhone()) return <BluetoothImport />
 
   if (state.kind === 'busy') {
     const p = state.progress
@@ -177,14 +170,21 @@ export function Import() {
         {r.watchProblem === 'unreadable' && <p className="warn watch-unreadable">{t('import.watchUnreadable')}</p>}
       </>
     )
+    // Bluetooth summaries this import completed with sets and lengths (ADR-029).
+    const completed = r.completed.length > 0 && (
+      <p className="muted import-completed">
+        <CheckCircle2 size={18} className="ok" /> {t('import.completed', { count: r.completed.length })}
+      </p>
+    )
     if (!r.added.length && !r.failed.length) {
       return (
         <>
           <h1>{t('screen.import')}</h1>
           <section className="card">
             <h2 className="card-title">{t('import.nothingNew')}</h2>
-            <p className="muted">{t('import.allImported', { count: r.alreadyImported })}</p>
+            <p className="muted">{t('import.allImported', { count: r.alreadyImported + r.completed.length })}</p>
           </section>
+          {completed}
           {watchLines}
           {deletedBefore}
           {picker(t('import.pickAgain'))}
@@ -236,6 +236,7 @@ export function Import() {
             <CheckCircle2 size={18} className="ok" /> {t('import.savedToAccount')}
           </p>
         )}
+        {completed}
         {watchLines}
         <div className="actions">
           <Link to="/" className="button">

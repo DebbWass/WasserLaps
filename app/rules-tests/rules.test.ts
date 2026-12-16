@@ -276,3 +276,43 @@ describe('Watch values and weight tracking (INC-9 part 2, ADR-027)', () => {
     await assertFails(getDoc(doc(env.unauthenticatedContext().firestore(), pointPath)))
   })
 })
+
+describe('Bluetooth summaries (INC-10, ADR-029)', () => {
+  const device = '05ddff3133394d4b51177808'
+  const key = `${device}_1700000000`
+  const path = `users/${OWNER}/workouts/${key}`
+  const full = {
+    deviceId: device, startEpoch: 1700000000, start: '2023-11-14T22:13:20', distanceM: 1000,
+    poolM: 25, totalS: 1500, restS: 300, importedAt: 1765600000000, debugCopy: true, decoderVersion: 1,
+  }
+  const summary = { ...full, debugCopy: false, summaryOnly: true, bleId: '123400000056789a' }
+
+  it('a summary is saved; summaryOnly may only be true', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertFails(setDoc(doc(db, path), { ...summary, summaryOnly: false }))
+    await assertSucceeds(setDoc(doc(db, path), summary))
+  })
+
+  it('a summary is replaced by the full workout, and by nothing else', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), path), summary)
+    })
+    const db = env.authenticatedContext(OWNER).firestore()
+    await assertFails(setDoc(doc(db, path), { ...summary, distanceM: 2000 }))
+    await assertFails(setDoc(doc(db, path), { ...full, poolM: 0 }))
+    await assertSucceeds(setDoc(doc(db, path), full))
+    // Once full, it is never turned back into a summary.
+    await assertFails(setDoc(doc(db, path), summary))
+  })
+
+  it('the Bluetooth watches map is the owner\'s, of limited size', async () => {
+    const db = env.authenticatedContext(OWNER).firestore()
+    const me = `users/${OWNER}`
+    await assertSucceeds(setDoc(doc(db, me), { bleWatches: { '123400000056789a': device } }, { merge: true }))
+    await assertFails(setDoc(doc(db, me), { bleWatches: 'x' }, { merge: true }))
+    const many = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`id${i}`, device]))
+    await assertFails(setDoc(doc(db, me), { bleWatches: many }, { merge: true }))
+    const other = env.authenticatedContext(OTHER).firestore()
+    await assertFails(setDoc(doc(other, me), { bleWatches: { a: device } }, { merge: true }))
+  })
+})

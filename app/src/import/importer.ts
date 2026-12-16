@@ -17,7 +17,7 @@ import {
   writeBatch,
   type Firestore,
 } from 'firebase/firestore'
-import { readConfig } from '../decoder/config'
+import { readConfig, type WatchConfig } from '../decoder/config'
 import { DecodeError, decodeWatch, type WatchFile } from '../decoder/decoder'
 import { addsPoint, parseWeightPoint, pointOf, valuesOf, type WatchValues } from '../profile/watch'
 import { workoutDocs } from './workoutDocs'
@@ -35,6 +35,8 @@ export interface ImportReport {
   deviceId: string | null
   found: number
   added: { key: string; start: string }[]
+  /** Saved before over Bluetooth as a summary; now complete with sets and lengths (ADR-029). */
+  completed: { key: string; start: string }[]
   alreadyImported: number
   failed: { file: string; kind: FailureKind; detail: string }[]
   warnings: { key: string; start: string; kind: 'setsRebuilt' | 'unusualPool' }[]
@@ -113,7 +115,9 @@ export async function runImport(
   const workoutsRef = collection(db, 'users', uid, 'workouts')
   // From the server, never the local cache: an empty cache would make every workout look new.
   const existing = await getDocsFromServer(workoutsRef)
-  const knownKeys = new Set(existing.docs.map((d) => d.id))
+  // A summary read over Bluetooth is completed, under this key or the one it was saved under.
+  const summaries = new Map(existing.docs.filter((d) => d.get('summaryOnly') === true).map((d) => [d.get('start') as string, d]))
+  const knownKeys = new Set(existing.docs.filter((d) => d.get('summaryOnly') !== true).map((d) => d.id))
   const knownDevices = new Set(existing.docs.map((d) => d.get('deviceId') as string))
   const deleted = new Set((await getDocsFromServer(collection(db, 'users', uid, 'deleted'))).docs.map((d) => d.id))
   const skipped = (key: string) => deleted.has(key) && !restore.includes(key)
@@ -124,6 +128,7 @@ export async function runImport(
     deviceId: decoded.deviceId,
     found: decoded.workouts.length + decoded.failures.length,
     added: [],
+    completed: [],
     alreadyImported: decoded.workouts.length - notSaved.length,
     failed: decoded.failures.map((f) => ({ file: f.file, kind: failureKind(f.reason), detail: f.reason })),
     warnings: [],
@@ -137,6 +142,8 @@ export async function runImport(
     watchProblem: workoutsChosen ? 'workoutsChosen' : null,
   }
 
+  /** Bluetooth watches now known to be this one (ADR-029). */
+  const learned: Record<string, string> = {}
   const progress = (done: number) =>
     onProgress({ phase: 'saving', done, total: fresh.length, found: report.found, alreadyImported: report.alreadyImported })
   progress(0)
@@ -146,6 +153,8 @@ export async function runImport(
     const wrk = watchFiles.find((f) => segments(f.path).pop() === w.fileName)!
     const ref = doc(workoutsRef, w.key)
     const batch = writeBatch(db)
+    const was = summaries.get(w.summary.start)
+    if (was && was.id !== w.key) batch.delete(was.ref)
     batch.set(ref, summary)
     batch.set(doc(ref, 'detail', 'data'), detail)
     batch.set(doc(ref, 'debug', 'wrk'), { name: w.fileName, bytes: Bytes.fromUint8Array(wrk.bytes), importedAt: now })
@@ -157,13 +166,21 @@ export async function runImport(
       progress(i + 1)
       continue
     }
-    report.added.push({ key: w.key, start: w.summary.start })
+    if (was) {
+      report.completed.push({ key: w.key, start: w.summary.start })
+      const bleId = was.get('bleId') as string | undefined
+      if (bleId && decoded.deviceId) learned[bleId] = decoded.deviceId
+    } else report.added.push({ key: w.key, start: w.summary.start })
     for (const kind of summary.warnings) report.warnings.push({ key: w.key, start: w.summary.start, kind })
     progress(i + 1)
   }
 
-  report.logOutsideChoice = report.added.length > 0 && workoutsChosen
-  if (report.added.length && decoded.deviceId) {
+  if (Object.keys(learned).length) {
+    await setDoc(doc(db, 'users', uid), { bleWatches: learned }, { merge: true }).catch(() => {})
+  }
+  const saved = report.added.length + report.completed.length
+  report.logOutsideChoice = saved > 0 && workoutsChosen
+  if (saved && decoded.deviceId) {
     const files: Record<string, Bytes> = {}
     for (const f of watchFiles) {
       const name = segments(f.path).pop()!.toUpperCase()
@@ -181,22 +198,33 @@ export async function runImport(
 }
 
 /**
- * Reads WCONFIG.BIN and keeps its values for this watch; adds a point to the weight
- * tracking when the rule says so (ADR-027). The workouts are saved already: a problem here
- * only shows a note in the report.
+ * Reads WCONFIG.BIN and keeps its values for this watch (ADR-027). The workouts are saved
+ * already: a problem here only shows a note in the report.
  */
 async function readWatch(db: Firestore, uid: string, deviceId: string, config: PickedFile, now: number, report: ImportReport) {
   try {
-    const values = valuesOf(readConfig(new Uint8Array(await config.read())), now)
-    await setDoc(doc(db, 'users', uid), { watchValues: { [deviceId]: values } }, { merge: true })
-    report.watch = values
-    const weights = collection(db, 'users', uid, 'weights')
-    const last = (await getDocsFromServer(query(weights, orderBy('at', 'desc'), limit(1)))).docs[0]
-    if (addsPoint(last ? parseWeightPoint(last.data()) : null, values, now)) {
-      await setDoc(doc(weights, String(now)), pointOf(values, deviceId, now))
-      report.weightSaved = true
-    }
+    const kept = await keepWatchValues(db, uid, deviceId, readConfig(new Uint8Array(await config.read())), now)
+    report.watch = kept.values
+    report.weightSaved = kept.weightSaved
   } catch {
     report.watchProblem = 'unreadable'
   }
+}
+
+/** Keeps the watch's settings for this watch and adds a point to the weight tracking when
+ *  the rule says so (ADR-027). Used by the USB and the Bluetooth import. */
+export async function keepWatchValues(
+  db: Firestore,
+  uid: string,
+  deviceId: string,
+  config: WatchConfig,
+  now: number,
+): Promise<{ values: WatchValues; weightSaved: boolean }> {
+  const values = valuesOf(config, now)
+  await setDoc(doc(db, 'users', uid), { watchValues: { [deviceId]: values } }, { merge: true })
+  const weights = collection(db, 'users', uid, 'weights')
+  const last = (await getDocsFromServer(query(weights, orderBy('at', 'desc'), limit(1)))).docs[0]
+  if (!addsPoint(last ? parseWeightPoint(last.data()) : null, values, now)) return { values, weightSaved: false }
+  await setDoc(doc(weights, String(now)), pointOf(values, deviceId, now))
+  return { values, weightSaved: true }
 }

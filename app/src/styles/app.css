@@ -1509,3 +1509,28 @@ button.link {
   border-radius: 8px;
   background: color-mix(in srgb, var(--warning) 14%, transparent);
 }
+
+/* INC-10: Bluetooth import and summary-only workouts (ADR-029) */
+.summary-only {
+  display: inline-block;
+  margin: 0.25rem 0 0;
+  padding: 0 0.5rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.summary-only-note span {
+  margin: 0;
+}
+
+.import-completed {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bt-connect {
+  inline-size: 100%;
+}

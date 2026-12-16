@@ -211,9 +211,9 @@ test.describe('on the PC', () => {
   })
 })
 
-test('on the phone the screen says importing is done on a computer', async ({ page, request, isMobile }, info) => {
+test('on the phone the screen offers the Bluetooth import, not the folder (ADR-029)', async ({ page, request, isMobile }, info) => {
   test.skip(!isMobile, 'phone only')
   await start(page, request, info)
-  await expect(page.getByText('Importing is done on a computer, in Chrome or Edge, with the watch connected by its cable.')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Over Bluetooth' })).toBeVisible()
   await expect(page.locator('#watch-folder')).toHaveCount(0)
 })

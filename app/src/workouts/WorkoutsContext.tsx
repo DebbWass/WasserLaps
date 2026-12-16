@@ -57,7 +57,8 @@ export function WorkoutsProvider({ children }: { children: ReactNode }) {
   // Every workout's sets and lengths are kept on the device too, so each workout opens
   // offline with its chart and sets (ADR-022). Fetched once; ones already there are skipped.
   const kept = useRef(new Set<string>())
-  const keys = state && state.uid === uid && state.workouts ? state.workouts.map((w) => w.key).join(',') : ''
+  // A summary read over Bluetooth has no sets and lengths to keep (ADR-029).
+  const keys = state && state.uid === uid && state.workouts ? state.workouts.filter((w) => !w.summaryOnly).map((w) => w.key).join(',') : ''
   useEffect(() => {
     if (!uid || !online || !keys) return
     const { db } = firebase()
