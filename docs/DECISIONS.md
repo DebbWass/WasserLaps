@@ -585,3 +585,32 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
 - **Consequences:** the import screen, the data model's summary marker and the merge with
   USB imports are designed after the probe, with a wireframe for the owner's approval.
 
+
+## ADR-029: Bluetooth import wireframe approved (INC-10)
+
+- **Date:** 2026-12-16 · **Status:** approved (owner: "כן, לבנות", 2026-12-16)
+- **Context:** TASK-045 decoded the watch's Bluetooth replies (ADR-028); the wireframe of
+  four phone screens (start, reading, report, a workout with a summary only) was shown in
+  the chat with its rules.
+- **Decision:**
+  - **Where:** on the phone, the Import screen gets a Bluetooth card with "Connect to the
+    watch" (Web Bluetooth). Where the browser has no Bluetooth, the card says Chrome on
+    Android is needed. The PC keeps the USB folder import as it is.
+  - **Reading:** settings, the workout count, then each workout's date. A workout whose
+    start is already in the account (from either import), or that the owner deleted, is
+    skipped; only new ones are read in full. "Stop" ends the reading; what was read is
+    saved. The app sends read requests only (ADR-028).
+  - **Saving:** each new workout is saved as a summary (`summaryOnly: true`), with no sets,
+    lengths or debug copy. The watch's settings feed the watch values and the weight
+    tracking as a USB import does (ADR-027).
+  - **Which watch:** Bluetooth does not send the files' device id. The watch is known by
+    its Bluetooth System ID; the first time one of its workouts is already in the account
+    from a USB import, that workout's device id is remembered for it (`bleWatches` in the
+    user document), so its name and key match the USB import. Until then its workouts use
+    `ble-<System ID>` as the device id.
+  - **USB completes summaries:** a USB import of a workout saved as a summary replaces it
+    with the full workout, sets and lengths included, and reports how many it completed.
+    The rules allow exactly that change, and no other change to a saved workout.
+  - **Screens:** the report shows new, already imported and failed, the watch's settings,
+    and a note that USB adds sets and lengths. A summary-only workout shows a "Summary
+    only" mark, its summary and per-stroke figures, and a note instead of sets and lengths.
