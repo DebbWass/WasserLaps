@@ -123,8 +123,8 @@ Built now, before the stage 5 gate (ADR-026): the owner's manual tests come at t
 
 ## Bluetooth import on the phone (ADR-028)
 
-| ID | Task | Depends on | Done when | State |
-|---|---|---|---|---|
+| ID | Task | Depends on | Evidence when done | State |
+| --- | --- | --- | --- | --- |
 | TASK-043 | Read-only Bluetooth probe: page on branch `spike/bt-probe`, tested against a fake watch | - | tests pass; owner's go-ahead to publish | built 2026-12-16 (`9b23e10`): 4 e2e tests pass (PC, phone); not published |
 | TASK-044 | Owner runs the probe on the phone and pastes the result | TASK-043 | the log in the chat | todo |
 | TASK-045 | Decode the replies (summary, date, strokes) against the same workouts' USB files; layout in `docs/FORMAT.md` | TASK-044 | unit tests on synthetic replies | todo |
