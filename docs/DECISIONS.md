@@ -555,3 +555,33 @@ Status values: **approved** (by the product owner), **proposed**, **superseded**
 - **Rules:** `watchValues` (a map), the new reminder keys and switches, and
   `users/{uid}/weights/{at}` (created and deleted only, validated). Deployed after the
   owner's go-ahead.
+
+## ADR-028: Bluetooth import on the phone: summaries only, a read-only probe first
+
+- **Date:** 2026-12-16 · **Status:** approved (owner's answers in chat, 2026-12-16)
+- **Context:** ADR-005 deferred Bluetooth import. With part 2 of INC-9 done, the owner
+  asked to start it. The old Android app's code (read locally with `dexdump`, as in
+  TASK-041) shows the protocol: service `0xFFF0`, commands written to `0xFFF5`, replies as
+  notifications on `0xFFF4`; each command is `aa <len> <code> [index] ff` and the reply
+  repeats the code. Reading uses a warm-up, settings, stats, battery, the workout count,
+  and seven parts per workout (two summary parts, date, and one summary per stroke).
+  There is no command for sets or lengths: over Bluetooth the watch gives a summary of
+  each workout only. A web app reaches Bluetooth through Web Bluetooth, which works in
+  Chrome on Android and in no browser on iPhone.
+- **Decision:**
+  - The owner's phone is Android with Chrome: Bluetooth import is built into the web app
+    with Web Bluetooth, on the phone.
+  - **Summaries only:** a workout read over Bluetooth is saved and marked as a summary. A
+    later USB import of the same workout adds its sets and lengths, with no duplicate.
+  - **Read commands only:** the app never sends the old app's write commands (settings,
+    stats, watch time) to the watch.
+  - **A read-only probe first**, before building: a separate page,
+    `app/public/bt-probe.html`, on branch `spike/bt-probe` (never merged), published on its
+    own preview channel after the owner's go-ahead. The owner runs it once on the phone
+    (about 5 minutes) and pastes the result in the chat. This is a small exception to
+    ADR-026, chosen by the owner, so that the build does not rest on guesses. The result
+    holds personal workout data: it is used to decode the replies and is never committed;
+    `docs/FORMAT.md` gets the layout only.
+- **Consequences:** the import screen, the data model's summary marker and the merge with
+  USB imports are designed after the probe, with a wireframe for the owner's approval.
+

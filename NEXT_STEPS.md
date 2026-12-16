@@ -121,6 +121,16 @@ Built now, before the stage 5 gate (ADR-026): the owner's manual tests come at t
 | INC-9 part 1 | Profile (name, photo or avatar, birth date, age), birthday and monthly weight reminders, their switches (REQ-022, REQ-024 in part); branch `feat/inc-9-profile` | ADR-025 | Definition of Done | done 2026-12-15, merged into `main` (`f352fae`) at the owner's request; rules deployed to `wasserlaps` and `38c987b` published at its own preview channel `profile` (https://wasserlaps--profile-tuvx6nf8.web.app, expires 2026-12-22 21:17) with the owner's go-ahead, 2026-12-15; the stage 5 channel `qa` is unchanged |
 | INC-9 part 2 | The watch's values at import, weight tracking and chart, age and two-watch reminders (REQ-021, REQ-023, REQ-024 rest); branch `feat/inc-9-part2` | ADR-027 | Definition of Done | done 2026-12-15, merged into `main` (`b2bbeb6`) at the owner's request; rules not deployed (needs the owner's go-ahead, with the final release candidate); the owner's manual check comes at the end (ADR-026) |
 
+## Bluetooth import on the phone (ADR-028)
+
+| ID | Task | Depends on | Done when | State |
+|---|---|---|---|---|
+| TASK-043 | Read-only Bluetooth probe: page on branch `spike/bt-probe`, tested against a fake watch | - | tests pass; owner's go-ahead to publish | built 2026-12-16 (`9b23e10`): 4 e2e tests pass (PC, phone); not published |
+| TASK-044 | Owner runs the probe on the phone and pastes the result | TASK-043 | the log in the chat | todo |
+| TASK-045 | Decode the replies (summary, date, strokes) against the same workouts' USB files; layout in `docs/FORMAT.md` | TASK-044 | unit tests on synthetic replies | todo |
+| TASK-046 | Wireframe: Bluetooth import screen, summary marker, merge with USB imports | TASK-045 | owner's approval (ADR) | todo |
+| INC-10 | Bluetooth import on the phone | TASK-046 | Definition of Done | todo |
+
 ## Definition of Done (every task and increment)
 
 - The behaviour works through the app's normal screens and meets its acceptance criteria.
@@ -147,7 +157,7 @@ Work goes on a branch per task group or increment and is committed at each check
 
 ## Deferred
 
-- Bluetooth import from the phone (ADR-005), version 2; after CR-005.
+- ~~Bluetooth import from the phone (ADR-005)~~: started 2026-12-16 (ADR-028).
 - Progress over time across workouts.
 - `.RAW` motion-sensor decoding; confirming event field 28 (stroke rate).
 - GitHub remote repository (owner will create it; ADR-006).
