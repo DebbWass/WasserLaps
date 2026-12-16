@@ -154,6 +154,7 @@ export function Workout() {
           <p className="muted">
             {watch} · {t('workout.sets', { count: w.sets })} · {t('workouts.lengths', { count: w.lengths })}
           </p>
+          {w.summaryOnly && <p className="summary-only">{t('workout.summaryOnly')}</p>}
         </div>
         {newer ? (
           <Link to={`/workouts/${newer.key}${keepTab}`} className="icon-button" aria-label={t('workout.next')} title={t('workout.next')}>
@@ -209,10 +210,21 @@ export function Workout() {
         ) : (
           <SwolfMetric w={w} all={workouts} tab={tab} value={dec(st.swolf)} />
         )}
-        <Metric label={t('workout.stat.calories')} value={f.num(st.calories)} sub={t('workout.kcalUnit')} />
+        {/* Over Bluetooth the watch gives no calories per stroke (ADR-029). */}
+        <Metric
+          label={t('workout.stat.calories')}
+          value={w.summaryOnly && tab !== 'all' ? '–' : f.num(st.calories)}
+          sub={t('workout.kcalUnit')}
+        />
       </div>
 
-      <WorkoutSets w={w} tab={tab} measure={measure} axis={axis} open={openSet} onChange={change} />
+      {w.summaryOnly ? (
+        <p className="card note summary-only-note">
+          <Info size={20} /> <span className="muted">{t('workout.summaryOnlyNote')}</span>
+        </p>
+      ) : (
+        <WorkoutSets w={w} tab={tab} measure={measure} axis={axis} open={openSet} onChange={change} />
+      )}
 
       <DeleteWorkout
         w={w}

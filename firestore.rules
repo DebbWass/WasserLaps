@@ -77,8 +77,15 @@ service cloud.firestore {
         && w.deviceId is string && w.deviceId.size() < 64;
     }
 
+    // Which watch a Bluetooth System ID is, learned from a workout also imported by USB
+    // (ADR-029): { systemId: deviceId }.
+    function validBleWatches(m) {
+      return m is map && m.size() <= 10;
+    }
+
     function validUser(d) {
-      return d.keys().hasOnly(['settings', 'profile', 'reminders', 'watchValues'])
+      return d.keys().hasOnly(['settings', 'profile', 'reminders', 'watchValues', 'bleWatches'])
+        && (!('bleWatches' in d) || validBleWatches(d.bleWatches))
         && (!('settings' in d) || validSettings(d.settings))
         && (!('profile' in d) || validProfile(d.profile))
         && (!('reminders' in d) || validReminders(d.reminders))
@@ -93,7 +100,8 @@ service cloud.firestore {
         && w.distanceM is number && w.distanceM >= 0
         && w.poolM is number && w.poolM > 0
         && w.totalS is number && w.restS is number
-        && w.importedAt is int && w.debugCopy is bool;
+        && w.importedAt is int && w.debugCopy is bool
+        && (!('summaryOnly' in w) || w.summaryOnly == true);
     }
 
     match /users/{uid} {
@@ -101,15 +109,19 @@ service cloud.firestore {
       allow create, update: if isOwner(uid) && validUser(request.resource.data);
 
       // Workouts (INC-3, docs/DESIGN.md §3). The key is "{deviceId}_{startEpoch}"; a saved
-      // workout is never overwritten (REQ-002). The only later change is the 3-month
-      // cleanup turning debugCopy off (CR-002). Sub-paths are named one by one: a bare
+      // workout is never overwritten (REQ-002), except a summary read over Bluetooth, which
+      // a USB import replaces with the full workout (ADR-029). The only other later change
+      // is the 3-month cleanup turning debugCopy off (CR-002). Sub-paths are named one by one: a bare
       // {document=**} here would also match users/{uid} and skip its checks.
       match /workouts/{key} {
         allow read, delete: if isOwner(uid);
         allow create: if isOwner(uid) && validWorkout(key, request.resource.data);
-        allow update: if isOwner(uid)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['debugCopy'])
-          && request.resource.data.debugCopy == false;
+        allow update: if isOwner(uid) && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['debugCopy'])
+            && request.resource.data.debugCopy == false)
+          || (resource.data.get('summaryOnly', false) == true
+            && validWorkout(key, request.resource.data)
+            && !('summaryOnly' in request.resource.data)));
 
         match /detail/data {
           allow read, delete: if isOwner(uid);

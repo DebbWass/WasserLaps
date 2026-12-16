@@ -4,6 +4,7 @@
 //   users/{uid}/workouts/{key}/debug/wrk     the .WRK file, kept 3 months (CR-002)
 // Values stay in metres and seconds as the watch stores them; pace, SWOLF and distance per
 // stroke are computed on display (src/decoder/metrics.ts).
+import type { BleWorkout } from '../decoder/ble'
 import { DECODER_VERSION, type Stroke, type WatchEvent, type Workout } from '../decoder/decoder'
 
 export type StrokeKey = 'free' | 'back' | 'breast' | 'fly'
@@ -44,6 +45,11 @@ export interface WorkoutDoc {
   /** Milliseconds since 1970; the 3-month debug-copy clock starts here (CR-002). */
   importedAt: number
   debugCopy: boolean
+  /** Read over Bluetooth: a summary with no sets, lengths or debug copy (ADR-029). A USB
+   *  import of the same workout replaces it with the full one. */
+  summaryOnly?: true
+  /** The Bluetooth System ID of the watch it was read from (ADR-029). */
+  bleId?: string
 }
 
 export interface DetailDoc {
@@ -117,5 +123,38 @@ export function workoutDocs(w: Workout, importedAt: number, debugCopy: boolean):
         watchStrokeRateS: e.watchStrokeRate ?? 0,
       })),
     },
+  }
+}
+
+/** The document of a workout read over Bluetooth (ADR-029): the summary only. Strokes per
+ *  length are whole numbers and times whole seconds, as the watch sends them. */
+export function bleWorkoutDoc(b: BleWorkout, deviceId: string, bleId: string, importedAt: number): WorkoutDoc {
+  const byStroke = {} as WorkoutDoc['byStroke']
+  for (const [name, v] of Object.entries(b.byStroke) as [Stroke, BleWorkout['byStroke'][Stroke]][]) {
+    byStroke[STROKE_KEY[name]] = { distanceM: v.distanceM, swimS: v.swimS, avgStrokesPerLength: v.avgStrokesPerLength, calories: 0 }
+  }
+  return {
+    deviceId,
+    watchWorkoutId: '',
+    startEpoch: b.startEpoch,
+    start: b.start,
+    distanceM: b.distanceM,
+    poolM: b.poolM,
+    lengths: b.lengths,
+    sets: b.sets,
+    totalS: b.totalS,
+    restS: b.restS,
+    swimS: b.totalS - b.restS,
+    calories: b.calories,
+    avgStrokesPerLength: b.avgStrokesPerLength,
+    byStroke,
+    watchStrokeRateAvgS: 0,
+    setsRebuilt: false,
+    warnings: unusualPool(b.poolM) ? ['unusualPool'] : [],
+    decoderVersion: DECODER_VERSION,
+    importedAt,
+    debugCopy: false,
+    summaryOnly: true,
+    bleId,
   }
 }

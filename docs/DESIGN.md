@@ -64,6 +64,8 @@ users/{uid}
   watchValues: { [deviceId]: { weight, weightUnit "kg" | "lb", age, sex "male" | "female",
                  wrist "left" | "right", readAt (ms) } }   ← INC-9 part 2; from WCONFIG.BIN at
                  each import; the latest readAt is the current watch (ADR-027)
+  bleWatches: { [systemId]: deviceId }   ← INC-10: which watch a Bluetooth System ID is,
+                 learned when one of its workouts is also imported by USB (≤ 10, ADR-029)
 
 users/{uid}/weights/{at}                     ← INC-9 part 2: the weight tracking, never changed
   at (ms, the import), weight, weightUnit, weightKg, age, sex, deviceId
@@ -75,6 +77,8 @@ users/{uid}/workouts/{workoutKey}            ← one per workout, small: used by
   distanceM, poolM, lengths, sets, totalS, restS, swimS, calories,
   avgStrokesPerLength, byStroke: { free|back|breast|fly: {distanceM, swimS, avgStrokesPerLength, calories} },
   watchStrokeRateAvgS (stored, not shown: Q5), decoderVersion, importedAt, debugCopy (bool)
+  summaryOnly: true, bleId   ← INC-10: read over Bluetooth (ADR-029); no detail, no debug
+               copy, per-stroke calories 0; a USB import replaces it with the full workout
 
 users/{uid}/workouts/{workoutKey}/detail/data   ← loaded only when a workout is opened
   sets:    [{n, startS, durationS, distanceM, lengths, strokesPerLength, stroke}]
@@ -85,6 +89,11 @@ users/{uid}/workouts/{workoutKey}/detail/data   ← loaded only when a workout i
   detail is about 15 KB, far below Firestore's 1 MB document limit.
 - **Duplicates (REQ-002):** the key is deterministic, so importing the same workout again
   hits the same key; the import reports it as already imported and does not overwrite.
+  The one exception is a Bluetooth summary (ADR-029): a USB import of the same workout
+  (same start) writes the full workout over it, or, when the summary was saved before the
+  watch was known (`ble-<systemId>` device id), deletes it and saves the full one under
+  the watch's own key. The rules allow only that change: from `summaryOnly` to a valid
+  workout without it.
 - **Stored in metres** as the watch does; yards are computed on display (REQ-010).
 - **Computed on display, never stored:** pace, distance per stroke, SWOLF (definitions in
   the spec). One shared module computes them for the screens and the CSV export.
@@ -141,11 +150,21 @@ users/{uid}/workouts/{workoutKey}/detail/data   ← loaded only when a workout i
 5. Report: new / already imported / failed with reason (REQ-003).
 6. Existing workouts are read from the server, never the cache. A saved workout is never
    overwritten (rules). Debug copies older than 3 calendar months are deleted when the app
-   opens (ADR-018). The phone shows that importing is done on the PC.
+   opens (ADR-018). On the phone the screen is the Bluetooth import (below).
 
 Two watches: each import is one watch's folder; the device id in the key keeps their
 workouts apart, and one list shows both (CR-001). The detail screen names the watch by
 the last 4 characters of its id unless the owner gives it a name in settings.
+
+**Bluetooth on the phone (INC-10, ADR-028, ADR-029):** Web Bluetooth, Chrome on
+Android only; other browsers get a message. Read requests only (`docs/FORMAT.md`):
+warm-up, settings, workout count, then each workout's date. A workout already in the
+account (by start time, from either import) or deleted before is skipped; the others are
+read in full (six more requests each) and saved one by one as summaries. Its device id:
+the one remembered in `bleWatches`, else the one of a workout of the same watch already
+imported by USB (then remembered), else `ble-<systemId>`. Settings go through the same
+watch values and weight tracking as USB (ADR-027). "Stop", or the link dropping, keeps
+what was saved; the next reading goes on from there.
 
 Edge cases: wrong folder chosen (no `WORKOUTS/`): clear message. Connection lost midway:
 finished workouts stay, the rest are reported failed and can be re-imported. Unknown chunk
@@ -164,6 +183,7 @@ common metric length (25, 33.33, 50) or 20.
 | SC-02 | Forgot password | email → reset mail | sent, error |
 | SC-03 | Workout list (home) | months, newest first; row: date, time, distance, lengths, duration, calories | loading, empty (explains import), offline (cached) |
 | SC-04 | Import | instructions, choose folder, progress, report | wrong folder, partial failure, nothing new |
+| SC-04, phone (INC-10, ADR-029) | Import over Bluetooth | how to put the watch in its Bluetooth menu; Connect; reading "Workout 2 of 5" with Stop; report (new, already imported, failed; saved as summaries; watch settings read). SC-05 marks a summary "Summary only", shows a note instead of the chart and sets, and "–" for calories per stroke | no Web Bluetooth (Chrome on Android needed); connecting; link dropped; stopped; nothing new |
 | SC-05 | Workout detail | header with previous / next; stats (REQ-006); stroke tabs (REQ-007); chart with metric and axis pickers (REQ-008); set list (REQ-009); delete | loading, stroke not swum (tab disabled), sets loading or not loaded |
 | SC-06 | Set detail (ADR-021: opens in place in the SC-05 set list) | the set's lengths: time, strokes, SWOLF, stroke | |
 | SC-07 | Settings | language, units, theme (dark / light), watch names, data: export CSV as a ZIP of three files (REQ-015), install (REQ-014), reset data with a typed confirmation (REQ-020), sign out | export without a connection, install not offered, installed; reset: confirming, deleting with progress, done, stopped (carries on), offline, nothing to delete |

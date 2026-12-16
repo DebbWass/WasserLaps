@@ -134,7 +134,38 @@
     "weightSaved": "The weight was added to the tracking.",
     "watchOutsideChoice": "The WORKOUTS folder was chosen, so the watch's settings (weight and age) beside it were not read. Next time, choose the watch's drive itself.",
     "bothOutsideChoice": "The WORKOUTS folder was chosen, so the watch's log (LOG.TXT) and settings (weight and age) beside it were not read. The workouts were saved as usual. Next time, choose the watch's drive itself.",
-    "watchUnreadable": "The watch's settings (WCONFIG.BIN) could not be read. The workouts were saved as usual."
+    "watchUnreadable": "The watch's settings (WCONFIG.BIN) could not be read. The workouts were saved as usual.",
+    "bt": {
+      "title": "Over Bluetooth",
+      "how": "On the watch: open the Bluetooth menu and press the middle button.",
+      "connect": "Connect to the watch",
+      "summaryNote": "Bluetooth gives each workout's summary. Sets and lengths: USB import on the computer.",
+      "unsupported": "This browser has no Bluetooth. Importing from the phone needs Chrome on Android.",
+      "usbHint": "A full import, with sets and lengths, is done on the computer with the watch on its cable.",
+      "connecting": "Connecting to the watch…",
+      "reading": "Reading from the watch…",
+      "checking": "Checking which workouts are new…",
+      "ofTotal": "Workout {{n}} of {{total}}",
+      "stop": "Stop",
+      "keptOnStop": "What was read until then is saved.",
+      "stoppedByOwner": "Reading stopped. The workouts read are saved, and the next reading goes on from there.",
+      "lostMidway": "The link to the watch dropped midway. The workouts read are saved; connect again to go on.",
+      "lost": "The link to the watch dropped",
+      "lostHint": "Check that the watch is in its Bluetooth menu and close to the phone, and try again.",
+      "failed": "A workout from {{date}} could not be read properly and was not saved. The others were read as usual.",
+      "again": "Read again",
+      "onWatch_one": "1 workout on the watch",
+      "onWatch_other": "{{count}} workouts on the watch",
+      "skipped_one": "1 already imported, skipped.",
+      "skipped_other": "{{count}} already imported, skipped.",
+      "savedAsSummary_one": "The workout was saved as a summary. A USB import of it adds its sets and lengths.",
+      "savedAsSummary_other": "The {{count}} workouts were saved as summaries. A USB import of them adds their sets and lengths.",
+      "deletedBefore_one": "1 workout deleted before was not imported again.",
+      "deletedBefore_other": "{{count}} workouts deleted before were not imported again.",
+      "watchUnreadable": "The watch's settings (weight and age) could not be read. The workouts were saved as usual."
+    },
+    "completed_one": "1 workout saved as a Bluetooth summary was completed with its sets and lengths.",
+    "completed_other": "{{count}} workouts saved as Bluetooth summaries were completed with their sets and lengths."
   },
   "units": {
     "m": "m",
@@ -193,7 +224,9 @@
       "tooFew": "Not enough workouts to compare yet",
       "tooFewHint": "Compared after {{n}} earlier workouts in a {{pool}} pool",
       "explain": "SWOLF is the seconds plus the strokes for one length. Lower is better. It is compared only with your own earlier workouts in the same pool length and stroke."
-    }
+    },
+    "summaryOnly": "Summary only",
+    "summaryOnlyNote": "This workout was read over Bluetooth. Its sets and lengths appear after a USB import of it on the computer."
   },
   "progress": {
     "period": "Period",
