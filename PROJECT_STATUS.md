@@ -55,12 +55,15 @@ Last update: 2026-12-15
   `38c987b` from branch `feat/inc-9-profile` (merged into `main` 2026-12-15), published 2026-12-15 with the owner's go-ahead,
   expires 2026-12-22 21:17. Its rules are deployed to `wasserlaps`; they only add fields, so
   the release candidate keeps working.
+- **Bluetooth preview (INC-10, for the owner's manual tests):** https://wasserlaps--bluetooth-3ioswyew.web.app,
+  `b92af05` from `main`, published 2026-12-16 with the owner's go-ahead, expires 2026-12-23 11:20.
+  Its rules are deployed to `wasserlaps`; they only add fields, so the earlier previews keep working.
 - **Bluetooth probe (ADR-028, TASK-043, not part of the app):** https://wasserlaps--bt-probe-fhfs8gft.web.app/bt-probe.html,
   `9b23e10` from branch `spike/bt-probe` (never merged), published 2026-12-16 with the owner's
   go-ahead, expires 2026-12-23 10:25. Reads the watch with read commands only; saves and sends nothing.
 - **Next approved action (owner, 2026-12-15, ADR-026: development first, the owner's manual
   tests at the end):** INC-9 part 2 (TASK-041 decoding, TASK-042 wireframe for the owner's
-  approval, then the build), then Bluetooth import (ADR-028, ADR-029: INC-9 part 2 merged 2026-12-16; INC-10 built and merged into `main` 2026-12-16; its rules are not deployed and no preview is published, each waiting for the owner's go-ahead). Claude runs every
+  approval, then the build), then Bluetooth import (ADR-028, ADR-029: INC-9 part 2 merged 2026-12-16; INC-10 built and merged into `main` 2026-12-16; its rules deployed and preview `bluetooth` published the same day at the owner's go-ahead; next, the owner's manual tests). Claude runs every
   check that needs no owner. At the end: TC-018, BUG-002 retest, the new increments'
   manual cases, E1..E4, the stage 5 gate. The permanent site still needs its own approval
   (stage 6).
@@ -143,6 +146,8 @@ Last update: 2026-12-15
 | INC-9 part 2: rules for `watchValues`, the new reminder keys and switches, `weights/{at}` (owner only, never changed, validated) | `npm run test:rules` in `app/` | passed, 24 of 24 | 2026-12-15 |
 | INC-9 part 2: e2e import reads settings (point at first read, none again within the month, one at once on a new weight), unreadable file, WORKOUTS folder itself (with and without new workouts), profile card, age and two-watches reminders, switches, Progress weight card and period, reset deletes the weight tracking, Hebrew | `npm run test:e2e` in `app/` | passed: full suite 124, 14 skipped by design (PC-only, phone-only, real watch data) | 2026-12-15 |
 | INC-9 part 2: typecheck, lint, build; screens by eye, Hebrew dark phone and English light PC | as above; Playwright screenshots | passed (fixed on the way: the weight change said with a sign, now in words, "Down 2 kg"; the export's description named three files) | 2026-12-15 |
+| INC-10: Bluetooth import (simulated watch answering as the owner's did; read requests only), USB completing a summary, rules for `summaryOnly` and `bleWatches` | `npm run test:rules`, `npm run test:e2e`, `npx vitest run` in `app/` | passed: rules 27, e2e 130 (18 skipped by design), unit 149 | 2026-12-16 |
+| INC-10 rules on the real project; `b92af05` at preview channel `bluetooth` | `firebase deploy --only firestore:rules --project wasserlaps` and `firebase hosting:channel:deploy bluetooth --expires 7d` (owner's go-ahead); signed-out REST read of a user document and write of `bleWatches`; curl | deployed; both 403; the channel serves the build byte for byte (`index.html`, scripts, manifest, `sw.js`; deep address `/import` 200; `http://` 301); permanent site still 404 | 2026-12-16 |
 | INC-8: unit, rules, real import; screens by eye with the owner's real workouts, Hebrew and English, PC and phone | `npm run test`, `test:rules`, `test:e2e:real`; Playwright screenshots | passed: 95 of 95, 16 of 16, real import passed | 2026-12-14 |
 | INC-7: typecheck, lint, build, rules; screen by eye with the owner's 15 real workouts, Hebrew and English, PC and phone | as above; Playwright screenshots | passed; rules 14 of 14 (fixed on the way: in Hebrew the axis moved to the right and the edge dates no longer overlap) | 2026-12-14 |
 | Owner sign-in on the real project (TASK-027) | owner ran `node scripts/smoke-real.mjs` in `app/` | passed: signed in, own data read, other user's data denied | 2026-12-13 |
