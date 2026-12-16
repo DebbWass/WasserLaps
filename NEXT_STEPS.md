@@ -126,8 +126,8 @@ Built now, before the stage 5 gate (ADR-026): the owner's manual tests come at t
 | ID | Task | Depends on | Evidence when done | State |
 | --- | --- | --- | --- | --- |
 | TASK-043 | Read-only Bluetooth probe: page on branch `spike/bt-probe`, tested against a fake watch | - | tests pass; owner's go-ahead to publish | done 2026-12-16 (`9b23e10`): 4 e2e tests pass (PC, phone); published at the owner's go-ahead on preview channel `bt-probe` (https://wasserlaps--bt-probe-fhfs8gft.web.app/bt-probe.html, expires 2026-12-23 10:25); served page identical to the build; rules and the live site untouched |
-| TASK-044 | Owner runs the probe on the phone and pastes the result | TASK-043 | the log in the chat | todo |
-| TASK-045 | Decode the replies (summary, date, strokes) against the same workouts' USB files; layout in `docs/FORMAT.md` | TASK-044 | unit tests on synthetic replies | todo |
+| TASK-044 | Owner runs the probe on the phone and pastes the result | TASK-043 | the log in the chat | done 2026-12-16: second watch, 6 workouts, every request answered; the log is kept outside Git |
+| TASK-045 | Decode the replies (summary, date, strokes) against the same workouts' USB files; layout in `docs/FORMAT.md` | TASK-044 | unit tests on synthetic replies | done 2026-12-16 on branch `feat/inc-10-bluetooth`: `app/src/decoder/ble.ts`; 8 synthetic tests, and the owner's log matches the files on all 4 workouts read (times and strokes per length are whole numbers over Bluetooth) |
 | TASK-046 | Wireframe: Bluetooth import screen, summary marker, merge with USB imports | TASK-045 | owner's approval (ADR) | todo |
 | INC-10 | Bluetooth import on the phone | TASK-046 | Definition of Done | todo |
 

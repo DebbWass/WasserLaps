@@ -26,22 +26,37 @@ export function readConfig(bytes: Uint8Array): WatchConfig {
   if (bytes.length !== CONFIG_SIZE) throw new ConfigError(`expected ${CONFIG_SIZE} bytes, got ${bytes.length}`)
   if (bytes[86] !== 0xcd || bytes[87] !== 0xab) throw new ConfigError('no end mark')
   const b = (i: number) => bytes[i]!
-  const poolUnit = ascii(b(4))
-  const sex = ascii(b(6))
-  const wrist = ascii(b(7))
-  if (poolUnit !== 'M' && poolUnit !== 'Y') throw new ConfigError(`unknown pool unit ${b(4)}`)
-  if (sex !== 'M' && sex !== 'F') throw new ConfigError(`unknown sex ${b(6)}`)
-  if (wrist !== 'L' && wrist !== 'R') throw new ConfigError(`unknown wrist ${b(7)}`)
-  const weight = b(0) | (b(1) << 8)
-  const weightUnit = b(2) === 0 ? 'kg' : 'lb'
+  return settingsOf({ weight: b(0) | (b(1) << 8), unit: b(2), pool: b(3), poolUnit: b(4), age: b(5), sex: b(6), wrist: b(7) })
+}
+
+/** The same settings as raw bytes, from the file or from the watch over Bluetooth (ADR-028). */
+export interface RawSettings {
+  weight: number
+  unit: number
+  pool: number
+  poolUnit: number
+  age: number
+  sex: number
+  wrist: number
+}
+
+/** Checks and names raw settings. Throws ConfigError on an unknown letter. */
+export function settingsOf(r: RawSettings): WatchConfig {
+  const poolUnit = ascii(r.poolUnit)
+  const sex = ascii(r.sex)
+  const wrist = ascii(r.wrist)
+  if (poolUnit !== 'M' && poolUnit !== 'Y') throw new ConfigError(`unknown pool unit ${r.poolUnit}`)
+  if (sex !== 'M' && sex !== 'F') throw new ConfigError(`unknown sex ${r.sex}`)
+  if (wrist !== 'L' && wrist !== 'R') throw new ConfigError(`unknown wrist ${r.wrist}`)
+  const weightUnit = r.unit === 0 ? 'kg' : 'lb'
   return {
-    weight,
+    weight: r.weight,
     weightUnit,
-    weightKg: weightUnit === 'kg' ? weight : Math.round(weight * LB_KG * 10) / 10,
-    age: b(5),
+    weightKg: weightUnit === 'kg' ? r.weight : Math.round(r.weight * LB_KG * 10) / 10,
+    age: r.age,
     sex: sex === 'M' ? 'male' : 'female',
     wrist: wrist === 'L' ? 'left' : 'right',
-    pool: b(3),
+    pool: r.pool,
     poolUnit: poolUnit === 'M' ? 'm' : 'yd',
   }
 }

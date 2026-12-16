@@ -136,8 +136,8 @@ It is not SWOLF (that would be around 30).
 (`DeviceSettings.settingsFromFinisByteArray` in the FINIS Live 2.0.0 APK, read with the
 Android SDK's `dexdump`; it reads the same fields, in the same order, from a Bluetooth
 packet) and checked on both watches' files: the two agree on every field below, and the
-pool length matches the pool of every workout (20 m). This is the only place the old
-app's code was read.
+pool length matches the pool of every workout (20 m). The old app's code was read only
+here and for the Bluetooth protocol (next section).
 
 | bytes | content | values |
 | --- | --- | --- |
@@ -155,6 +155,47 @@ app's code was read.
 In the Bluetooth packet the weight is big-endian at bytes 3-4 and the other fields follow
 at 5-10; in the file it is little-endian from byte 0. The lb unit has not been seen on a
 watch: the owner's watches use kg.
+
+## Bluetooth (2026-12-16, ADR-028, TASK-045)
+
+The watch (`FINIS SWIMSENSE`) answers over Bluetooth Low Energy. The commands come from the
+old app's code (`BleConstants`, `FinisBluetoothService` in the same APK, read with
+`dexdump`); the replies were read from the owner's second watch with the probe page
+(TASK-043) and match, field by field, the same four workouts decoded from its files (the
+test in `app/src/decoder/ble.test.ts`; the log itself is personal and never committed).
+Decoder: `app/src/decoder/ble.ts`.
+
+**Service and characteristics:** service `0xFFF0`; the app writes requests to `0xFFF5` and
+the watch answers as notifications on `0xFFF4` (20 bytes, padded with zeros). Before each
+request the old app turns the notifications off and on again; the probe did the same.
+The watch also has the standard Device Information service (`0x180A`), whose texts are
+placeholders (`Model Number`, `Firmware Revision` ...), and a System ID.
+
+**Request:** `aa 00 <code> ff`, or `aa 08 <code> <index> ff` for one workout's part.
+**Reply:** `aa <n> <code> <data> <x> ff`, where `<code>` repeats the request's code and `<x>`
+is the XOR of every byte before it. The byte `<n>` is not the data's length (it is 08 for
+the 11 bytes of settings); the length is fixed per code (below). The warm-up's reply is only
+an echo, `aa 00 80 ff`, with no check byte. All numbers in replies are big-endian.
+
+| code | request | data bytes | content |
+| --- | --- | --- | --- |
+| `80` | warm-up, sent first | 0 | echo |
+| `b1` | settings | 11 | as `WCONFIG.BIN` bytes 0-7, weight big-endian: weight u16, unit, pool, pool unit, age, sex, wrist; then 2 bytes equal to `WCONFIG.BIN` 84-85 (byte order swapped) and 1 byte not decoded |
+| `b5` (`aa 01 b5 ff`) | stats | 5 | not decoded (`00 01 02 03 06` on the owner's watch) |
+| `b7` | battery | 1 | a level (3 on the owner's watch); scale not known |
+| `81` | workout count | 1 | number of workouts on the watch; index 0 is the oldest |
+| `90` | part 1 of workout `<index>` | 11 | distance u16; distance unit (1 = metres); lengths u16; strokes per length u16, rounded down; calories u16; sets u16 |
+| `91` | part 2 | 12 | total time, rest time, pace per 100: each hours, minutes, seconds, hundredths (the hundredths of the two durations are always 0) |
+| `b0` | date | 8 | year u16, month, 0, day, hour, minute, second: local wall-clock time, as in the files |
+| `92` `93` `94` `95` | freestyle, breaststroke, butterfly, backstroke | 9 | swim time (h, m, s, hundredths = 0); distance u16; distance unit (1); strokes per length u16, rounded down |
+
+**What Bluetooth does not give:** sets and lengths one by one, per-stroke calories, the
+watch's stroke rate, and hundredths of a second. The pool length is distance / lengths. The
+watch's device id (from the files' header) is not sent either.
+
+**Never sent:** the old app's write commands (`aa 08 b2 ...` for settings and stats,
+`aa 08 b4 ...` for the watch's time, `c2 07 ...` for the heart-rate monitor's time), and
+not the stats request either, which the app does not need. `request()` refuses them all.
 
 ## Still open
 
