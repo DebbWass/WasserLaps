@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>WasserLaps · בדיקת שעון · Watch check</title>
+<!--
+  Bluetooth probe (spike, not part of the app). Reads the watch over Web Bluetooth with the
+  commands the old FINIS app used (read commands only: no SET command is ever sent), and
+  shows every byte so the replies can be decoded. Nothing is saved or sent anywhere.
+-->
+<style>
+  :root { color-scheme: dark; --bg: #04182A; --card: #0B2940; --line: #1E4060; --text: #E8F1F8;
+          --muted: #9FB6C8; --accent: #12E3F0; --warn: #F5C451; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.5 system-ui, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 1.6rem; margin: 0; }
+  .en { color: var(--muted); margin: 0 0 16px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+            padding: 12px 16px; margin: 0 0 16px; }
+  ol { margin: 4px 0; padding-inline-start: 22px; }
+  ol[lang="en"] { color: var(--muted); }
+  .note { color: var(--muted); font-size: .95rem; }
+  button { display: block; width: 100%; min-height: 48px; padding: 8px 12px; margin: 0 0 12px; border-radius: 12px;
+           font: inherit; font-weight: 600; cursor: pointer; border: 1px solid var(--line);
+           background: transparent; color: var(--accent); }
+  button.primary { background: var(--accent); color: #04182A; border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  button:focus-visible { outline: 3px solid var(--warn); outline-offset: 2px; }
+  label { display: flex; gap: 10px; align-items: center; min-height: 44px; margin: 0 0 12px; }
+  input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--accent); }
+  [hidden] { display: none !important; }
+  pre:empty { display: none; }
+  .sub { display: block; font-weight: 400; font-size: .9rem; }
+  button .sub { color: inherit; opacity: .85; }
+  #status { min-height: 1.5em; font-weight: 600; }
+  #unsupported { color: var(--warn); }
+  pre { background: #021120; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+        font: 12px/1.45 ui-monospace, Consolas, monospace; white-space: pre-wrap;
+        word-break: break-all; text-align: left; min-height: 4em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>בדיקת חיבור לשעון</h1>
+  <p class="en" lang="en" dir="ltr">Watch connection check</p>
+
+  <section>
+    <ol>
+      <li>להדליק Bluetooth בטלפון.</li>
+      <li>בשעון: לפתוח את תפריט ה־Bluetooth וללחוץ על הכפתור האמצעי, כמו בסנכרון באפליקציה הישנה.</li>
+      <li>ללחוץ כאן על "התחברות לשעון" ולבחור את השעון ברשימה.</li>
+      <li>בסיום: ללחוץ על "העתקת התוצאה" ולהדביק אותה בצ׳אט.</li>
+    </ol>
+    <ol lang="en" dir="ltr">
+      <li>Turn on Bluetooth on the phone.</li>
+      <li>On the watch: open the Bluetooth menu and press the middle button, as when syncing with the old app.</li>
+      <li>Tap "Connect to the watch" here and choose the watch in the list.</li>
+      <li>When it ends: tap "Copy the result" and paste it in the chat.</li>
+    </ol>
+    <p class="note">הדף רק קורא מהשעון: הוא לא משנה בשעון כלום, ולא שומר ולא שולח שום דבר. אם הרשימה ריקה, לבדוק שגם המיקום פועל בטלפון.</p>
+    <p class="note" lang="en" dir="ltr">The page only reads from the watch: it changes nothing on it, and saves or sends nothing. If the list is empty, check that location is on too.</p>
+  </section>
+
+  <p id="unsupported" role="alert" hidden>הדפדפן הזה לא תומך ב־Bluetooth. צריך Chrome בטלפון אנדרואיד.<span class="sub" lang="en" dir="ltr">This browser has no Bluetooth support. Chrome on an Android phone is needed.</span></p>
+
+  <button id="connect" class="primary" type="button">התחברות לשעון<span class="sub" lang="en" dir="ltr">Connect to the watch</span></button>
+  <button id="any" type="button">השעון לא ברשימה? כל המכשירים<span class="sub" lang="en" dir="ltr">Not listed? All devices</span></button>
+  <label><input id="all" type="checkbox"><span>לקרוא את כל האימונים (לוקח יותר זמן)<span class="sub" lang="en" dir="ltr">Read all workouts (takes longer)</span></span></label>
+
+  <p id="status" role="status" aria-live="polite"></p>
+  <button id="copy" type="button" hidden>העתקת התוצאה<span class="sub" lang="en" dir="ltr">Copy the result</span></button>
+  <pre id="log" dir="ltr" lang="en" aria-label="Result"></pre>
+</main>
+
+<script>
+'use strict'
+const VERSION = 'bt-probe 1 (2026-12-16)'
+const SERVICE = 0xfff0, NOTIFY = 0xfff4, WRITE = 0xfff5
+const OPTIONAL = [SERVICE, 0x180f, 0x180a]
+const INFO = { 0x2a29: 'manufacturer', 0x2a24: 'model', 0x2a25: 'serial', 0x2a27: 'hardware',
+               0x2a26: 'firmware', 0x2a28: 'software', 0x2a23: 'system id', 0x2a19: 'battery %' }
+// The old app's read commands: aa <len> <code> [index] ff. The reply's third byte repeats the code.
+const READS = [['warm-up', 'aa 00 80 ff'], ['settings', 'aa 00 b1 ff'], ['stats', 'aa 01 b5 ff'],
+               ['battery', 'aa 00 b7 ff']]
+const COUNT = 'aa 00 81 ff'
+const PARTS = [[0x90, 'part 1'], [0x91, 'part 2'], [0xb0, 'date'], [0x92, 'free'],
+               [0x93, 'breast'], [0x94, 'fly'], [0x95, 'back']]
+const QUIET_MS = 800, FIRST_MS = 6000
+
+const $ = (id) => document.getElementById(id)
+const logEl = $('log'), statusEl = $('status')
+const lines = []
+let t0 = 0, inbox = [], notifyCh = null, writeCh = null
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+const hex = (u8) => Array.from(u8, (b) => b.toString(16).padStart(2, '0')).join(' ')
+const u8of = (dv) => new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength)
+const bytes = (s) => new Uint8Array(s.split(' ').map((h) => parseInt(h, 16)))
+const short = (uuid) => parseInt(String(uuid).slice(4, 8), 16)
+const text = (u8) => Array.from(u8, (b) => (b >= 32 && b < 127 ? String.fromCharCode(b) : '.')).join('')
+const props = (c) => Object.keys(c.properties || {}).filter((k) => c.properties[k]).join(',')
+
+function log(s) {
+  lines.push(`${String(Math.round(performance.now() - t0)).padStart(6, ' ')}  ${s}`)
+  logEl.textContent = lines.join('\n')
+}
+function status(s) { statusEl.textContent = s }
+function busy(on) { $('connect').disabled = on; $('any').disabled = on; $('all').disabled = on }
+
+function onNotify(e) {
+  const u8 = new Uint8Array(u8of(e.target.value))
+  log(`<- ${hex(u8)}`)
+  inbox.push(u8)
+}
+
+// Waits for the replies to one command: until a short quiet time after the last one,
+// or FIRST_MS with none.
+async function collect() {
+  const start = performance.now()
+  let seen = 0, lastAt = start
+  for (;;) {
+    await sleep(50)
+    const now = performance.now()
+    if (inbox.length !== seen) { seen = inbox.length; lastAt = now }
+    else if (seen > 0 && now - lastAt >= QUIET_MS) break
+    else if (seen === 0 && now - start >= FIRST_MS) break
+  }
+  const got = inbox
+  inbox = []
+  return got
+}
+
+// As the old app did: notifications off and on again before every command.
+async function send(label, data) {
+  try { await notifyCh.stopNotifications() } catch (e) { log(`   stop notifications: ${e.message}`) }
+  await notifyCh.startNotifications()
+  inbox = []
+  log(`-> ${label}: ${hex(data)}`)
+  if (writeCh.properties.write) await writeCh.writeValueWithResponse(data)
+  else await writeCh.writeValueWithoutResponse(data)
+  const got = await collect()
+  if (!got.length) log('   (no reply)')
+  return got
+}
+
+async function readInfo(server) {
+  const services = await server.getPrimaryServices()
+  for (const s of services) {
+    log(`service ${s.uuid}`)
+    let chars = []
+    try { chars = await s.getCharacteristics() } catch (e) { log(`   ${e.message}`) }
+    for (const c of chars) {
+      log(`   char ${c.uuid} [${props(c)}]`)
+      const name = INFO[short(c.uuid)]
+      if (name && c.properties.read) {
+        try { const v = new Uint8Array(u8of(await c.readValue())); log(`      ${name}: ${hex(v)} "${text(v)}"`) }
+        catch (e) { log(`      ${name}: ${e.message}`) }
+      }
+    }
+  }
+}
+
+async function run(anyDevice) {
+  busy(true)
+  $('copy').hidden = true
+  lines.length = 0
+  t0 = performance.now()
+  log(VERSION)
+  log(navigator.userAgent)
+  status('בחירת השעון… · Choosing the watch…')
+  let device
+  try {
+    device = await navigator.bluetooth.requestDevice(anyDevice
+      ? { acceptAllDevices: true, optionalServices: OPTIONAL }
+      : { filters: [{ namePrefix: 'FINIS' }, { name: 'BLE-watch' }, { services: [SERVICE] }],
+          optionalServices: OPTIONAL })
+  } catch (e) {
+    log(`choose: ${e.name}: ${e.message}`)
+    status('לא נבחר שעון. אפשר לנסות שוב. · No watch chosen. Try again.')
+    busy(false)
+    return
+  }
+  log(`device: name="${device.name}" id=${device.id}`)
+  device.addEventListener('gattserverdisconnected', () => log('disconnected'))
+  let done = false
+  try {
+    status('מתחברים… · Connecting…')
+    const server = await device.gatt.connect()
+    log('connected')
+    await readInfo(server)
+    const service = await server.getPrimaryService(SERVICE)
+    notifyCh = await service.getCharacteristic(NOTIFY)
+    writeCh = await service.getCharacteristic(WRITE)
+    notifyCh.addEventListener('characteristicvaluechanged', onNotify)
+    status('קוראים מהשעון… · Reading from the watch…')
+    for (const [label, cmd] of READS) await send(label, bytes(cmd))
+    let count = null
+    for (const r of await send('workout count', bytes(COUNT))) if (r.length > 3 && r[2] === 0x81) count = r[3]
+    log(`workout count: ${count}`)
+    if (count) {
+      const all = Array.from({ length: count }, (_, i) => i)
+      const which = $('all').checked ? all : [...new Set([0, 1, 2, count - 1])].filter((i) => i < count)
+      for (const i of which) {
+        status(`קוראים אימון ${i + 1} מתוך ${count}… · Reading workout ${i + 1} of ${count}…`)
+        log(`--- workout index ${i}`)
+        for (const [code, label] of PARTS) await send(`${label} #${i}`, new Uint8Array([0xaa, 0x08, code, i, 0xff]))
+      }
+    }
+    done = true
+  } catch (e) {
+    log(`error: ${e.name}: ${e.message}`)
+  } finally {
+    try { if (device.gatt.connected) device.gatt.disconnect() } catch (e) { /* already gone */ }
+    log(done ? 'end' : 'stopped')
+    status(done
+      ? 'סיום. עכשיו להעתיק את התוצאה ולהדביק אותה בצ׳אט. · Done. Copy the result and paste it in the chat.'
+      : 'החיבור נעצר באמצע. גם התוצאה עד כאן עוזרת: להעתיק ולהדביק בצ׳אט. · Stopped midway. The result so far helps too: copy and paste it in the chat.')
+    $('copy').hidden = false
+    busy(false)
+  }
+}
+
+$('connect').addEventListener('click', () => run(false))
+$('any').addEventListener('click', () => run(true))
+$('copy').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(lines.join('\n'))
+    status('התוצאה הועתקה. · The result was copied.')
+  } catch {
+    const range = document.createRange()
+    range.selectNodeContents(logEl)
+    getSelection().removeAllRanges()
+    getSelection().addRange(range)
+    status('ההעתקה האוטומטית לא עבדה: הטקסט מסומן, אפשר להעתיק אותו ידנית. · Automatic copy failed: the text is selected, copy it by hand.')
+  }
+})
+
+if (!navigator.bluetooth) {
+  $('unsupported').hidden = false
+  busy(true)
+}
+</script>
+</body>
+</html>
